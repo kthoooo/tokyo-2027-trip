@@ -353,7 +353,7 @@ export function checkDelayConflicts(dayItems,fromIndex,delayMinutes){
       if(f.id===e.id||!locked(f))continue;
       const [c,d]=range(f.time);
       const fd=d??c+1;
-      if(na<fd&&c<nb)hits.push({moving:e,booked:f,delayedTime:fmt(na)+(b!==null?'–'+fmt(nb):''),bookedTime:f.time});
+      if(na<fd&&c<nb)hits.push({moving:e,booked:f,delayedTime:fmt(na)+(b!==null?'–'+fmt(nb):''),bookedTime:f.time,isFixedTrain:FIXED_TRANSIT_IDS.has(f.id)&&!booked(f)});
     }
   }
   return hits;
@@ -369,7 +369,8 @@ export function update(s,id,data){
 export function remove(s,id){if(known.has(id)){s.deleted.push(id);delete s.patches[id]}else s.added=s.added.filter(e=>e.id!==id);delete s.done[id];if(s.details)delete s.details[id];if(s.planB)delete s.planB[id]}
 export const booked=e=>['예약 완료','구매 완료'].includes(e.status);
 export const pending=e=>['예약 전','예매 전','예약 미확인'].includes(e.status);
-export const locked=e=>booked(e)||e.lock;
+export const FIXED_TRANSIT_IDS = new Set(['d1-04','d1-05','d3-02','d3-03','d4-11','d4-13']);
+export const locked=e=>booked(e)||!!e.lock||FIXED_TRANSIT_IDS.has(e.id);
 export const fmt=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 export const local=(ms=Date.now())=>new Date(ms+32400000).toISOString().slice(0,16);
 export const daysTo=(day,today=local().slice(0,10))=>Math.round((Date.parse(day)-Date.parse(today))/86400000);

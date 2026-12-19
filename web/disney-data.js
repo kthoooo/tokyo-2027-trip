@@ -39,23 +39,23 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg/960px-Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg',
     photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg',
-    officialUrl:OFFICIAL_LIST,defaultTarget:true,defaultPriority:1
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/255/',defaultTarget:true,defaultPriority:1
   },
   {
     id:'rapunzel',port:'fantasy',name:'라푼젤의 랜턴 페스티벌',jp:'ラプンツェルのランタンフェスティバル',
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 5분',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'등불 축제로 향하는 보트를 타고 라푼젤의 명장면을 감상하는 로맨틱 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/frozen.webp',photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/256/'
   },
   {
     id:'peterpan',port:'fantasy',name:'피터팬의 네버랜드 어드벤처',jp:'ピーターパンのネバーランドアドベンチャー',
     type:'실내형',thrill:'중',audience:'102cm 이상',duration:'약 6분',
     dpa:true,pp:false,singleRider:true,closed:false,closedPeriod:'',
     desc:'3D 고글을 착용하고 피터팬과 함께 네버랜드 하늘을 나는 모험 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/peterpan.webp',photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Peter_Pan%E2%80%99s_Never_Land_Adventure_-_Queue.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/257/'
   },
   {
     id:'tinkerbell',port:'fantasy',name:'페어리 팅커벨의 비지 버기',jp:'フェアリー・ティンカーベルのビジーバギー',
@@ -63,7 +63,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'요정의 크기가 되어 픽시 할로우 사계절을 버기카로 돌아보는 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/258/'
   },
 
   // 2. 메디테러니언 하버 (4)
@@ -75,15 +75,15 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg/960px-Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg',
     photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg',
-    officialUrl:OFFICIAL_LIST,defaultTarget:true,defaultPriority:1
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/219/',defaultTarget:true,defaultPriority:1
   },
   {
     id:'gondola',port:'mediterranean',name:'베네치안 곤돌라',jp:'ヴェネツィアン・ゴンドラ',
     type:'이동형',thrill:'없음',audience:'전 연령',duration:'약 11분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'곤돌리에가 노를 젓는 배를 타고 운하와 항구 풍경을 감상하는 유람 체험.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/gondola.webp',photoSource:'Wikimedia Commons · Okwhatev at en.wikipedia (CC BY-SA 2.5)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_-_Venice.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/230/'
   },
   {
     id:'steamer',port:'mediterranean',name:'디즈니씨 트랜짓 스티머 라인',jp:'ディズニーシー・トランジットスチーマーライン',
@@ -91,7 +91,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'항구와 로스트 리버 델타 등을 잇는 증기선 이동·유람 어트랙션.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/227/'
   },
   {
     id:'fortress',port:'mediterranean',name:'포트리스 익스플로레이션',jp:'フォートレス・エクスプロレーション',
@@ -99,7 +99,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'대항해시대 요새·범선·천문 장치를 직접 탐험하는 워크스루 시설.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/244/'
   },
 
   // 3. 아메리칸 워터프론트 (5)
@@ -111,15 +111,15 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg/960px-Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg',
     photoSource:'Wikimedia Commons · Laika ac (CC BY-SA 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg',
-    officialUrl:OFFICIAL_LIST,defaultTarget:true,defaultPriority:4
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/243/',defaultTarget:true,defaultPriority:4
   },
   {
     id:'toystory',port:'american',name:'토이 스토리 마니아!',jp:'トイ・ストーリー・マニア！',
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초 (본 체험)',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'3D 안경을 쓰고 트램을 타며 슈팅 게임을 즐기는 최고 인기 실내 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/toystory.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Toy_Story_Mania_Night_View_201306.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/218/'
   },
   {
     id:'turtletalk',port:'american',name:'터틀 토크',jp:'タートル・トーク',
@@ -127,7 +127,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'S.S. 콜럼비아호 안에서 바다거북 크러쉬와 실시간 대화하는 시어터.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/246/'
   },
   {
     id:'bigcity',port:'american',name:'빅 시티 비히클',jp:'ビッグシティ・ヴィークル',
@@ -135,15 +135,15 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'20세기 초 뉴욕 거리 풍경을 클래식 자동차로 둘러보는 이동형 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/233/'
   },
   {
     id:'electricrailway',port:'american',name:'디즈니씨 일렉트릭 레일웨이',jp:'ディズニーシー・エレクトリックレールウェイ',
     type:'이동형',thrill:'없음',audience:'전 연령',duration:'약 2분 30초',
     dpa:false,pp:false,singleRider:false,closed:true,closedPeriod:'2027.01.08–02.10 정기 점검',
     desc:'아메리칸 워터프론트와 포트 디스커버리를 잇는 고가 전철.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_STOP
+    photoUrl:'./disney/electricrailway.webp',photoSource:'Wikimedia Commons · Garet (GFDL)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:DisneySea_Electric_Railway.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/232/'
   },
 
   // 4. 포트 디스커버리 (2)
@@ -152,8 +152,8 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'중',audience:'90cm 이상',duration:'약 5분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'잠수정 크기로 축소되어 니모·도리와 바닷속을 모험하는 시뮬레이터.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/searider.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Nemo_%26_Friends_SeaRider_1.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/247/'
   },
   {
     id:'aquatopia',port:'port',name:'아쿠아토피아',jp:'アクアトピア',
@@ -173,15 +173,15 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Tokyo_Disney_Sea.jpg/960px-Tokyo_Disney_Sea.jpg',
     photoSource:'Wikimedia Commons · CasinoKat (CC BY-SA 3.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea.jpg',
-    officialUrl:OFFICIAL_LIST,defaultTarget:true,defaultPriority:3
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/222/',defaultTarget:true,defaultPriority:3
   },
   {
     id:'raging',port:'lostriver',name:'레이징 스피리츠',jp:'レイジングスピリッツ',
     type:'스릴형',thrill:'상',audience:'117cm–195cm',duration:'약 1분 30초',
     dpa:true,pp:false,singleRider:true,closed:false,closedPeriod:'',
     desc:'360도 수직 루프 회전을 포함한 야외 고속 롤러코스터.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/raging.webp',photoSource:'Wikimedia Commons · Cabeza2000 (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Raging_Spirits_(Tokyo_DisneySea)_Nov_2019.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/242/'
   },
 
   // 6. 아라비안 코스트 (4)
@@ -191,7 +191,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'보트를 타고 음악과 함께 신드바드·찬두의 항해를 감상하는 힐링 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/235/'
   },
   {
     id:'magiclamp',port:'arabian',name:'매직 램프 시어터',jp:'マジックランプシアター',
@@ -199,7 +199,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'3D 영상과 실제 마술 공연이 결합된 지니의 라이브 시어터.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/226/'
   },
   {
     id:'caravan',port:'arabian',name:'캐러밴 캐러셀',jp:'キャラバンカルーセル',
@@ -207,7 +207,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'지니와 낙타 등을 탈 수 있는 2층 구조 회전목마.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/236/'
   },
   {
     id:'jasmine',port:'arabian',name:'자스민의 플라잉 카펫',jp:'ジャスミンのフライングカーペット',
@@ -215,7 +215,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'양탄자의 높낮이와 기울기를 직접 조종하는 야외 회전 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/220/'
   },
 
   // 7. 머메이드 라군 (7)
@@ -225,7 +225,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'날치를 타고 구불구불 달리는 경쾌한 패밀리 롤러코스터.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/237/'
   },
   {
     id:'scuttle',port:'mermaid',name:'스커틀의 스쿠터',jp:'スカットルのスクーター',
@@ -233,7 +233,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'소라껍데기를 타고 스커틀 주위를 회전·상하 이동하는 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/238/'
   },
   {
     id:'jellyfish',port:'mermaid',name:'점핀 젤리피시',jp:'ジャンピン・ジェリーフィッシュ',
@@ -241,7 +241,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해파리 조개에 타고 실내 천장을 부드럽게 오르내리는 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/239/'
   },
   {
     id:'blowfish',port:'mermaid',name:'블로피시 벌룬 레이스',jp:'ブローフィッシュ・バルーンレース',
@@ -249,7 +249,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'복어 풍선에 매달려 원형으로 회전하는 실내 패밀리 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/240/'
   },
   {
     id:'whirlpool',port:'mermaid',name:'월풀',jp:'ワールプール',
@@ -257,7 +257,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해초 컵을 타고 빙글빙글 회전하는 실내 티컵형 라이드.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/241/'
   },
   {
     id:'ariel',port:'mermaid',name:'아리엘의 플레이그라운드',jp:'アリエルのプレイグラウンド',
@@ -265,7 +265,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:true,closedPeriod:'2027.01.05–02.15 정기 점검',
     desc:'동굴과 침몰선 등을 탐험하는 실내 어린이 플레이 구역.',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_STOP
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/202/'
   },
   {
     id:'mermaidtheater',port:'mermaid',name:'머메이드 라군 시어터',jp:'マーメイドラグーンシアター',
@@ -273,7 +273,7 @@ export const DISNEY_ATTRACTIONS = [
     dpa:false,pp:false,singleRider:false,closed:true,closedPeriod:'2020.07.01–재개 미정 (장기 운휴)',
     desc:'인어공주 공연 전용 실내 원형 극장 (장기 운영 중단 중).',
     photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_STOP
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/221/'
   },
 
   // 8. 미스테리어스 아일랜드 (2)
@@ -285,14 +285,14 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'https://upload.wikimedia.org/wikipedia/commons/1/16/Mount_Prometheus.jpg',
     photoSource:'Wikimedia Commons · Chuck from San Francisco, CA (CC BY-SA 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg',
-    officialUrl:OFFICIAL_STOP
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/223/'
   },
   {
     id:'leagues',port:'mysterious',name:'해저 2만 마일',jp:'海底2万マイル',
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 5분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'소형 잠수정으로 서치라이트를 비추며 심해 미스터리를 탐험하는 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
+    photoUrl:'./disney/leagues.webp',photoSource:'Wikimedia Commons · Derek Springer (CC BY-SA 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:20,000_Leagues_Under_the_Sea_01.jpg',
+    officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/224/'
   }
 ];

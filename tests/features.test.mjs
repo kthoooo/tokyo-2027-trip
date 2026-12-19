@@ -85,13 +85,13 @@ test('sync lifecycle, read-only access, revision conflict, revocation',async()=>
  assert.equal((await call(cookie,{op:'stop',share,revision:2})).status,200);assert.equal((await call(null,null,share)).status,404);
 });
 test('worker assets available including offline shell',async()=>{
- for(const f of ['',...fs.readdirSync('web')]){
+ for(const f of ['',...fs.readdirSync('web').filter(x=>!fs.statSync('web/'+x).isDirectory()),...fs.readdirSync('web/disney').map(x=>'disney/'+x)]){
   const res=await worker.fetch(new Request(base+'/'+f),env);
   assert.equal(res.status,200);assert.ok((await res.arrayBuffer()).byteLength>0)
  }
  assert.equal((await worker.fetch(new Request(base+'/server.js'),env)).status,404);
  const sw=fs.readFileSync('web/sw.js','utf8');
- for(const f of fs.readdirSync('web'))if(f!=='sw.js')assert.ok(sw.includes('./'+f),'missing in sw.js: '+f);
+ for(const f of fs.readdirSync('web').filter(x=>!fs.statSync('web/'+x).isDirectory()))if(f!=='sw.js')assert.ok(sw.includes('./'+f),'missing in sw.js: '+f);
 });
 test('verified base details, photo schema, menu translations, and backward compatibility',()=>{
  const baseIds=new Set(BASE.map(x=>x.id));
@@ -379,4 +379,13 @@ test('server sync preserves planB, passes, disney, and prepaid flags',async()=>{
  assert.equal(got.data.passes[0].startedAt,'2027-01-26T07:20');
  assert.equal(got.data.disney['dsc-s'].name,'레이징 스피리츠');
  assert.equal(got.data.prepaid['d1-05'],false);
+});
+
+test('fixed Skyliner times survive bulk delay',()=>{
+ const s=empty();
+ for(const [day,id] of [[1,'d1-05'],[4,'d4-11']]){
+  const before=current(s).find(e=>e.id===id);
+  assert.ok(locked(before));
+  assert.equal(current(delay(s,day,id,-5).out).find(e=>e.id===id).time,before.time);
+ }
 });

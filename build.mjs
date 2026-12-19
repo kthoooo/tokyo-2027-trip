@@ -2,12 +2,17 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {weatherEndpoint} from './web/extras.js';
 import {execFileSync} from 'node:child_process';
-const assets={},types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpg:'image/jpeg',webmanifest:'application/manifest+json'};
-for(const f of fs.readdirSync('web')){
- const type=types[f.split('.').at(-1)];if(!type)throw Error(f);
- if(f.endsWith('.js'))execFileSync(process.execPath,['--check','web/'+f]);
- assets[f]=[type,fs.readFileSync('web/'+f,type.startsWith('image/')?'base64':'utf8')];
+const assets={},types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpg:'image/jpeg',webp:'image/webp',webmanifest:'application/manifest+json'};
+function walkWeb(dir,prefix=''){
+ for(const ent of fs.readdirSync(dir,{withFileTypes:true})){
+  const rel=prefix?prefix+'/'+ent.name:ent.name;
+  if(ent.isDirectory()){walkWeb(dir+'/'+ent.name,rel);continue}
+  const type=types[ent.name.split('.').at(-1)];if(!type)throw Error(rel);
+  if(ent.name.endsWith('.js'))execFileSync(process.execPath,['--check',dir+'/'+ent.name]);
+  assets[rel]=[type,fs.readFileSync(dir+'/'+ent.name,type.startsWith('image/')?'base64':'utf8')];
+ }
 }
+walkWeb('web');
 const hash=createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0,14);
 assets['sw.js'][1]=assets['sw.js'][1].replace('20261219-a',hash);
 assets['index.html'][1]=assets['index.html'][1].replace('20261219-a',hash);

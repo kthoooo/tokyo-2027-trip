@@ -1,7 +1,8 @@
 const cacheKey='tokyo-v2-20261219-a';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
-const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./disney-data.js','./state.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png'];
+const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan'].map(x=>'./disney/'+x+'.webp');
+const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./disney-data.js','./state.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 
 async function trimCache(name,limit){
