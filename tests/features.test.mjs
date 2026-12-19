@@ -338,9 +338,10 @@ test('plan B, transit pass validity, delay conflict checker, and DisneySea track
  assert.equal(b311On.deducted,209);
  assert.equal(b311On.payableYen,189);
 
- // Complete official Tokyo DisneySea 30-attraction catalog across 8 themed ports
+ // Complete official Tokyo DisneySea 29-attraction catalog across 8 themed ports (Aquatopia closed 2026-09-14)
  assert.equal(DISNEY_PORTS.length,8);
- assert.equal(DISNEY_ATTRACTIONS.length,30);
+ assert.equal(DISNEY_ATTRACTIONS.length,29);
+ assert.ok(!DISNEY_ATTRACTIONS.some(a=>a.id==='aquatopia'));
  const portSet=new Set(DISNEY_PORTS.map(p=>p[0]));
  for(const a of DISNEY_ATTRACTIONS){
   assert.ok(portSet.has(a.port),'invalid port: '+a.id);

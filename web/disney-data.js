@@ -62,7 +62,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'하',audience:'전 연령',duration:'약 2분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'요정의 크기가 되어 픽시 할로우 사계절을 버기카로 돌아보는 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/tinkerbell.webp',photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Fairy_Tinker_Bell%E2%80%99s_Busy_Buggies_-_Winter_Woods.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/258/'
   },
 
@@ -90,7 +90,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'이동형',thrill:'없음',audience:'전 연령',duration:'약 6~13분 (노선별 상이)',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'항구와 로스트 리버 델타 등을 잇는 증기선 이동·유람 어트랙션.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/steamer.webp',photoSource:'Wikimedia Commons · ARICAD (CC BY-SA 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:TDS_DisneySea_Transit_Steamer_Line.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/227/'
   },
   {
@@ -155,14 +155,6 @@ export const DISNEY_ATTRACTIONS = [
     photoUrl:'./disney/searider.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Nemo_%26_Friends_SeaRider_1.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/247/'
   },
-  {
-    id:'aquatopia',port:'port',name:'아쿠아토피아',jp:'アクアトピア',
-    type:'체험형',thrill:'하',audience:'전 연령',duration:'약 2분 30초',
-    dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
-    desc:'무선 수상 워터 비히클을 타고 소용돌이·분수 사이를 회전하는 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
-    officialUrl:OFFICIAL_LIST
-  },
 
   // 5. 로스트 리버 델타 (2)
   {
@@ -214,7 +206,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'양탄자의 높낮이와 기울기를 직접 조종하는 야외 회전 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/jasmine.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_The_Magic_Carpets_of_Aladdin_201306.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/220/'
   },
 
@@ -272,7 +264,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'관람형',thrill:'없음',audience:'전 연령',duration:'—',
     dpa:false,pp:false,singleRider:false,closed:true,closedPeriod:'2020.07.01–재개 미정 (장기 운휴)',
     desc:'인어공주 공연 전용 실내 원형 극장 (장기 운영 중단 중).',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/mermaidtheater.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Exterior_20130607.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/221/'
   },
 
