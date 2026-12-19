@@ -3,12 +3,21 @@ import {createHash} from 'node:crypto';
 import {weatherEndpoint} from './web/extras.js';
 import {execFileSync} from 'node:child_process';
 const assets={},types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',jpg:'image/jpeg',webp:'image/webp',webmanifest:'application/manifest+json'};
+fs.rmSync('dist/public',{recursive:true,force:true});
+fs.mkdirSync('dist/public',{recursive:true});
 function walkWeb(dir,prefix=''){
  for(const ent of fs.readdirSync(dir,{withFileTypes:true})){
   const rel=prefix?prefix+'/'+ent.name:ent.name;
   if(ent.isDirectory()){walkWeb(dir+'/'+ent.name,rel);continue}
   const type=types[ent.name.split('.').at(-1)];if(!type)throw Error(rel);
   if(ent.name.endsWith('.js'))execFileSync(process.execPath,['--check',dir+'/'+ent.name]);
+  // Serve WebP media via Cloudflare Workers Static Assets (zero Worker bundle bloat!)
+  if(type==='image/webp'){
+   const dst='dist/public/'+rel;
+   fs.mkdirSync(dst.slice(0,dst.lastIndexOf('/')),{recursive:true});
+   fs.copyFileSync(dir+'/'+ent.name,dst);
+   continue;
+  }
   assets[rel]=[type,fs.readFileSync(dir+'/'+ent.name,type.startsWith('image/')?'base64':'utf8')];
  }
 }

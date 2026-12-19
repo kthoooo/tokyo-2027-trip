@@ -15,7 +15,7 @@ const detailTextLimits = {summary:600,signature:500,recommended:500,price:250,ho
 export const detailKindFor = category => ['food','cafe'].includes(category)?'food':category==='transport'?'transport':category==='hotel'?'hotel':'attraction';
 export const isSafeMediaUrl = val => {
   if(!val||typeof val!=='string')return false;
-  if(/^\/api\/media\/[a-f0-9-]{36}$/.test(val))return true;
+  if(/^\/api\/media\/[a-f0-9-]{36}$/.test(val)||/^\.\/(media|disney)\/[\w-]+\.webp$/.test(val))return true;
   try{return ['http:','https:'].includes(new URL(val).protocol)}catch{return false}
 };
 export function cleanPhoto(p){

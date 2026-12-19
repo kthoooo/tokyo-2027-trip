@@ -137,7 +137,9 @@ function clocks(all){
   if(activeDay===4){
    const sky=dayList.find(e=>e.id==='d4-11');
    if(sky){
-    const [,skyEnd]=range(sky.time);
+    const [skyStart,skyEnd]=range(sky.time);
+    const approach=dayList.find(e=>e.id==='d4-10');
+    if(approach&&focusIdx<=dayList.indexOf(approach)&&range(approach.time)[1]+simDelay>=skyStart)flightWarn.push('스카이라이너 67호 고정 출발 시각을 놓칠 위험이 있습니다. 다음 열차와 공항 도착시간을 다시 확인하세요.');
     const arrival=(skyEnd??17*60+4)+simDelay;
     if(arrival>19*60+10)flightWarn.push(`나리타 도착(${fmt(arrival)})이 체크인·위탁수하물 마감(19:10)을 초과합니다!`);
     else if(arrival>18*60)flightWarn.push(`나리타 도착(${fmt(arrival)})이 권장 도착(18:00)보다 늦어집니다. (마감 19:10)`);
@@ -145,7 +147,7 @@ function clocks(all){
   }
   if(conflicts.length||flightWarn.length){
    const cBox=el('div','warn compact');
-   if(conflicts.length)cBox.append(el('strong','',`⚠ +${simDelay}분 지연 시 확정 예약 ${conflicts.length}건과 충돌`),...conflicts.slice(0,3).map(c=>el('div','',`${c.moving.title}(→${c.delayedTime}) ↔ ${c.booked.title}(${c.bookedTime})`)));
+   if(conflicts.length)cBox.append(el('strong','',`⚠ +${simDelay}분 지연 시 확정 예약·고정 열차 ${conflicts.length}건과 충돌`),...conflicts.slice(0,3).map(c=>el('div','',`${c.moving.title}(→${c.delayedTime}) ↔ ${c.booked.title}(${c.bookedTime})${c.isFixedTrain?' [고정 열차 탑승 불가 위험]':''}`)));
    for(const fw of flightWarn)cBox.append(el('div','',`✈ ${fw}`));
    holder.append(cBox);
   }else{
@@ -408,7 +410,7 @@ function render(animateTimeline=false){
   route.append(el('span','route-stop',x.name));
   prev=x.name;
  }
- const summary=$('daySummary'),anchors=xs.filter(booked).map(x=>x.time.split('–')[0]+' '+x.title);
+ const summary=$('daySummary'),anchors=xs.filter(booked).map(x=>(x.id==='d1-04'?'08:25 인천 출발 → 10:50 나리타 도착 · 제주항공':(x.time.includes('–')&&x.title.includes('도착')?x.time:x.time.split('–')[0])+' '+x.title));
  const changed=xs.some(e=>{const old=BASE.find(x=>x.id===e.id);return !old||['map','day','title','time'].some(k=>e[k]!==old[k])})||xs.length!==BASE.filter(e=>e.day===day.id).length;
  summary.replaceChildren(el('div','day-kicker','DAY '+day.id+' · '+day.label),el('h2','',changed?day.label+' 일정':day.title),route);
  if(anchors.length)summary.append(el('p','day-anchors','확정 예약 · '+anchors.join('  /  ')));

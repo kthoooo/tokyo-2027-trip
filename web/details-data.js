@@ -60,7 +60,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.airport.kr/ap_ko/974/subview.do',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-03-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Incheon_International_Airport_Terminal_1_Station_3.JPG/960px-Incheon_International_Airport_Terminal_1_Station_3.JPG', '인천국제공항 제1여객터미널 교통센터 구역', 'hyolee2', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Incheon_International_Airport_Terminal_1_Station_3.JPG', true)
+      cc('p-d1-03-1', 'station', './media/58a02c79685b.webp', '인천국제공항 제1여객터미널 교통센터 구역', 'hyolee2', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Incheon_International_Airport_Terminal_1_Station_3.JPG', true)
     ]
   },
   'd1-04': {
@@ -78,7 +78,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.narita-airport.jp/ko/access/terminal/',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-04-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Narita_International_Airport_Terminal_3%2C_April_2023.jpg/960px-Narita_International_Airport_Terminal_3%2C_April_2023.jpg', '나리타국제공항 제3터미널 외관', 'Calistemon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport_Terminal_3,_April_2023.jpg', true)
+      cc('p-d1-04-1', 'station', './media/2a85a74535fd.webp', '나리타국제공항 제3터미널 외관', 'Calistemon', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport_Terminal_3,_April_2023.jpg', true)
     ]
   },
   'd1-05': {
@@ -96,9 +96,9 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/traffic/skyliner_timetable.php',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-05-1', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Keisei_Narita-airport-Terminal-2-3-STA_Gate.jpg/960px-Keisei_Narita-airport-Terminal-2-3-STA_Gate.jpg', '게이세이 공항 제2빌딩역 개찰구', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei_Narita-airport-Terminal-2-3-STA_Gate.jpg', true),
-      cc('p-d1-05-2', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Keisei_AE_series_%282009%29_cabin.jpg/960px-Keisei_AE_series_%282009%29_cabin.jpg', '게이세이 스카이라이너 AE형 지정석 객실', 'PekePON', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_cabin.jpg'),
-      cc('p-d1-05-3', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Keisei-Nippori-STA_Home-2.jpg/960px-Keisei-Nippori-STA_Home-2.jpg', '게이세이 닛포리역 하차 승강장', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei-Nippori-STA_Home-2.jpg')
+      cc('p-d1-05-1', 'platform', './media/e079d343fa57.webp', '게이세이 공항 제2빌딩역 개찰구', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei_Narita-airport-Terminal-2-3-STA_Gate.jpg', true),
+      cc('p-d1-05-2', 'platform', './media/5385c1d060fc.webp', '게이세이 스카이라이너 AE형 지정석 객실', 'PekePON', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_cabin.jpg'),
+      cc('p-d1-05-3', 'platform', './media/01fb8966435c.webp', '게이세이 닛포리역 하차 승강장', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei-Nippori-STA_Home-2.jpg')
     ]
   },
   'd1-06': {
@@ -116,32 +116,30 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.jreast.co.jp/estation/stations/1184.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-06-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Nippori_Station%2C_Tokyo_%282023-04-18%29_2.jpg/960px-Nippori_Station%2C_Tokyo_%282023-04-18%29_2.jpg', '닛포리역 출입구 외관', 'Eugene Ormandy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Nippori_Station,_Tokyo_(2023-04-18)_2.jpg', true)
+      cc('p-d1-06-1', 'station', './media/c8d88b2120db.webp', '닛포리역 출입구 외관', 'Eugene Ormandy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Nippori_Station,_Tokyo_(2023-04-18)_2.jpg', true)
     ]
   },
   'd1-07': {
     kind: 'food',
     summary: '니시신바시(西新橋 1-21-1)에 위치한 진한 돈코츠 소유 수프와 극태면의 지로 인스파이어계 라멘 본점입니다.',
     signature: '라멘(らーめん, 기본 면 약 300g), 아지타마 라멘, 네기 라멘, 차슈 추가(부타마시) 라멘, 츠케멘',
-    recommended: '기본 라멘(らーめん) 또는 아지타마 라멘 — 기본도 일반 라멘의 2배 가까운 면량(300g)과 숙주 토핑이 올라갑니다.',
-    price: '1인 약 1,000~1,350엔대',
+    recommended: '대표 기본 라멘 또는 아지타마 소(200g) 추천.',
+    price: '1인 ¥1,100~1,600 (제공된 식권 사진 기준; 소 200g / 중 300g / 대 400g)',
     hours: '평일 11:00–23:00 (브레이크타임 없음) / 주말·공휴일 11:00–15:00, 17:00–21:00 (연말연시 외 무휴)',
     orderMethod: '입구 식권 자판기에서 사전 구매(현금 준비 권장). 지로 특유의 복잡한 마늘 콜 대신 테이블 위 다진 마늘·특제 고춧가루(唐花)를 직접 넣어 먹으며, 야채·기름(アブラ) 조절만 식권 제출 시 말합니다.',
     caution: '신바시역 히비야 출구 도보 약 8분(우치사이와이초역 A3 출구 도보 5분, 도라노몬역 1번 출구 도보 4분). 13:20 방문 시 직장인 점심 피크 직후라 비교적 수월합니다.',
-    sourceLabel: '라멘 바리오 공식 홈페이지',
+    sourceLabel: '라멘 바리오 공식 홈페이지 · 사용자 제공 식권 사진(가격)',
     sourceUrl: 'http://www.bario.co.jp/',
     verifiedAt: VERIFIED,
     menus: [
-      { jp: 'らーめん', ko: '기본 돈코츠 소유 라멘 (극태면 약 300g · 차슈 · 숙주)', price: '약 ¥1,000~1,100', rec: true },
-      { jp: '味玉らーめん', ko: '반숙 맛달걀 토핑 라멘', price: '약 ¥1,150~1,250', rec: true },
-      { jp: 'ネギらーめん', ko: '파채 듬뿍 돈코츠 소유 라멘', price: '약 ¥1,200~1,300', rec: false },
-      { jp: '豚増しらーめん', ko: '두툼한 차슈 증량 라멘 (대식가용)', price: '약 ¥1,350~1,500', rec: false },
-      { jp: 'つけ麺', ko: '납작 굵은 면 찍어 먹는 츠케멘', price: '약 ¥1,050~1,200', rec: false },
-      { jp: 'らーめん（麺少なめ）', ko: '면 적게 요청 (식권 제출 시 전달)', price: '기본가 동일', rec: false }
+      {'jp': 'らーめん', 'ko': '기본 라멘', 'price': '소 ¥1,100 / 중 ¥1,200 / 대 ¥1,300', 'rec': true},
+      {'jp': '味玉らーめん', 'ko': '반숙 계란 라멘', 'price': '소 ¥1,250 / 중 ¥1,350 / 대 ¥1,450', 'rec': true},
+      {'jp': 'ネギらーめん', 'ko': '파 라멘', 'price': '소 ¥1,300 / 중 ¥1,400 / 대 ¥1,500', 'rec': false},
+      {'jp': '豚らーめん', 'ko': '차슈 6장 라멘', 'price': '소 ¥1,400 / 중 ¥1,500 / 대 ¥1,600', 'rec': true}
     ],
     photos: [
-      cc('p-d1-07-1', 'food', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Tonkotsu_Shoyu_Ramen_%40_Bario_%40_Kanda_%2812406478455%29.jpg/960px-Tonkotsu_Shoyu_Ramen_%40_Bario_%40_Kanda_%2812406478455%29.jpg', '라멘 바리오 대표 돈코츠 소유 라멘 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406478455).jpg', true),
-      cc('p-d1-07-2', 'food', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Tonkotsu_Shoyu_Ramen_%40_Bario_%40_Kanda_%2812406942954%29.jpg/960px-Tonkotsu_Shoyu_Ramen_%40_Bario_%40_Kanda_%2812406942954%29.jpg', '라멘 바리오 숙주·차슈 토핑 클로즈업 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406942954).jpg')
+      cc('p-d1-07-1', 'food', './media/bc846cdb146e.webp', '라멘 바리오 대표 돈코츠 소유 라멘 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406478455).jpg', true),
+      cc('p-d1-07-2', 'food', './media/b14715b5c9de.webp', '라멘 바리오 숙주·차슈 토핑 클로즈업 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406942954).jpg')
     ]
   },
   'd1-08': {
@@ -159,9 +157,9 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.yurikamome.co.jp/station-timetable/u-01.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-08-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Yurikamome_Shimbashi_Station_20240627_132908.jpg/960px-Yurikamome_Shimbashi_Station_20240627_132908.jpg', '유리카모메 신바시역 입구', 'Mike Peel', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Yurikamome_Shimbashi_Station_20240627_132908.jpg', true),
-      cc('p-d1-08-2', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Odaiba-kaihink%C5%8Den_Station%2C_at_Daiba%2C_Minato%2C_Tokyo_%282019-01-01%29_01.jpg/960px-Odaiba-kaihink%C5%8Den_Station%2C_at_Daiba%2C_Minato%2C_Tokyo_%282019-01-01%29_01.jpg', '오다이바카이힌코엔역 역사', 'Lombroso', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Odaiba-kaihink%C5%8Den_Station,_at_Daiba,_Minato,_Tokyo_(2019-01-01)_01.jpg'),
-      cc('p-d1-08-3', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Rainbow_Bridge%2C_Tokyo%2C_South_view_from_Odaiba_20190419_1.jpg/960px-Rainbow_Bridge%2C_Tokyo%2C_South_view_from_Odaiba_20190419_1.jpg', '오다이바 해변과 레인보우 브리지', 'DXR', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Rainbow_Bridge,_Tokyo,_South_view_from_Odaiba_20190419_1.jpg')
+      cc('p-d1-08-1', 'station', './media/7328b33d70f9.webp', '유리카모메 신바시역 입구', 'Mike Peel', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Yurikamome_Shimbashi_Station_20240627_132908.jpg', true),
+      cc('p-d1-08-2', 'station', './media/6e2e5df7b5ef.webp', '오다이바카이힌코엔역 역사', 'Lombroso', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Odaiba-kaihink%C5%8Den_Station,_at_Daiba,_Minato,_Tokyo_(2019-01-01)_01.jpg'),
+      cc('p-d1-08-3', 'spot', './media/8683fdfa4a34.webp', '오다이바 해변과 레인보우 브리지', 'DXR', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Rainbow_Bridge,_Tokyo,_South_view_from_Odaiba_20190419_1.jpg')
     ]
   },
   'd1-09': {
@@ -176,15 +174,15 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://tokyo-joypolis.com/calendar/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('1순위', '하프파이프 도쿄', 'ハーフパイプ トーキョー (1st Floor)', '2인 협동 타이밍 스핀 보드 스릴 라이드. 조이폴리스 최고 인기 기종으로 입장 직후 대기가 가장 짧을 때 탑승하세요.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Joypolis%2C_Decks.jpg/960px-Joypolis%2C_Decks.jpg', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg'),
+      att('1순위', '하프파이프 도쿄', 'ハーフパイプ トーキョー (1st Floor)', '2인 협동 타이밍 스핀 보드 스릴 라이드. 조이폴리스 최고 인기 기종으로 입장 직후 대기가 가장 짧을 때 탑승하세요.', './media/bfee8f5e5f8c.webp', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg'),
       att('2순위', '격음 라이브 코스터', '撃音 ライブ コースター (1st Floor)', '리듬게임 구간 후 실내 트랙을 급가속·회전 주행하는 세계 최초 사운드 코스터입니다.'),
-      att('3순위', '트랜스포머 휴먼 얼라이언스 스페셜', 'トランスフォーマー・ヒューマンアライアンス スペシャル', '전후좌우 360도 회전 구형 기체(R360Z)에 탑승해 조작하는 체감형 슈팅 어트랙션입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/R360Z-TRANSFORMERS.jpg/960px-R360Z-TRANSFORMERS.jpg', 'Mocchy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:R360Z-TRANSFORMERS.jpg'),
+      att('3순위', '트랜스포머 휴먼 얼라이언스 스페셜', 'トランスフォーマー・ヒューマンアライアンス スペシャル', '전후좌우 360도 회전 구형 기체(R360Z)에 탑승해 조작하는 체감형 슈팅 어트랙션입니다.', './media/2a263f6f2276.webp', 'Mocchy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:R360Z-TRANSFORMERS.jpg'),
       att('4순위', '하우스 오브 더 데드 스칼렛 던', 'ハウス・オブ・ザ・デッド ～スカーレット・ドーン～ (2nd Floor)', '움직이는 좌석과 바람·진동 효과가 결합된 4D 호러 건슈팅 어트랙션입니다.')
     ],
     photos: [
-      cc('p-d1-09-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Joypolis%2C_Decks.jpg/960px-Joypolis%2C_Decks.jpg', '덱스 도쿄 비치 내 도쿄 조이폴리스 입구', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg', true),
-      cc('p-d1-09-2', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/R360Z-TRANSFORMERS.jpg/960px-R360Z-TRANSFORMERS.jpg', '도쿄 조이폴리스 360도 회전 기체 어트랙션(트랜스포머)', 'Mocchy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:R360Z-TRANSFORMERS.jpg'),
-      cc('p-d1-09-3', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/DECKS_Tokyo_Beach2.jpg/960px-DECKS_Tokyo_Beach2.jpg', '덱스 도쿄 비치 외관 전경', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:DECKS_Tokyo_Beach2.jpg')
+      cc('p-d1-09-1', 'exterior', './media/bfee8f5e5f8c.webp', '덱스 도쿄 비치 내 도쿄 조이폴리스 입구', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg', true),
+      cc('p-d1-09-2', 'attraction', './media/2a263f6f2276.webp', '도쿄 조이폴리스 360도 회전 기체 어트랙션(트랜스포머)', 'Mocchy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:R360Z-TRANSFORMERS.jpg'),
+      cc('p-d1-09-3', 'exterior', './media/baee9a31ce5b.webp', '덱스 도쿄 비치 외관 전경', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:DECKS_Tokyo_Beach2.jpg')
     ]
   },
   'd1-10': {
@@ -233,30 +231,29 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.randor.asia/tokyo-grand',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-12-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/JRE_Uguisudani-STA_North-Gate.jpg/960px-JRE_Uguisudani-STA_North-Gate.jpg', '숙소 최단 JR역인 우구이스다니역 북쪽 개찰구(도보 약 7~8분)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', true)
+      cc('p-d1-12-1', 'station', './media/afed07619797.webp', '숙소 최단 JR역인 우구이스다니역 북쪽 개찰구(도보 약 7~8분)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', true)
     ]
   },
   'd1-13': {
     kind: 'food',
     summary: 'JR 닛포리역 동쪽 출구 도보 약 3분(히가시닛포리 5-51-12 닛포리 야스나가 빌딩 5F)에 위치한 심야 영업 체인 이자카야입니다.',
     signature: '야키토리 모둠, 사시미 모둠, 테바사키, 모츠나베, 철판 교자, 하이볼·사와',
-    recommended: '2차용 가벼운 꼬치구이·교자와 하이볼/레몬사와',
-    price: '1인 약 1,800~3,000엔대 (오토시·심야 할증 별도)',
+    recommended: '음식·주류 무한리필 3,800엔 코스',
+    price: '1인 ¥3,800 (제공된 예약 화면 기준), 옵션 별도',
     hours: '매일 16:00–익일 03:00 (요리·음료 L.O. 익일 02:30, 연중무휴)',
     orderMethod: '좌석 태블릿(다국어 전환 지원)으로 사진과 가격을 보며 개별 주문합니다.',
-    caution: '22시 이후 심야 시간대에는 심야 요금(통상 10%) 및 기본 안주(오토시) 부과 여부를 확인하세요. 2일차 07:10 출발을 고려해 23:30 전 마무리합니다.',
-    sourceLabel: '몬테로자 우오타미 닛포리 동쪽 출구역앞점 공식',
+    caution: '22시 이후 심야 시간대에는 심야 요금(통상 10%) 및 기본 안주(오토시) 부과 여부를 확인하세요. 현재 체류 80분으로 120분 코스를 모두 이용하기 어려움. 연장 여부는 직접 결정하세요.',
+    sourceLabel: '우오타미 공식 지점 페이지 · 사용자 제공 예약 화면(코스 가격)',
     sourceUrl: 'https://shop.monteroza.co.jp/detail/871021/',
     verifiedAt: VERIFIED,
     menus: [
-      { jp: '串焼盛合せ', ko: '숯불 야키토리(닭꼬치) 모둠', price: '약 ¥800~1,100', rec: true },
-      { jp: '鉄板餃子', ko: '철판 구이 교자 만두', price: '약 ¥500~650', rec: true },
-      { jp: 'お造り盛合せ', ko: '사시미 모둠', price: '약 ¥1,000~1,600', rec: false },
-      { jp: '若鶏の唐揚げ', ko: '일본식 닭다리살 가라아게', price: '약 ¥550~650', rec: false },
-      { jp: '角ハイボール / レモンサワー', ko: '가쿠 하이볼 / 레몬 사와', price: '약 ¥450~550', rec: true }
+      {'jp': '食べ飲み放題', 'ko': '음식 34종·음료 45종 무한리필, 2시간, 2인부터, 세금·자릿세 포함', 'price': '¥3,800', 'rec': true},
+      {'jp': 'ソフトドリンク飲み放題付き', 'ko': '음식 무한리필 + 소프트드링크', 'price': '¥3,100', 'rec': false},
+      {'jp': '串焼盛合せ', 'ko': '꼬치 모둠 단품 (무한리필 포함 여부 별도 확인)', 'price': '현장 확인', 'rec': false},
+      {'jp': '刺身・生ビールオプション', 'ko': '사시미·생맥주 추가 옵션은 예약 상세에서 가격 확인', 'price': '확인 필요', 'rec': false}
     ],
     photos: [
-      cc('p-d1-13-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg/960px-Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg', '우오타미(魚民) 체인 간판 디자인 참고 (닛포리점은 야스나가빌딩 5F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg', true)
+      cc('p-d1-13-1', 'exterior', './media/f534e4b67659.webp', '우오타미(魚民) 체인 간판 디자인 참고 (닛포리점은 야스나가빌딩 5F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg', true)
     ]
   },
   'd1-14': {
@@ -286,33 +283,31 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyometro.jp/lang_kr/ticket/value/travel/index.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d2-01-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Iriya-station-Exit1.jpg/960px-Iriya-station-Exit1.jpg', '도쿄메트로 히비야선 이리야역 출입구', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Iriya-station-Exit1.jpg', true),
-      cc('p-d2-01-2', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Tokyo-Metro_Iriya-STA_Platform1.jpg/960px-Tokyo-Metro_Iriya-STA_Platform1.jpg', '이리야역 1번 승강장 (츠키지·나카메구로 방면)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:Tokyo-Metro_Iriya-STA_Platform1.jpg'),
-      cc('p-d2-01-3', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tsukiji-station-Exit1.jpg/960px-Tsukiji-station-Exit1.jpg', '하차역인 츠키지역 1번 출입구 (장외시장 방면)', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsukiji-station-Exit1.jpg')
+      cc('p-d2-01-1', 'station', './media/93355ab890d8.webp', '도쿄메트로 히비야선 이리야역 출입구', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Iriya-station-Exit1.jpg', true),
+      cc('p-d2-01-2', 'platform', './media/d8a19bf5a75f.webp', '이리야역 1번 승강장 (츠키지·나카메구로 방면)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:Tokyo-Metro_Iriya-STA_Platform1.jpg'),
+      cc('p-d2-01-3', 'station', './media/2f9e45f82b49.webp', '하차역인 츠키지역 1번 출입구 (장외시장 방면)', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsukiji-station-Exit1.jpg')
     ]
   },
   'd2-02': {
     kind: 'food',
     summary: '츠키지 장외시장 중심부에 위치한 참치·해산물 도매 직영 카이센동 전문점(본점)입니다.',
     signature: '나카오치 도쿠동, 마구로 3종 모둠 덮밥(참치·연어알·성게), 서비스 런치동, 본마구로 카이센동',
-    recommended: '나카오치 도쿠동(7종 해산물 가성비 덮밥) 또는 마구로 3종 모둠 덮밥(된장국 포함)',
-    price: '1,000엔대 서비스 덮밥 ~ 2,000~3,800엔대 특선 덮밥 (시세 변동)',
+    recommended: '중토로 3종 덮밥 ¥2,700 추천 (된장국 포함)',
+    price: '제공된 메뉴판 기준 ¥2,000~2,700 (방문 시 변동 가능)',
     hours: '기본 04:30–16:30 (L.O. 16:00 / 화·수요일은 06:00 오픈일 있음, 구이류 15:00 마감)',
     orderMethod: '매장 앞 사진 메뉴판으로 번호/메뉴를 고른 뒤 주문 시 선결제(前払い)합니다.',
     caution: '츠키지역 1·2번 출구에서 도보 약 3분. 09:30 팀랩 보더리스 입장을 위해 08:40 전에는 식사를 마치고 역으로 이동하세요.',
-    sourceLabel: '츠키지 칸노 본점 공식 매장·메뉴 페이지',
+    sourceLabel: '츠키지 칸노 공식 페이지 · 사용자 제공 메뉴판(가격)',
     sourceUrl: 'https://tsukiji-kanno.com/jp/kanno_store.html',
     verifiedAt: VERIFIED,
     menus: [
-      { jp: 'なかおち得丼', ko: '나카오치(참치 갈빗살)·잿방어·새우·오징어·연어 등 모둠 인기 덮밥', price: '약 ¥1,500~2,000 (시세)', rec: true },
-      { jp: 'まぐろ三種盛丼（みそ汁付）', ko: '참치 아카미 · 연어알(이쿠라) · 성게(우니) 3종 덮밥 + 된장국', price: '약 ¥2,000~2,800 (시세)', rec: true },
-      { jp: '本鮪の海鮮丼', ko: '참다랑어(혼마구로) 중심 프리미엄 해산물 덮밥', price: '시세 변동', rec: false },
-      { jp: 'サーモンいくら丼', ko: '생연어 & 연어알 덮밥', price: '약 ¥1,800~2,400', rec: false },
-      { jp: 'サービス丼（日替わり）', ko: '일일 한정 가성비 해산물 서비스 덮밥', price: '약 ¥1,000~1,300', rec: false },
-      { jp: 'おまかせにぎり', ko: '성게·연어알 포함 스시 모둠 (9관 / 11관)', price: '시세 변동', rec: false }
+      {'jp': 'まぐろ三種盛り丼', 'ko': '참치 적신·연어알·성게 + 된장국', 'price': '¥2,000', 'rec': true},
+      {'jp': '中トロ三種盛り丼', 'ko': '참치 중뱃살·연어알·성게 + 된장국', 'price': '¥2,700', 'rec': true},
+      {'jp': 'なかおち得丼', 'ko': '나카오치 특제 덮밥 (수량 한정)', 'price': '¥2,400', 'rec': true},
+      {'jp': '季節の海鮮丼', 'ko': '계절 해산물 덮밥', 'price': '¥2,300', 'rec': false}
     ],
     photos: [
-      cc('p-d2-02-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4%2820210829%29_03.jpg/960px-%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4%2820210829%29_03.jpg', '츠키지 장외시장 상점가 거리 (츠키지 칸노 본점 위치 구역)', '経済特区', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4(20210829)_03.jpg', true)
+      cc('p-d2-02-1', 'exterior', './media/32c7c96e0fb0.webp', '츠키지 장외시장 상점가 거리 (츠키지 칸노 본점 위치 구역)', '経済特区', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4(20210829)_03.jpg', true)
     ]
   },
   'd2-03': {
@@ -342,14 +337,14 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.teamlab.art/jp/e/borderless-azabudai/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('1순위', '라이트 스컬프처 & 보더리스 월드', 'Light Sculpture / Borderless World', '수많은 광선과 디지털 폭포·꽃·새 작품이 고정된 방 없이 복도와 다른 방으로 살아 움직이는 대표 몰입 공간입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/TeamLab_Borderless_Azabudai_Hills.jpg/960px-TeamLab_Borderless_Azabudai_Hills.jpg', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg'),
+      att('1순위', '라이트 스컬프처 & 보더리스 월드', 'Light Sculpture / Borderless World', '수많은 광선과 디지털 폭포·꽃·새 작품이 고정된 방 없이 복도와 다른 방으로 살아 움직이는 대표 몰입 공간입니다.', './media/f115b3c2822e.webp', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg'),
       att('2순위', '버블 유니버스 (Bubble Universe)', 'Bubble Universe', '무수한 발광 구체로 가득 찬 아자부다이힐스 신규 대표 전시실. 대기줄이 생기기 쉬운 인기 포토존이므로 초반에 방문하세요.'),
       att('3순위', '마이크로코스모스 (Microcosmoses)', 'Microcosmoses - Wobbling Light', '레일 위를 달리는 수많은 빛의 구체 사이로 공간 전체가 움직이는 듯한 입체감을 주는 전시실입니다.'),
       att('휴식·선택', '엔 티 하우스 (EN TEA HOUSE)', 'EN TEA HOUSE 幻花亭', '찻잔에 차를 따르면 찻물 위에 디지털 꽃이 피어나고 잔을 들면 흩어지는 유료 티하우스(별도 결제)입니다.')
     ],
     photos: [
-      cc('p-d2-04-1', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/TeamLab_Borderless_Azabudai_Hills.jpg/960px-TeamLab_Borderless_Azabudai_Hills.jpg', '아자부다이힐스 팀랩 보더리스 Light Sculpture 전시 내부', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg', true),
-      cc('p-d2-04-2', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Azabudai_Hills_and_Tokyo_Tower_seen_from_Tokyo_Midtown.jpg/960px-Azabudai_Hills_and_Tokyo_Tower_seen_from_Tokyo_Midtown.jpg', '아자부다이힐스 단지 외관', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Azabudai_Hills_and_Tokyo_Tower_seen_from_Tokyo_Midtown.jpg')
+      cc('p-d2-04-1', 'attraction', './media/f115b3c2822e.webp', '아자부다이힐스 팀랩 보더리스 Light Sculpture 전시 내부', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg', true),
+      cc('p-d2-04-2', 'exterior', './media/9578d0d80dff.webp', '아자부다이힐스 단지 외관', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Azabudai_Hills_and_Tokyo_Tower_seen_from_Tokyo_Midtown.jpg')
     ]
   },
   'd2-05': {
@@ -367,7 +362,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyometro.jp/station/shinjuku/index.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d2-05-1', 'station', 'https://upload.wikimedia.org/wikipedia/commons/3/3f/Shinjuku_Station_East_Exit.jpg', '신주쿠역 동쪽 출구 외관', 'Sean-Jin', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Station_East_Exit.jpg', true)
+      cc('p-d2-05-1', 'station', './media/12ee24f34e61.webp', '신주쿠역 동쪽 출구 외관', 'Sean-Jin', 'Public domain', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Station_East_Exit.jpg', true)
     ]
   },
   'd2-06': {
@@ -402,11 +397,11 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://vision.xspace.tokyo/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('베스트 앵글', '크로스 신주쿠 비전 3D 삼색고양이', 'クロス新宿ビジョン 新宿東口の猫', '07:00 기상~익일 01:00 소등. 매시 00·15·30·45분마다 약 2분간 3D 전용 프로그램이 상영됩니다(일정상 13:15 상영 관람 가능).', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg/960px-Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg')
+      att('베스트 앵글', '크로스 신주쿠 비전 3D 삼색고양이', 'クロス新宿ビジョン 新宿東口の猫', '07:00 기상~익일 01:00 소등. 매시 00·15·30·45분마다 약 2분간 3D 전용 프로그램이 상영됩니다(일정상 13:15 상영 관람 가능).', './media/44fab14e4f90.webp', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg')
     ],
     photos: [
-      cc('p-d2-07-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg/960px-Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', '크로스 신주쿠 비전 대형 3D 삼색고양이', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', true),
-      cc('p-d2-07-2', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Cross-Shinjuku-Vision_2023.jpg/960px-Cross-Shinjuku-Vision_2023.jpg', '신주쿠역 동쪽 출구 앞 크로스 신주쿠 빌딩 전경', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Cross-Shinjuku-Vision_2023.jpg')
+      cc('p-d2-07-1', 'spot', './media/44fab14e4f90.webp', '크로스 신주쿠 비전 대형 3D 삼색고양이', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', true),
+      cc('p-d2-07-2', 'exterior', './media/8c7d2b58a1d2.webp', '신주쿠역 동쪽 출구 앞 크로스 신주쿠 빌딩 전경', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Cross-Shinjuku-Vision_2023.jpg')
     ]
   },
   'd2-08': {
@@ -421,12 +416,12 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.kanko-shinjuku.jp/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('포토스팟 1', '가부키초 이치방가이 아치', '歌舞伎町一番街 アーチ', '신주쿠 가부키초의 대표 랜드마크 게이트. 야스쿠니도리 건너편 보도에서 찍으면 아치 전체가 한눈에 담깁니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg/960px-Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg'),
+      att('포토스팟 1', '가부키초 이치방가이 아치', '歌舞伎町一番街 アーチ', '신주쿠 가부키초의 대표 랜드마크 게이트. 야스쿠니도리 건너편 보도에서 찍으면 아치 전체가 한눈에 담깁니다.', './media/2d076dddc16b.webp', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg'),
       att('포토스팟 2', '가부키초 고질라 로드 (센트럴 로드)', 'セントラルロード（ゴジラロード）', '거리 정면 끝 빌딩 위로 고질라 헤드가 내려다보는 직선 보행자 거리입니다.')
     ],
     photos: [
-      cc('p-d2-08-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg/960px-Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg', '가부키초 이치방가이 붉은 아치 게이트', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg', true),
-      cc('p-d2-08-2', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA%E4%B8%80%E7%95%AA%E8%A1%9720200423.jpg/960px-%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA%E4%B8%80%E7%95%AA%E8%A1%9720200423.jpg', '가부키초 이치방가이 낮 거리 모습', '片割れ靴下', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA%E4%B8%80%E7%95%AA%E8%A1%9720200423.jpg')
+      cc('p-d2-08-1', 'spot', './media/2d076dddc16b.webp', '가부키초 이치방가이 붉은 아치 게이트', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg', true),
+      cc('p-d2-08-2', 'spot', './media/fba562e69724.webp', '가부키초 이치방가이 낮 거리 모습', '片割れ靴下', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA%E4%B8%80%E7%95%AA%E8%A1%9720200423.jpg')
     ]
   },
   'd2-09': {
@@ -441,11 +436,11 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://hlo.tohotheater.jp/net/schedule/076/TNPI2000J01.do',
     verifiedAt: VERIFIED,
     attractions: [
-      att('14:00 정각 쇼타임', '고질라 헤드 정시 포효 연출', '新宿東宝ビル ゴジラヘッド', '12:00–20:00 매시 00분에 영화 테마곡과 함께 눈이 빛나며 입에서 스모크를 뿜는 연출이 약 2~3분간 진행됩니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku%2C_Tokyo%2C_2019_-_018.jpg/960px-Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku%2C_Tokyo%2C_2019_-_018.jpg', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg')
+      att('14:00 정각 쇼타임', '고질라 헤드 정시 포효 연출', '新宿東宝ビル ゴジラヘッド', '12:00–20:00 매시 00분에 영화 테마곡과 함께 눈이 빛나며 입에서 스모크를 뿜는 연출이 약 2~3분간 진행됩니다.', './media/4e0ab9238872.webp', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg')
     ],
     photos: [
-      cc('p-d2-09-1', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku%2C_Tokyo%2C_2019_-_018.jpg/960px-Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku%2C_Tokyo%2C_2019_-_018.jpg', '신주쿠 토호 빌딩 위 고질라 헤드', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg', true),
-      cc('p-d2-09-2', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Shinjuku_toho_building_kabukicho_2015.jpg/960px-Shinjuku_toho_building_kabukicho_2015.jpg', '고질라 로드에서 올려다본 신주쿠 토호 빌딩', '落ち穂拾いする人', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_toho_building_kabukicho_2015.jpg')
+      cc('p-d2-09-1', 'attraction', './media/4e0ab9238872.webp', '신주쿠 토호 빌딩 위 고질라 헤드', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg', true),
+      cc('p-d2-09-2', 'spot', './media/16cf259b4ec6.webp', '고질라 로드에서 올려다본 신주쿠 토호 빌딩', '落ち穂拾いする人', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_toho_building_kabukicho_2015.jpg')
     ]
   },
   'd2-10': {
@@ -483,7 +478,7 @@ export const BASE_DETAILS = {
       { jp: '宇治抹茶パフェ', ko: '말차 아이스크림·경단·젤리가 층을 이룬 파르페', price: '약 ¥1,350~1,500', rec: false }
     ],
     photos: [
-      cc('p-d2-11-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg/960px-WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', true)
+      cc('p-d2-11-1', 'exterior', './media/c1bb368c25da.webp', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', true)
     ]
   },
   'd2-12': {
@@ -501,7 +496,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyometro.jp/station/shibuya/index.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d2-12-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Tokyu-Metoro_Shibuya-STA_Hachiko.jpg/960px-Tokyu-Metoro_Shibuya-STA_Hachiko.jpg', '도쿄메트로·도큐 시부야역 하치코 출구(A8 출입구)', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyu-Metoro_Shibuya-STA_Hachiko.jpg', true)
+      cc('p-d2-12-1', 'station', './media/80e843da8f97.webp', '도쿄메트로·도큐 시부야역 하치코 출구(A8 출입구)', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyu-Metoro_Shibuya-STA_Hachiko.jpg', true)
     ]
   },
   'd2-13': {
@@ -516,12 +511,12 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.gotokyo.org/kr/destinations/western-tokyo/shibuya/index.html',
     verifiedAt: VERIFIED,
     attractions: [
-      att('1코스', '시부야 스크램블 교차로 & 하치코 광장', '渋谷スクランブル交差点 / ハチ公前広場', '시부야역 하치코 출구 바로 앞 5거리 보행자 교차로. 저녁 야경은 뒤이어 시부야 스카이에서도 내려다볼 수 있습니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg/960px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg'),
+      att('1코스', '시부야 스크램블 교차로 & 하치코 광장', '渋谷スクランブル交差点 / ハチ公前広場', '시부야역 하치코 출구 바로 앞 5거리 보행자 교차로. 저녁 야경은 뒤이어 시부야 스카이에서도 내려다볼 수 있습니다.', './media/04a91db963dc.webp', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg'),
       att('2코스', '시부야 센터가이 · 우다가와초 쇼핑가', '渋谷センター街', '교차로 건너편 메인 보행자 상점가. 다음 일정인 쿠라스시 시부야 에키마에점(제1칸긴 공동빌딩 7F)이 바로 초입에 있습니다.')
     ],
     photos: [
-      cc('p-d2-13-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg/960px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', '시부야 스크램블 교차로', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', true),
-      cc('p-d2-13-2', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Shibuya_Crossing%2C_Aerial.jpg/960px-Shibuya_Crossing%2C_Aerial.jpg', '상공에서 내려다본 시부야 스크램블 교차로', 'David Kernan', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Aerial.jpg')
+      cc('p-d2-13-1', 'spot', './media/04a91db963dc.webp', '시부야 스크램블 교차로', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', true),
+      cc('p-d2-13-2', 'spot', './media/96b60de65e07.webp', '상공에서 내려다본 시부야 스크램블 교차로', 'David Kernan', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Aerial.jpg')
     ]
   },
   'd2-14': {
@@ -545,7 +540,7 @@ export const BASE_DETAILS = {
       { jp: 'ビッくらポン！プラス', ko: '빅쿠라폰 당첨 확률 업 옵션 (주문 전 터치패널에서 선택 가능)', price: '접시당 +¥10', rec: false }
     ],
     photos: [
-      cc('p-d2-14-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Kura_Sushi_Shinsekai-Tsutenkaku.jpg/960px-Kura_Sushi_Shinsekai-Tsutenkaku.jpg', '쿠라스시 브랜드 간판 참고 (시부야 에키마에점은 제1칸긴 공동빌딩 7층)', 'Mr.ちゅらさん', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kura_Sushi_Shinsekai-Tsutenkaku.jpg', true)
+      cc('p-d2-14-1', 'exterior', './media/1428afc3646c.webp', '쿠라스시 브랜드 간판 참고 (시부야 에키마에점은 제1칸긴 공동빌딩 7층)', 'Mr.ちゅらさん', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kura_Sushi_Shinsekai-Tsutenkaku.jpg', true)
     ]
   },
   'd2-15': {
@@ -575,14 +570,14 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.shibuya-scramble-square.com/sky/ticket/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('1순위 포토존', '옥상 스카이 스테이지 & 스카이 엣지', 'SKY STAGE / SKY EDGE (RF)', '유리 난간 모서리에서 시부야 도심 야경을 배경으로 촬영하는 대표 포토존. 대기줄이 있으므로 옥상 진입 직후 먼저 서세요.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Shibuya_scramble_square_sky_rooftop_couches_%2848995414602%29.jpg/960px-Shibuya_scramble_square_sky_rooftop_couches_%2848995414602%29.jpg', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg'),
+      att('1순위 포토존', '옥상 스카이 스테이지 & 스카이 엣지', 'SKY STAGE / SKY EDGE (RF)', '유리 난간 모서리에서 시부야 도심 야경을 배경으로 촬영하는 대표 포토존. 대기줄이 있으므로 옥상 진입 직후 먼저 서세요.', './media/9fbaacb12d36.webp', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg'),
       att('2순위', '클라우드 해먹 & 크로싱 라이트', 'CLOUD HAMMOCK / CROSSING LIGHT (RF)', '옥상 그물 해먹에 누워 밤하늘을 보거나 19시 이후 매 30분마다 밤하늘을 비추는 서치라이트 연출을 감상할 수 있습니다.'),
-      att('3순위', '46층 실내 스카이 갤러리', 'SKY GALLERY (46F)', '옥상 바람을 피해 따뜻하게 스크램블 교차로 직하방 뷰와 미디어 아트, 기념품 숍을 둘러보는 실내 전망층입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Shibuya_Scramble_Square_SHIBUYA_SKY_%2852651902582%29.jpg/960px-Shibuya_Scramble_Square_SHIBUYA_SKY_%2852651902582%29.jpg', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg')
+      att('3순위', '46층 실내 스카이 갤러리', 'SKY GALLERY (46F)', '옥상 바람을 피해 따뜻하게 스크램블 교차로 직하방 뷰와 미디어 아트, 기념품 숍을 둘러보는 실내 전망층입니다.', './media/5e23319dee15.webp', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg')
     ],
     photos: [
-      cc('p-d2-16-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Shibuya_scramble_square_sky_rooftop_couches_%2848995414602%29.jpg/960px-Shibuya_scramble_square_sky_rooftop_couches_%2848995414602%29.jpg', 'SHIBUYA SKY 옥상 SKY STAGE 전망 공간', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg', true),
-      cc('p-d2-16-2', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Shibuya_Scramble_Square_SHIBUYA_SKY_%2852651902582%29.jpg/960px-Shibuya_Scramble_Square_SHIBUYA_SKY_%2852651902582%29.jpg', '시부야 스크램블 스퀘어 SHIBUYA SKY 야간 외관', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg'),
-      cc('p-d2-16-3', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Shibuya_Scramble_Square_2.jpg/960px-Shibuya_Scramble_Square_2.jpg', '시부야 스크램블 스퀘어 주간 전경', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_2.jpg')
+      cc('p-d2-16-1', 'spot', './media/9fbaacb12d36.webp', 'SHIBUYA SKY 옥상 SKY STAGE 전망 공간', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg', true),
+      cc('p-d2-16-2', 'spot', './media/5e23319dee15.webp', '시부야 스크램블 스퀘어 SHIBUYA SKY 야간 외관', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg'),
+      cc('p-d2-16-3', 'exterior', './media/efdf89a0cbc3.webp', '시부야 스크램블 스퀘어 주간 전경', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_2.jpg')
     ]
   },
   'd2-17': {
@@ -647,7 +642,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyometro.jp/station/hatchobori/index.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d3-02-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Tokyo-Hatchobori-Station-ExitA2.jpg/960px-Tokyo-Hatchobori-Station-ExitA2.jpg', '도쿄메트로·JR 핫초보리역 출입구', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo-Hatchobori-Station-ExitA2.jpg', true)
+      cc('p-d3-02-1', 'station', './media/05602d100ca4.webp', '도쿄메트로·JR 핫초보리역 출입구', 'Tokyo-Good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo-Hatchobori-Station-ExitA2.jpg', true)
     ]
   },
   'd3-03': {
@@ -665,8 +660,8 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.jreast.co.jp/estation/stations/1442.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d3-03-1', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/JREast-Hatchobori-station-platform.jpg/960px-JREast-Hatchobori-station-platform.jpg', 'JR 게이요선 핫초보리역 지하 승강장', 'LERK', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:JREast-Hatchobori-station-platform.jpg', true),
-      cc('p-d3-03-2', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/JR_Maihama_Station_South_Exit.JPG/960px-JR_Maihama_Station_South_Exit.JPG', 'JR 마이하마역 남쪽 출구 광장', 'ARICA13', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:JR_Maihama_Station_South_Exit.JPG')
+      cc('p-d3-03-1', 'platform', './media/c3c290cb6e44.webp', 'JR 게이요선 핫초보리역 지하 승강장', 'LERK', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:JREast-Hatchobori-station-platform.jpg', true),
+      cc('p-d3-03-2', 'station', './media/878ada553727.webp', 'JR 마이하마역 남쪽 출구 광장', 'ARICA13', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:JR_Maihama_Station_South_Exit.JPG')
     ]
   },
   'd3-04': {
@@ -684,8 +679,8 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyodisneyresort.jp/tdr/resortline/station.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d3-04-1', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Maihama-resort-line-Resort-Gateway-Station-platform-2.jpg/960px-Maihama-resort-line-Resort-Gateway-Station-platform-2.jpg', '리조트 게이트웨이 스테이션 모노레일 승강장', 'LERK', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Maihama-resort-line-Resort-Gateway-Station-platform-2.jpg', true),
-      cc('p-d3-04-2', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Tokyo_Disneyland_resort_Monorail.jpg/960px-Tokyo_Disneyland_resort_Monorail.jpg', '디즈니 리조트라인 모노레일 열차', 'Paul Synnott', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_resort_Monorail.jpg')
+      cc('p-d3-04-1', 'platform', './media/63e46d7f4548.webp', '리조트 게이트웨이 스테이션 모노레일 승강장', 'LERK', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Maihama-resort-line-Resort-Gateway-Station-platform-2.jpg', true),
+      cc('p-d3-04-2', 'station', './media/bba4ef0c043a.webp', '디즈니 리조트라인 모노레일 열차', 'Paul Synnott', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_resort_Monorail.jpg')
     ]
   },
   'd3-05': {
@@ -712,18 +707,18 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyodisneyresort.jp/tds/monthly/stop.html',
     verifiedAt: VERIFIED,
     attractions: [
-      att('최우선 1', '안나와 엘사의 프로즌 저니 (판타지 스프링스)', 'アナとエルサのフローズンジャーニー', '보트를 타고 겨울왕국 명장면과 음악을 체험하는 최고 인기 어트랙션. DPA 미구매 계획이므로 입장 직후 대기시간과 운영 방식을 앱에서 첫 번째로 확인하세요.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg/960px-Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg', 'Fred Cherrygarden', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg'),
-      att('최우선 2', '소어링: 판타스틱 플라이트 (메디테러니언 하버)', 'ソアリン：ファンタスティック・フライト', '대형 돔 스크린과 바람·향기 효과로 전 세계 명소 상공을 비행하는 시뮬레이터. 입구에서 가까워 오픈 직후 또는 늦은 오후 대기시간 변화를 체크하세요.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg/960px-Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg', 'Jeremy Thompson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg'),
-      att('3순위', '인디아나 존스 어드벤처: 크리스탈 해골의 마궁', 'インディ・ジョーンズ・アドベンチャー', '로스트 리버 델타의 고속 다크라이드(판타지 스프링스 바로 옆 구역). 무료 40주년 프라이어리티 패스 대상 여부를 입장 직후 확인해 묶어서 동선을 짜면 효율적입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Tokyo_Disney_Sea.jpg/960px-Tokyo_Disney_Sea.jpg', 'CasinoKat', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea.jpg'),
-      att('4순위', '타워 오브 테러 (아메리칸 워터프론트)', 'タワー・オブ・テラー', '저주받은 호텔 하이라이트 타워에서 수직 급강하하는 스릴 어트랙션. 출구 방면(아메리칸 워터프론트)이라 오후 후반 동선에 배치하면 퇴장이 수월합니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg/960px-Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg', 'Laika ac', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg'),
-      att('포토·주의', '프로메테우스 화산 (센터 오브 디 어스 휴장)', 'プロメテウス火山 / ミステリアスアイランド', '디즈니씨 중앙 랜드마크 포토스팟. 내부 어트랙션인 센터 오브 디 어스는 2027.01.08–03.08 정기 점검 휴장이므로 외부 사진 위주로 감상합니다.', 'https://upload.wikimedia.org/wikipedia/commons/1/16/Mount_Prometheus.jpg', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg')
+      att('최우선 1', '안나와 엘사의 프로즌 저니 (판타지 스프링스)', 'アナとエルサのフローズンジャーニー', '보트를 타고 겨울왕국 명장면과 음악을 체험하는 최고 인기 어트랙션. DPA 미구매 계획이므로 입장 직후 대기시간과 운영 방식을 앱에서 첫 번째로 확인하세요.', './media/e6f295d0b618.webp', 'Fred Cherrygarden', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg'),
+      att('최우선 2', '소어링: 판타스틱 플라이트 (메디테러니언 하버)', 'ソアリン：ファンタスティック・フライト', '대형 돔 스크린과 바람·향기 효과로 전 세계 명소 상공을 비행하는 시뮬레이터. 입구에서 가까워 오픈 직후 또는 늦은 오후 대기시간 변화를 체크하세요.', './media/afb484582566.webp', 'Jeremy Thompson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg'),
+      att('3순위', '인디아나 존스 어드벤처: 크리스탈 해골의 마궁', 'インディ・ジョーンズ・アドベンチャー', '로스트 리버 델타의 고속 다크라이드(판타지 스프링스 바로 옆 구역). 무료 40주년 프라이어리티 패스 대상 여부를 입장 직후 확인해 묶어서 동선을 짜면 효율적입니다.', './media/0dd9382bcffb.webp', 'CasinoKat', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea.jpg'),
+      att('4순위', '타워 오브 테러 (아메리칸 워터프론트)', 'タワー・オブ・テラー', '저주받은 호텔 하이라이트 타워에서 수직 급강하하는 스릴 어트랙션. 출구 방면(아메리칸 워터프론트)이라 오후 후반 동선에 배치하면 퇴장이 수월합니다.', './media/338179fcc2c4.webp', 'Laika ac', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg'),
+      att('포토·주의', '프로메테우스 화산 (센터 오브 디 어스 휴장)', 'プロメテウス火山 / ミステリアスアイランド', '디즈니씨 중앙 랜드마크 포토스팟. 내부 어트랙션인 센터 오브 디 어스는 2027.01.08–03.08 정기 점검 휴장이므로 외부 사진 위주로 감상합니다.', './media/b0ec1323fbf7.webp', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg')
     ],
     photos: [
-      cc('p-d3-06-1', 'attraction', 'https://upload.wikimedia.org/wikipedia/commons/1/16/Mount_Prometheus.jpg', '도쿄 디즈니씨 프로메테우스 화산 전경', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg', true),
-      cc('p-d3-06-2', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg/960px-Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg', '판타지 스프링스 안나와 엘사의 프로즌 저니 내부 대기 공간', 'Fred Cherrygarden', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg'),
-      cc('p-d3-06-3', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg/960px-Soaring_-_Fantastic_Flight%2C_Tokyo_DisneySea_%2853427552464%29.jpg', '소어링: 판타스틱 플라이트 외관', 'Jeremy Thompson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg'),
-      cc('p-d3-06-4', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg/960px-Laika_ac_Tokyo_DisneySea_%287861687034%29.jpg', '아메리칸 워터프론트 타워 오브 테러', 'Laika ac', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg'),
-      cc('p-d3-06-5', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Tokyo_DisneySea_American_Waterfront_View_201306.jpg/960px-Tokyo_DisneySea_American_Waterfront_View_201306.jpg', '도쿄 디즈니씨 아메리칸 워터프론트 항구 풍경', 'Wing1990hk', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_American_Waterfront_View_201306.jpg')
+      cc('p-d3-06-1', 'attraction', './media/b0ec1323fbf7.webp', '도쿄 디즈니씨 프로메테우스 화산 전경', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg', true),
+      cc('p-d3-06-2', 'attraction', './media/e6f295d0b618.webp', '판타지 스프링스 안나와 엘사의 프로즌 저니 내부 대기 공간', 'Fred Cherrygarden', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg'),
+      cc('p-d3-06-3', 'attraction', './media/afb484582566.webp', '소어링: 판타스틱 플라이트 외관', 'Jeremy Thompson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg'),
+      cc('p-d3-06-4', 'attraction', './media/338179fcc2c4.webp', '아메리칸 워터프론트 타워 오브 테러', 'Laika ac', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg'),
+      cc('p-d3-06-5', 'spot', './media/55a2da4fb77c.webp', '도쿄 디즈니씨 아메리칸 워터프론트 항구 풍경', 'Wing1990hk', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_American_Waterfront_View_201306.jpg')
     ]
   },
   'd3-07': {
@@ -776,7 +771,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.yurikamome.co.jp/station-timetable/u-14.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d3-09-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Shij%C5%8D-mae_Station_2019a.jpg/960px-Shij%C5%8D-mae_Station_2019a.jpg', '유리카모메 시조마에역 역사 및 연결 보행 데크', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shij%C5%8D-mae_Station_2019a.jpg', true)
+      cc('p-d3-09-1', 'station', './media/ca8c7ce4fbbb.webp', '유리카모메 시조마에역 역사 및 연결 보행 데크', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shij%C5%8D-mae_Station_2019a.jpg', true)
     ]
   },
   'd3-10': {
@@ -791,13 +786,13 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://tokyo-toyosu.manyo.co.jp/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('1코스', '하코네·유가와라 원수 노천탕 & 대욕장 (6F)', '大浴場・露天風呂', '도쿄만을 바라보는 개방적인 노천탕과 네유(누워서 즐기는 탕), 사우나 시설. 샴푸·어메니티·수건이 모두 비치되어 빈손 이용 가능합니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg/960px-Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg', 'Souka Kinmei', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg'),
+      att('1코스', '하코네·유가와라 원수 노천탕 & 대욕장 (6F)', '大浴場・露天風呂', '도쿄만을 바라보는 개방적인 노천탕과 네유(누워서 즐기는 탕), 사우나 시설. 샴푸·어메니티·수건이 모두 비치되어 빈손 이용 가능합니다.', './media/cfab90b4748a.webp', 'Souka Kinmei', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg'),
       att('2코스', '전망 족욕 정원 (10F 최상층)', '展望足湯庭園', '만요클럽 입관객 전용 루프탑 360도 파노라마 족욕탕(8층 무료 족욕탕보다 더 높고 한적함). 레인보우 브리지 야경 포토스팟입니다.'),
-      att('참고', '도요스 센캬쿠반라이 에도 거리 (2F)', '豊洲 千客万来（江戸前市場）', '온천동과 연결된 에도 시대 풍 상점가(상점 대부분은 18~22시 마감이나 야간 조명 산책로가 아름답습니다).', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Toyosu_Senkyaku_Banrai_2F_2024.JPG/960px-Toyosu_Senkyaku_Banrai_2F_2024.JPG', 'Fotointheworld', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Senkyaku_Banrai_2F_2024.JPG')
+      att('참고', '도요스 센캬쿠반라이 에도 거리 (2F)', '豊洲 千客万来（江戸前市場）', '온천동과 연결된 에도 시대 풍 상점가(상점 대부분은 18~22시 마감이나 야간 조명 산책로가 아름답습니다).', './media/499714150d51.webp', 'Fotointheworld', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Senkyaku_Banrai_2F_2024.JPG')
     ],
     photos: [
-      cc('p-d3-10-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg/960px-Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg', '도요스 센캬쿠반라이와 도쿄 도요스 만요클럽 온천동 전경', 'Souka Kinmei', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg', true),
-      cc('p-d3-10-2', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Toyosu_Senkyaku_Banrai_2F_2024.JPG/960px-Toyosu_Senkyaku_Banrai_2F_2024.JPG', '만요클럽과 연결된 도요스 센캬쿠반라이 2층 거리', 'Fotointheworld', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Senkyaku_Banrai_2F_2024.JPG')
+      cc('p-d3-10-1', 'exterior', './media/cfab90b4748a.webp', '도요스 센캬쿠반라이와 도쿄 도요스 만요클럽 온천동 전경', 'Souka Kinmei', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Gururi_Park%E3%83%BB%E8%B1%8A%E6%B4%B2%E5%8D%83%E5%AE%A2%E4%B8%87%E6%9D%A5.jpg', true),
+      cc('p-d3-10-2', 'spot', './media/499714150d51.webp', '만요클럽과 연결된 도요스 센캬쿠반라이 2층 거리', 'Fotointheworld', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Toyosu_Senkyaku_Banrai_2F_2024.JPG')
     ]
   },
   'd3-11': {
@@ -841,7 +836,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.jreast.co.jp/estation/stations/1184.html',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d4-02-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Nippori_Station%2C_Tokyo_%282023-04-18%29_2.jpg/960px-Nippori_Station%2C_Tokyo_%282023-04-18%29_2.jpg', '닛포리역 동쪽 출구 외관', 'Eugene Ormandy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Nippori_Station,_Tokyo_(2023-04-18)_2.jpg', true)
+      cc('p-d4-02-1', 'station', './media/c8d88b2120db.webp', '닛포리역 동쪽 출구 외관', 'Eugene Ormandy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Nippori_Station,_Tokyo_(2023-04-18)_2.jpg', true)
     ]
   },
   'd4-03': {
@@ -877,14 +872,14 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.akihabara-radiokaikan.co.jp/',
     verifiedAt: VERIFIED,
     attractions: [
-      att('10:00 첫 코스', '아키하바라 라디오회관', '秋葉原ラジオ会館 (10:00–20:00)', '전기상가 남쪽 출구 바로 앞 10층 규모 서브컬처 백화점(아미아미·K-BOOKS·카이요도·기념품 숍 입점). 10시에 문을 열어 오전 첫 코스로 최적입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/2nd_generation_Akihabara_Radio_Kaikan.JPG/960px-2nd_generation_Akihabara_Radio_Kaikan.JPG', 'Tokumeigakarinoaoshima', 'CC0', 'https://commons.wikimedia.org/wiki/File:2nd_generation_Akihabara_Radio_Kaikan.JPG'),
-      att('09:30~ 상시', '요도바시 카메라 멀티미디어 Akiba', 'ヨドバシカメラ マルチメディアAkiba (09:30–22:00)', '카메라·가전·게임·완구·가챠 코너가 총집합한 초대형 매장(중앙 개찰구 측).', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Yodobashi-Akiba-01.jpg/960px-Yodobashi-Akiba-01.jpg', 'Rs1421', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Yodobashi-Akiba-01.jpg'),
-      att('11:00~ 북상 동선', '아키하바라 주오도리 상점가', '秋葉原 中央通り', '전기상가 메인 대로. 북쪽으로 쭉 걸어 올라가면 점심 식당인 미노킨 간다 본점(스에히로초역 바로 옆)과 자연스럽게 이어집니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Akihabara_Electric_Town_9999_25.jpg/960px-Akihabara_Electric_Town_9999_25.jpg', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg')
+      att('10:00 첫 코스', '아키하바라 라디오회관', '秋葉原ラジオ会館 (10:00–20:00)', '전기상가 남쪽 출구 바로 앞 10층 규모 서브컬처 백화점(아미아미·K-BOOKS·카이요도·기념품 숍 입점). 10시에 문을 열어 오전 첫 코스로 최적입니다.', './media/02f282646999.webp', 'Tokumeigakarinoaoshima', 'CC0', 'https://commons.wikimedia.org/wiki/File:2nd_generation_Akihabara_Radio_Kaikan.JPG'),
+      att('09:30~ 상시', '요도바시 카메라 멀티미디어 Akiba', 'ヨドバシカメラ マルチメディアAkiba (09:30–22:00)', '카메라·가전·게임·완구·가챠 코너가 총집합한 초대형 매장(중앙 개찰구 측).', './media/a251bc8a5ba0.webp', 'Rs1421', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Yodobashi-Akiba-01.jpg'),
+      att('11:00~ 북상 동선', '아키하바라 주오도리 상점가', '秋葉原 中央通り', '전기상가 메인 대로. 북쪽으로 쭉 걸어 올라가면 점심 식당인 미노킨 간다 본점(스에히로초역 바로 옆)과 자연스럽게 이어집니다.', './media/d65d1049818d.webp', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg')
     ],
     photos: [
-      cc('p-d4-04-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Akihabara_Electric_Town_9999_25.jpg/960px-Akihabara_Electric_Town_9999_25.jpg', '아키하바라 전기상가 주오도리 전경', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg', true),
-      cc('p-d4-04-2', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/2nd_generation_Akihabara_Radio_Kaikan.JPG/960px-2nd_generation_Akihabara_Radio_Kaikan.JPG', '아키하바라 라디오회관 외관 (전기상가 남쪽 출구 앞)', 'Tokumeigakarinoaoshima', 'CC0', 'https://commons.wikimedia.org/wiki/File:2nd_generation_Akihabara_Radio_Kaikan.JPG'),
-      cc('p-d4-04-3', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Yodobashi-Akiba-01.jpg/960px-Yodobashi-Akiba-01.jpg', '요도바시 카메라 멀티미디어 Akiba', 'Rs1421', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Yodobashi-Akiba-01.jpg')
+      cc('p-d4-04-1', 'spot', './media/d65d1049818d.webp', '아키하바라 전기상가 주오도리 전경', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg', true),
+      cc('p-d4-04-2', 'exterior', './media/02f282646999.webp', '아키하바라 라디오회관 외관 (전기상가 남쪽 출구 앞)', 'Tokumeigakarinoaoshima', 'CC0', 'https://commons.wikimedia.org/wiki/File:2nd_generation_Akihabara_Radio_Kaikan.JPG'),
+      cc('p-d4-04-3', 'exterior', './media/a251bc8a5ba0.webp', '요도바시 카메라 멀티미디어 Akiba', 'Rs1421', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Yodobashi-Akiba-01.jpg')
     ]
   },
   'd4-05': {
@@ -907,7 +902,7 @@ export const BASE_DETAILS = {
       { jp: 'だし巻きたまご（ハーフ / 1本）', ko: '육수 가득 일본식 계란말이 (하프 / 1개)', price: '사이드 단품', rec: false }
     ],
     photos: [
-      cc('p-d4-05-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Suehirocho-Station-Exit4.jpg/960px-Suehirocho-Station-Exit4.jpg', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', true)
+      cc('p-d4-05-1', 'station', './media/c1dfe17aa977.webp', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', true)
     ]
   },
   'd4-06': {
@@ -944,7 +939,7 @@ export const BASE_DETAILS = {
       { jp: 'カフェラテ', ko: '카페라떼 (HOT / ICE)', price: '약 ¥520~600', rec: false }
     ],
     photos: [
-      cc('p-d4-07-1', 'exterior', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/D51_steam_whistle%2C_2k540_AKI-OKA_ARTISAN_%282013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_%40Photozou_190913753%29.jpg/960px-D51_steam_whistle%2C_2k540_AKI-OKA_ARTISAN_%282013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_%40Photozou_190913753%29.jpg', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg', true)
+      cc('p-d4-07-1', 'exterior', './media/f4986584bd8e.webp', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg', true)
     ]
   },
   'd4-08': {
@@ -962,7 +957,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyoeki-1bangai.co.jp/access/',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d4-08-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Tokyo_Station-5.jpg/960px-Tokyo_Station-5.jpg', 'JR 도쿄역 외관', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Station-5.jpg', true)
+      cc('p-d4-08-1', 'station', './media/1cfc393aafc2.webp', 'JR 도쿄역 외관', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Station-5.jpg', true)
     ]
   },
   'd4-09': {
@@ -977,13 +972,13 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyoeki-1bangai.co.jp/shop/detail/?cd=000012',
     verifiedAt: VERIFIED,
     attractions: [
-      att('인기 1', '포켓몬 스토어 도쿄역점', 'ポケモンストア 東京駅店', '도쿄역 한정 "역장 피카츄" 인형·마스코트 등 여행 기념품을 빠르게 고르기 좋은 공식 미니 스토어입니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg/960px-Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg', 'Dr.yellow', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg'),
+      att('인기 1', '포켓몬 스토어 도쿄역점', 'ポケモンストア 東京駅店', '도쿄역 한정 "역장 피카츄" 인형·마스코트 등 여행 기념품을 빠르게 고르기 좋은 공식 미니 스토어입니다.', './media/c6102cb2ecee.webp', 'Dr.yellow', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg'),
       att('인기 2', '치이카와 랜드 / 모후산드 / 리락쿠마', 'ちいかわらんど TOKYO Station ほか', '캐릭터 스트리트 내에서도 대기열이 가장 잦은 핵심 굿즈 라인입니다.'),
-      att('인기 3', '지브리 동구리 공화국 & 점프 숍', 'どんぐり共和国 / JUMP SHOP', '스튜디오 지브리 공식 소품과 주간 소년점프 공식 굿즈를 한 통로에서 함께 둘러볼 수 있습니다.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Tokyo_Character_Street_%285282387073%29.jpg/960px-Tokyo_Character_Street_%285282387073%29.jpg', 'DozoDomo', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Character_Street_(5282387073).jpg')
+      att('인기 3', '지브리 동구리 공화국 & 점프 숍', 'どんぐり共和国 / JUMP SHOP', '스튜디오 지브리 공식 소품과 주간 소년점프 공식 굿즈를 한 통로에서 함께 둘러볼 수 있습니다.', './media/4dce3ecbbfa7.webp', 'DozoDomo', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Character_Street_(5282387073).jpg')
     ],
     photos: [
-      cc('p-d4-09-1', 'spot', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg/960px-Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg', '도쿄역 이치방가이 도쿄 캐릭터 스트리트', 'Dr.yellow', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg', true),
-      cc('p-d4-09-2', 'attraction', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Tokyo_Character_Street_%285282387073%29.jpg/960px-Tokyo_Character_Street_%285282387073%29.jpg', '도쿄 캐릭터 스트리트 지하 통로 매장들', 'DozoDomo', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Character_Street_(5282387073).jpg')
+      cc('p-d4-09-1', 'spot', './media/c6102cb2ecee.webp', '도쿄역 이치방가이 도쿄 캐릭터 스트리트', 'Dr.yellow', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_station_%22Ichibangai_-_Character_Street%22.jpg', true),
+      cc('p-d4-09-2', 'attraction', './media/4dce3ecbbfa7.webp', '도쿄 캐릭터 스트리트 지하 통로 매장들', 'DozoDomo', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Character_Street_(5282387073).jpg')
     ]
   },
   'd4-10': {
@@ -1016,8 +1011,8 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/traffic/skyliner_timetable.php',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d4-11-1', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Keisei-Nippori-STA_Home-2.jpg/960px-Keisei-Nippori-STA_Home-2.jpg', '게이세이 닛포리역 승강장', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei-Nippori-STA_Home-2.jpg', true),
-      cc('p-d4-11-2', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Keisei_AE_series_%282009%29_cabin.jpg/960px-Keisei_AE_series_%282009%29_cabin.jpg', '게이세이 스카이라이너 AE형 객실', 'PekePON', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_cabin.jpg')
+      cc('p-d4-11-1', 'platform', './media/01fb8966435c.webp', '게이세이 닛포리역 승강장', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Keisei-Nippori-STA_Home-2.jpg', true),
+      cc('p-d4-11-2', 'platform', './media/5385c1d060fc.webp', '게이세이 스카이라이너 AE형 객실', 'PekePON', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_cabin.jpg')
     ]
   },
   'd4-12': {
@@ -1035,8 +1030,8 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.airbusan.com/content/common/service/checkIn/',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d4-12-1', 'station', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Narita_International_Airport%2C_Terminal_1.JPG/960px-Narita_International_Airport%2C_Terminal_1.JPG', '나리타국제공항 제1터미널 출국 로비', 'Terence Ong', 'CC BY 2.5', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport,_Terminal_1.JPG', true),
-      cc('p-d4-12-2', 'platform', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Narita_International_Airport_-_Terminal_1_-_Satellite_5_-_Departure_Lounge_-_01.JPG/960px-Narita_International_Airport_-_Terminal_1_-_Satellite_5_-_Departure_Lounge_-_01.JPG', '나리타공항 제1터미널 탑승 대기 라운지', 'JKT-c', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport_-_Terminal_1_-_Satellite_5_-_Departure_Lounge_-_01.JPG')
+      cc('p-d4-12-1', 'station', './media/262ed6ec470a.webp', '나리타국제공항 제1터미널 출국 로비', 'Terence Ong', 'CC BY 2.5', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport,_Terminal_1.JPG', true),
+      cc('p-d4-12-2', 'platform', './media/00c91dd33535.webp', '나리타공항 제1터미널 탑승 대기 라운지', 'JKT-c', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Narita_International_Airport_-_Terminal_1_-_Satellite_5_-_Departure_Lounge_-_01.JPG')
     ]
   },
   'd4-13': {

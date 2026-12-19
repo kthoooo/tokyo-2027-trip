@@ -1,7 +1,7 @@
 const cacheKey='tokyo-v2-20261219-a';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
-const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater'].map(x=>'./disney/'+x+'.webp');
+const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle'].map(x=>'./disney/'+x+'.webp');
 const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./disney-data.js','./state.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 
@@ -27,7 +27,7 @@ self.addEventListener('fetch',ev=>{
  const req=ev.request;
  if(req.method!=='GET')return;
  const u=new URL(req.url);
- const isOwnMedia=u.origin===location.origin&&/^\/api\/media\/[a-f0-9-]{36}$/.test(u.pathname);
+ const isOwnMedia=u.origin===location.origin&&(/^\/api\/media\/[a-f0-9-]{36}$/.test(u.pathname)||/^\/(media|disney)\/[\w-]+\.webp$/.test(u.pathname));
  const isExtImg=externalImageHosts.has(u.hostname)&&(req.destination==='image'||/\.(jpe?g|png|webp)$/i.test(u.pathname));
  if(isOwnMedia||isExtImg){
   ev.respondWith((async()=>{

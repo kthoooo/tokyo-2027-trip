@@ -84,12 +84,13 @@ test('sync lifecycle, read-only access, revision conflict, revocation',async()=>
  assert.equal((await (await call(null,null,share)).json()).data.done['d2-04'],true);
  assert.equal((await call(cookie,{op:'stop',share,revision:2})).status,200);assert.equal((await call(null,null,share)).status,404);
 });
+const assetsEnv={...env,ASSETS:{async fetch(req){const p='dist/public'+new URL(req.url).pathname;return fs.existsSync(p)?new Response(fs.readFileSync(p),{status:200,headers:{'Content-Type':'image/webp'}}):new Response('Not found',{status:404})}}};
 test('worker assets available including offline shell',async()=>{
- for(const f of ['',...fs.readdirSync('web').filter(x=>!fs.statSync('web/'+x).isDirectory()),...fs.readdirSync('web/disney').map(x=>'disney/'+x)]){
-  const res=await worker.fetch(new Request(base+'/'+f),env);
-  assert.equal(res.status,200);assert.ok((await res.arrayBuffer()).byteLength>0)
+ for(const f of ['',...fs.readdirSync('web').filter(x=>!fs.statSync('web/'+x).isDirectory()),...fs.readdirSync('web/disney').map(x=>'disney/'+x),...fs.readdirSync('web/media').map(x=>'media/'+x)]){
+  const res=await worker.fetch(new Request(base+'/'+f),assetsEnv);
+  assert.equal(res.status,200,'missing asset: '+f);assert.ok((await res.arrayBuffer()).byteLength>0)
  }
- assert.equal((await worker.fetch(new Request(base+'/server.js'),env)).status,404);
+ assert.equal((await worker.fetch(new Request(base+'/server.js'),assetsEnv)).status,404);
  const sw=fs.readFileSync('web/sw.js','utf8');
  for(const f of fs.readdirSync('web').filter(x=>!fs.statSync('web/'+x).isDirectory()))if(f!=='sw.js')assert.ok(sw.includes('./'+f),'missing in sw.js: '+f);
 });
@@ -241,7 +242,7 @@ test('service worker precaches shell and serves app + uploaded media while offli
  const swFetch=async(input)=>{
   if(!online)throw new TypeError('Failed to fetch (offline)');
   const req=input instanceof Request?input:new Request(new URL(input,base).href);
-  return worker.fetch(req,env);
+  return worker.fetch(req,assetsEnv);
  };
  const ctx={
   self:{addEventListener:(t,fn)=>{listeners[t]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}},

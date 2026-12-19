@@ -132,7 +132,12 @@ export default {
   if(u.pathname==='/owner-login'){try{return await ownerLogin(req,env,u)}catch{return ownerPage('<p>일시적인 오류가 발생했습니다.</p>',503)}}
   if(u.pathname.startsWith('/api/')){try{return await api(req,env,u)}catch{return reply({},503)}}
   const name=u.pathname==='/'?'index.html':u.pathname.slice(1);
-  if(!Object.hasOwn(assets,name))return new Response('Not found',{status:404});
+  if(!Object.hasOwn(assets,name)){
+   if(env.ASSETS&&typeof env.ASSETS.fetch==='function'&&(name.startsWith('media/')||name.startsWith('disney/'))){
+    return env.ASSETS.fetch(req);
+   }
+   return new Response('Not found',{status:404});
+  }
   const [type,body]=assets[name];
   return new Response(type.startsWith('image/')?Uint8Array.from(atob(body),c=>c.charCodeAt(0)):body,{headers:{'Content-Type':type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
  }
