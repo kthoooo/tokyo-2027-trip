@@ -102,10 +102,16 @@ async function api(req,env,u){
   x=JSON.parse(raw);
   if(!Number.isSafeInteger(x.revision)||x.revision<0)throw Error();
   if(!['stop','start','save'].includes(x.op))throw Error();
-  if(x.op!=='stop'){
-   const {patches,added,deleted,done,expenses,rate,details}=normalize(x.data);
-   payload=JSON.stringify(details&&Object.keys(details).length?{format:1,patches,added,deleted,done,expenses,rate,details}:{format:1,patches,added,deleted,done,expenses,rate});
-  }
+   if(x.op!=='stop'){
+    const n=normalize(x.data);
+    const out={format:1,patches:n.patches,added:n.added,deleted:n.deleted,done:n.done,expenses:n.expenses,rate:n.rate};
+    if(n.details&&Object.keys(n.details).length)out.details=n.details;
+    if(n.planB&&Object.keys(n.planB).length)out.planB=n.planB;
+    if(Array.isArray(x.data?.passes)&&x.data.passes.length)out.passes=n.passes;
+    if(n.disney&&Object.keys(n.disney).length)out.disney=n.disney;
+    if(n.prepaid&&Object.keys(n.prepaid).length)out.prepaid=n.prepaid;
+    payload=JSON.stringify(out);
+   }
  }catch{return reply({},400)}
  const at=Date.now();
  let row;

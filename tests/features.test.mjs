@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 import {BASE} from '../web/itinerary.js';
 import {BASE_DETAILS} from '../web/details-data.js';
-import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,isPrepaid,parseYenEstimate,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {menuPron} from '../web/phrases.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
  for(const x of BASE)range(x.time);
@@ -307,9 +308,45 @@ test('plan B, transit pass validity, delay conflict checker, and DisneySea track
  const conflicts=checkDelayConflicts(day1,day1.findIndex(e=>e.id==='d1-10'),30);
  assert.ok(conflicts.some(c=>c.booked.id==='d1-11'));
 
- // DisneySea tracker sanitizes and persists
- const dState=normalize({...empty(),disney:{'ds-0':{priority:1,done:true,closed:false,waitMin:75,passType:'dpa',passTime:'10:30–11:30'}}});
+ // DisneySea tracker sanitizes and persists (including custom add/remove/target)
+ const dState=normalize({...empty(),disney:{
+  'ds-0':{priority:1,done:true,closed:false,waitMin:75,passType:'dpa',passTime:'10:30–11:30',target:true,removed:false},
+  'dsc-1':{custom:true,name:'토이 스토리 마니아!',jp:'トイ・ストーリー・マニア！',note:'아메리칸 워터프론트',priority:2,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:false,removed:false}
+ }});
  assert.equal(dState.disney['ds-0'].waitMin,75);
  assert.equal(dState.disney['ds-0'].done,true);
  assert.equal(dState.disney['ds-0'].passType,'dpa');
+ assert.equal(dState.disney['dsc-1'].custom,true);
+ assert.equal(dState.disney['dsc-1'].target,false);
+
+ // Prepaid vs on-site transport separation & total fare extraction
+ assert.equal(isPrepaid(empty(),'d1-05'),true);
+ assert.equal(isPrepaid(empty(),'d4-11'),true);
+ assert.equal(isPrepaid(empty(),'d3-04'),false);
+ assert.equal(parseYenEstimate(BASE_DETAILS['d3-07'].price),677);
+
+ // Every verified restaurant menu item has a non-empty Hangul pronunciation
+ for(const [id,d] of Object.entries(BASE_DETAILS)){
+  if(d.kind!=='food')continue;
+  for(const m of d.menus||[]){
+   assert.ok(menuPron(m.jp),'missing Korean pronunciation for '+id+' '+m.jp);
+  }
+ }
+});
+test('server sync preserves planB, passes, disney, and prepaid flags',async()=>{
+ const cookie=await loginCookie();
+ const cur=await (await call(cookie)).json();
+ const data=empty();
+ data.planB['d1-07']={options:[{id:'pb-s',title:'동기화 테스트',category:'food',note:'',map:'Shimbashi',coord:'35.666,139.758',link:'',price:'¥1,000',hours:'',travelTime:'도보 3분',yenCost:1000,photoUrl:'',photoSource:'',photoSourceUrl:''}],activeId:'pb-s'};
+ data.passes[0].startedAt='2027-01-26T07:20';
+ data.disney['dsc-s']={custom:true,name:'레이징 스피리츠',jp:'レイジングスピリッツ',note:'',priority:3,done:false,closed:false,waitMin:40,passType:'pp',passTime:'13:00–14:00',target:true,removed:false};
+ data.prepaid['d1-05']=false;
+ const res=await call(cookie,{op:'start',revision:cur.revision,data});
+ assert.equal(res.status,200);
+ const {share}=await res.json();
+ const got=await (await call(null,null,share)).json();
+ assert.equal(got.data.planB['d1-07'].activeId,'pb-s');
+ assert.equal(got.data.passes[0].startedAt,'2027-01-26T07:20');
+ assert.equal(got.data.disney['dsc-s'].name,'레이징 스피리츠');
+ assert.equal(got.data.prepaid['d1-05'],false);
 });

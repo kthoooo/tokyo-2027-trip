@@ -34,32 +34,41 @@ function openDb(){
 
 async function listVouchers(){
   const db=await openDb();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction(STORE,'readonly');
-    const req=tx.objectStore(STORE).getAll();
-    req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)));
-    req.onerror=()=>reject(req.error);
-  });
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readonly');
+      const req=tx.objectStore(STORE).getAll();
+      req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)));
+      req.onerror=()=>reject(req.error);
+      tx.onabort=()=>reject(tx.error||new Error('보관함을 읽지 못했습니다.'));
+    });
+  }finally{db.close()}
 }
 
 async function putVoucher(rec){
   const db=await openDb();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction(STORE,'readwrite');
-    tx.objectStore(STORE).put(rec);
-    tx.oncomplete=()=>resolve(rec);
-    tx.onerror=()=>reject(tx.error);
-  });
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).put(rec);
+      tx.oncomplete=()=>resolve(rec);
+      tx.onerror=()=>reject(tx.error||new Error('저장 공간이 부족하거나 저장에 실패했습니다.'));
+      tx.onabort=()=>reject(tx.error||new Error('저장이 취소되었습니다.'));
+    });
+  }finally{db.close()}
 }
 
 async function deleteVoucher(id){
   const db=await openDb();
-  return new Promise((resolve,reject)=>{
-    const tx=db.transaction(STORE,'readwrite');
-    tx.objectStore(STORE).delete(id);
-    tx.oncomplete=()=>resolve();
-    tx.onerror=()=>reject(tx.error);
-  });
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||new Error('삭제에 실패했습니다.'));
+      tx.onabort=()=>reject(tx.error||new Error('삭제가 취소되었습니다.'));
+    });
+  }finally{db.close()}
 }
 
 export async function getVouchersForItem(itemId){
@@ -93,7 +102,8 @@ function previewAttachment(att,allImages){
     const wrap=el('div','phrase-full-card pdf-viewer-card');
     const top=el('div','phrase-full-top');
     top.append(el('span','phrase-label',att.name||'PDF 증빙'));
-    const close=btn('✕','close-button',()=>{dlg.close();setTimeout(()=>URL.revokeObjectURL(url),5000)});
+    const closePdf=()=>{dlg.close();dlg.replaceChildren();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+    const close=btn('✕','close-button',closePdf);
     close.setAttribute('aria-label','PDF 닫기');
     top.append(close);
     const frame=el('iframe','pdf-frame');
@@ -101,10 +111,11 @@ function previewAttachment(att,allImages){
     const act=el('div','phrase-full-actions');
     const dl=el('a','button button-primary','파일 저장 / 새 창 열기');
     dl.href=url;dl.download=att.name||'ticket.pdf';dl.target='_blank';dl.rel='noopener';
-    act.append(dl,btn('닫기','button button-quiet',()=>{dlg.close();setTimeout(()=>URL.revokeObjectURL(url),5000)}));
+    act.append(dl,btn('닫기','button button-quiet',closePdf));
     wrap.append(top,frame,act);
     dlg.append(wrap);
-    dlg.onclick=ev=>{if(ev.target===dlg){dlg.close();setTimeout(()=>URL.revokeObjectURL(url),5000)}};
+    dlg.addEventListener('close',()=>{dlg.replaceChildren();setTimeout(()=>URL.revokeObjectURL(url),5000)},{once:true});
+    dlg.onclick=ev=>{if(ev.target===dlg)closePdf()};
     if(!dlg.open)dlg.showModal();
     return;
   }

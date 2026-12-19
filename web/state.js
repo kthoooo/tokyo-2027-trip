@@ -144,7 +144,10 @@ export const DEFAULT_PASSES = () => [
   {id:'sub24-1',name:'도쿄 지하철 24시간권 #1',kind:'subway24',hours:24,startedAt:'',note:'2일차 첫 메트로 개찰구 투입 시각 입력'},
   {id:'sub24-2',name:'도쿄 지하철 24시간권 #2',kind:'subway24',hours:24,startedAt:'',note:'필요 시 개시 (3일차는 메트로 탑승이 적어 IC카드 결제와 비교)'}
 ];
-export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}});
+export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}, prepaid:{}});
+// Skyliner round-trip tickets are planned as pre-purchased (prep checklist · 왕복권); users can override per item.
+export const DEFAULT_PREPAID = new Set(['d1-05','d4-11']);
+export const isPrepaid = (s,id) => s?.prepaid && Object.hasOwn(s.prepaid,id) ? !!s.prepaid[id] : DEFAULT_PREPAID.has(id);
 const validIsoMin = v => !v || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
 export function cleanPlanBOption(o){
   if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('대체 일정 형식이 올바르지 않습니다.');
@@ -204,7 +207,18 @@ export function cleanDisney(raw){
     const waitMin=v.waitMin===''||v.waitMin===null||v.waitMin===undefined?null:(Number.isInteger(Number(v.waitMin))&&Number(v.waitMin)>=0&&Number(v.waitMin)<=600?Number(v.waitMin):null);
     const passType=['','pp','dpa'].includes(v.passType)?v.passType:'';
     const passTime=typeof v.passTime==='string'?v.passTime.trim().slice(0,40):'';
-    out[k]={priority,done,closed,waitMin,passType,passTime};
+    const target=v.target===undefined?true:!!v.target;
+    const removed=!!v.removed;
+    const custom=!!v.custom;
+    const entry={priority,done,closed,waitMin,passType,passTime,target,removed};
+    if(custom){
+      const name=typeof v.name==='string'?v.name.trim().slice(0,80):'';
+      if(!name)continue;
+      entry.custom=true;entry.name=name;
+      entry.jp=typeof v.jp==='string'?v.jp.trim().slice(0,80):'';
+      entry.note=typeof v.note==='string'?v.note.trim().slice(0,200):'';
+    }
+    out[k]=entry;
   }
   return out;
 }
@@ -252,6 +266,7 @@ export function normalize(s){
   if(s.planB!==undefined)a.planB=cleanPlanBMap(s.planB);
   if(Array.isArray(s.passes)&&s.passes.length)a.passes=s.passes.slice(0,20).map(cleanPass);
   if(s.disney!==undefined)a.disney=cleanDisney(s.disney);
+  a.prepaid=boolRecords(s.prepaid);
   a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;
 }
@@ -275,8 +290,11 @@ export function effectiveItem(e,planB){
 export function effectiveItems(s){return current(s).map(e=>effectiveItem(e,s.planB))}
 export function parseYenEstimate(priceText){
   if(!priceText||typeof priceText!=='string')return 0;
+  const t=priceText.replaceAll(',','');
+  const total=t.match(/합계[^\d]*(\d{2,6})/);
+  if(total)return Number(total[1]);
   // Extract first explicit yen amount like "1,080엔" or "¥1,080" or "IC 209엔"
-  const m=priceText.replaceAll(',','').match(/(?:¥|IC\s*)(\d{2,6})|(\d{2,6})\s*엔/);
+  const m=t.match(/(?:¥|IC\s*)(\d{2,6})|(\d{2,6})\s*엔/);
   return m?Number(m[1]||m[2]):0;
 }
 export function parseJstMs(isoLocal){

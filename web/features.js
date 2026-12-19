@@ -3,7 +3,7 @@ import {$,element as el,btn,action,link,mapUrl,panel,p,say,thumbUrl,attachSkelet
 import {CATEGORIES,TRIP} from './itinerary.js';
 import {BASE_DETAILS} from './details-data.js';
 import {
-  DEFAULT_PASSES,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
+  DEFAULT_PASSES,isPrepaid,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
   current,effectiveItems,startMinutes,range,locked,booked,local,parseYenEstimate
 } from './state.js';
 
@@ -214,14 +214,23 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const isDay3Now=(sim&&sim.day===3)||(nowStr.slice(0,10)==='2027-01-27');
   const minute=sim&&sim.day===3?sim.minute:startMinutes(nowStr.slice(-5));
 
-  // Target count excludes officially closed attraction
-  const rows=baseAttrs.map((a,idx)=>{
+  // Target count excludes officially closed or removed attractions, and respects user target checkbox
+  const baseRows=baseAttrs.map((a,idx)=>{
     const key='ds-'+idx;
     const isAutoClosed=/휴장/.test(a.name)||/센터 오브 디 어스/.test(a.name);
-    const saved=tracker[key]||{priority:idx<2?1:idx===2?3:idx===3?4:5,done:false,closed:isAutoClosed,waitMin:null,passType:'',passTime:''};
-    return {key,a,data:{...saved,closed:saved.closed||isAutoClosed}};
+    const saved=tracker[key]||{priority:idx<2?1:idx===2?3:idx===3?4:5,done:false,closed:isAutoClosed,waitMin:null,passType:'',passTime:'',target:!isAutoClosed,removed:false};
+    return {key,isCustom:false,a,data:{...saved,closed:saved.closed||isAutoClosed,target:saved.target===undefined?!isAutoClosed:!!saved.target,removed:!!saved.removed}};
   });
-  const activeGoals=rows.filter(r=>!r.data.closed);
+  const customRows=Object.entries(tracker)
+    .filter(([,v])=>v?.custom&&!v.removed&&v.name)
+    .map(([key,v])=>({
+      key,isCustom:true,
+      a:{name:v.name,jp:v.jp||'',feature:v.note||'',photoUrl:''},
+      data:{priority:v.priority||3,done:!!v.done,closed:!!v.closed,waitMin:v.waitMin??null,passType:v.passType||'',passTime:v.passTime||'',target:v.target===undefined?true:!!v.target,removed:false,custom:true,name:v.name,jp:v.jp||'',note:v.note||''}
+    }));
+  const removedBaseCount=baseRows.filter(r=>r.data.removed).length;
+  const rows=[...baseRows.filter(r=>!r.data.removed),...customRows];
+  const activeGoals=rows.filter(r=>!r.data.closed&&r.data.target);
   const doneGoals=activeGoals.filter(r=>r.data.done).length;
   const pct=activeGoals.length?Math.round(doneGoals/activeGoals.length*100):0;
 
@@ -266,15 +275,47 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
     if(viewer)return;
     const next=structuredClone(state);
     if(!next.disney)next.disney={};
-    const prev=rows.find(r=>r.key===key)?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:''};
-    next.disney[key]={...prev,...patch};
+    const prev=rows.find(r=>r.key===key)?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false};
+    if(patch===null)delete next.disney[key];
+    else next.disney[key]={...prev,...patch};
     save(next);
     openDisneyDashboard(next,save,{viewer,sim});
   };
 
+  // Add custom attraction + restore removed base items
+  if(!viewer){
+    const addDet=el('details','disney-closures');
+    addDet.append(el('summary','','＋ 어트랙션 직접 추가'));
+    const addForm=el('form','disney-add-form');
+    const nmIn=el('input');nmIn.required=true;nmIn.maxLength=80;nmIn.placeholder='어트랙션 이름 (예: 토이 스토리 마니아!)';
+    const jpIn=el('input');jpIn.maxLength=80;jpIn.placeholder='일본어/영문명 (선택)';
+    const noteIn=el('input');noteIn.maxLength=200;noteIn.placeholder='메모·구역 (선택)';
+    const priNew=el('select');
+    for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priNew.add(new Option('우선순위: '+lbl,v));
+    priNew.value='2';
+    const addBtn=el('button','button button-primary','목록에 추가');addBtn.type='submit';
+    addForm.append(nmIn,jpIn,noteIn,priNew,addBtn);
+    addForm.onsubmit=ev=>{
+      ev.preventDefault();
+      if(!nmIn.value.trim()){say('어트랙션 이름을 입력하세요.');return}
+      const key='dsc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,5);
+      mutate(key,{custom:true,name:nmIn.value.trim(),jp:jpIn.value.trim(),note:noteIn.value.trim(),priority:Number(priNew.value)||2,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false});
+      say('어트랙션을 추가했습니다.');
+    };
+    addDet.append(addForm);
+    body.append(addDet);
+    if(removedBaseCount>0){
+      body.append(btn(`삭제한 기본 어트랙션 ${removedBaseCount}개 복원`,'mini-link',()=>{
+        const next=structuredClone(state);
+        for(const r of baseRows)if(r.data.removed&&next.disney?.[r.key])next.disney[r.key].removed=false;
+        save(next);say('기본 어트랙션 목록을 복원했습니다.');openDisneyDashboard(next,save,{viewer,sim});
+      }));
+    }
+  }
+
   const list=el('div','disney-list');
-  for(const {key,a,data} of rows){
-    const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':''));
+  for(const {key,isCustom,a,data} of rows){
+    const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':'')+(!data.target&&!data.closed?' is-optional':''));
     const top=el('div','disney-card-top');
     if(a.photoUrl){
       const img=el('img','disney-thumb');
@@ -286,6 +327,7 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
     const titleRow=el('div','disney-titlerow');
     if(data.closed)titleRow.append(el('span','status-inline pending','운휴'));
     else titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
+    if(!data.closed&&!data.target)titleRow.append(el('span','pass-inline sep','선택'));
     titleRow.append(el('strong','',a.name));
     info.append(titleRow);
     if(a.jp)info.append(el('div','attr-jp',a.jp));
@@ -295,10 +337,23 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
 
     if(!data.closed){
       const ctrls=el('div','disney-ctrls');
+      const checks=el('div','disney-checks');
+      const tgtLbl=el('label','rec-check');
+      const tgtCb=el('input');tgtCb.type='checkbox';tgtCb.checked=data.target;tgtCb.disabled=!!viewer;
+      tgtCb.onchange=()=>mutate(key,{target:tgtCb.checked});
+      tgtLbl.append(tgtCb,'목표');
+
       const doneLbl=el('label','rec-check');
       const doneCb=el('input');doneCb.type='checkbox';doneCb.checked=data.done;doneCb.disabled=!!viewer;
       doneCb.onchange=()=>mutate(key,{done:doneCb.checked});
       doneLbl.append(doneCb,'탑승 완료');
+      checks.append(tgtLbl,doneLbl);
+      if(!viewer){
+        checks.append(btn('삭제','mini-link danger',()=>{
+          if(!confirm(`"${a.name}" 항목을 디즈니씨 목록에서 삭제할까요?`))return;
+          mutate(key,isCustom?null:{removed:true});
+        }));
+      }
 
       const priSel=el('select');priSel.disabled=!!viewer;
       for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priSel.add(new Option('우선순위: '+lbl,v));
@@ -321,7 +376,7 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
       timeIn.value=data.passTime||'';
       timeIn.onchange=()=>mutate(key,{passTime:timeIn.value.trim()});
 
-      ctrls.append(doneLbl,priSel,waitIn,passSel,timeIn);
+      ctrls.append(checks,priSel,waitIn,passSel,timeIn);
       card.append(ctrls);
     }
     list.append(card);
@@ -399,13 +454,22 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
     body.append(addRow);
   }
 
-  // Coverage Audit across all transit items
+  // Coverage Audit across all transit items (strictly separates prepaid tickets vs on-site spend)
   const allItems=effectiveItems(state).filter(e=>e.category==='transport');
   const activeSubways=passes.filter(p=>p.kind==='subway24'&&p.startedAt).map(p=>passWindow(p,nowMs));
-  let extraSubwayYen=0,separateYen=0;
+  let extraSubwayYen=0,onSiteSeparateYen=0,prepaidYen=0;
+
+  const togglePrepaid=id=>{
+    if(viewer)return;
+    const next=structuredClone(state);
+    if(!next.prepaid)next.prepaid={};
+    next.prepaid[id]=!isPrepaid(state,id);
+    save(next);
+    openPassPanel(next,save,{viewer,simMs});
+  };
 
   const audit=el('section','guide-section pass-audit');
-  audit.append(el('h3','guide-sec-title','이동 구간별 패스 적용 · 추가 교통비'));
+  audit.append(el('h3','guide-sec-title','이동 구간별 패스 적용 · 현장 추가 교통비'));
   const table=el('div','pass-audit-list');
 
   for(const e of allItems){
@@ -415,31 +479,63 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
     const dayDate=TRIP.days[e.day-1].date;
     const startMin=startMinutes(e.time);
     const rideMs=Date.parse(dayDate+'T'+String(Math.floor(startMin/60)).padStart(2,'0')+':'+String(startMin%60).padStart(2,'0')+':00+09:00');
-    let stateLabel='',stateCls='';
+    let stateLabel='',stateCls='',canTogglePrepaid=false;
+    const paidBefore=isPrepaid(state,e.id);
     if(info.type==='subway24'){
       const covered=activeSubways.some(w=>w.startMs<=rideMs&&rideMs<w.endMs);
       if(activeSubways.length===0){stateLabel='패스 개시 후 확인';stateCls='neutral'}
       else if(covered){stateLabel='패스 적용 ✅';stateCls='ok'}
       else{stateLabel=`만료·미포함 (추가 약 ¥${info.fallbackYen||200})`;stateCls='warn';extraSubwayYen+=(info.fallbackYen||200)}
-    }else if(info.type==='partial'){
-      stateLabel='일부 별도 결제';stateCls='warn';separateYen+=info.fallbackYen;
     }else{
-      stateLabel='별도 결제';stateCls='sep';separateYen+=info.fallbackYen;
+      canTogglePrepaid=true;
+      if(paidBefore){
+        prepaidYen+=info.fallbackYen;
+        stateLabel=info.fallbackYen?`사전 구매 (현장 제외 · 약 ¥${info.fallbackYen.toLocaleString('ko-KR')})`:'사전 구매 (현장 제외)';
+        stateCls='ok';
+      }else{
+        onSiteSeparateYen+=info.fallbackYen;
+        const noteSuffix=e.id==='d1-06'?' · 로커 별도':'';
+        stateLabel=(info.type==='partial'?'일부 별도 ':'현장 결제 ')+(info.fallbackYen?`약 ¥${info.fallbackYen.toLocaleString('ko-KR')}`:'')+noteSuffix;
+        stateCls=info.type==='partial'?'warn':'sep';
+      }
     }
     const r=el('div','pass-audit-row');
     r.append(
       el('div','pass-audit-main',`DAY ${e.day} · ${e.time.split('–')[0]} ${e.title}`),
-      el('small','pass-audit-sub',d.line||info.reason),
-      el('span','pass-pill '+stateCls,stateLabel)
+      el('small','pass-audit-sub',d.line||info.reason)
     );
+    const rightCol=el('div','pass-audit-right');
+    rightCol.append(el('span','pass-pill '+stateCls,stateLabel));
+    if(canTogglePrepaid&&!viewer){
+      rightCol.append(btn(paidBefore?'현장 결제로 변경':'사전 구매로 표시','pass-toggle-btn',()=>togglePrepaid(e.id)));
+    }
+    r.append(rightCol);
     table.append(r);
   }
+  const onSiteTotal=extraSubwayYen+onSiteSeparateYen;
   const summaryBar=el('div','total compact-total');
   summaryBar.append(
-    el('small','','예상 추가 교통비 (1인 기준 · 확인된 IC 요금 합계)'),
-    el('h2','',`¥${(extraSubwayYen+separateYen).toLocaleString('ko-KR')}`),
-    el('p','',`별도 노선(JR·유리카모메·리조트라인·스카이라이너) 약 ¥${separateYen.toLocaleString('ko-KR')} / 지하철 패스 만료 추가분 약 ¥${extraSubwayYen.toLocaleString('ko-KR')}`)
+    el('small','','현장 추가 교통비 예상 (1인 기준 · 사전 구매 승차권 제외)'),
+    el('h2','',`¥${onSiteTotal.toLocaleString('ko-KR')}`),
+    el('p','',`현장 별도 노선(JR·유리카모메·리조트라인 등) 약 ¥${onSiteSeparateYen.toLocaleString('ko-KR')} / 지하철 패스 만료분 약 ¥${extraSubwayYen.toLocaleString('ko-KR')} · 사전 구매 제외분(스카이라이너 등) 약 ¥${prepaidYen.toLocaleString('ko-KR')}`)
   );
   audit.append(summaryBar,table);
   body.append(audit);
+}
+
+export function planBExpenseSummary(state){
+  const rows=[];
+  let delta=0;
+  for(const e of current(state)){
+    const entry=state.planB?.[e.id];
+    if(!entry?.activeId)continue;
+    const opt=entry.options?.find(x=>x.id===entry.activeId);
+    if(!opt)continue;
+    const origYen=parseYenEstimate(BASE_DETAILS[e.id]?.price||'');
+    const altYen=opt.yenCost||0;
+    const diff=altYen&&origYen?altYen-origYen:null;
+    if(diff!==null)delta+=diff;
+    rows.push({origTitle:e.title,altTitle:opt.title,origYen,altYen,diff,priceText:opt.price});
+  }
+  return {rows,delta};
 }

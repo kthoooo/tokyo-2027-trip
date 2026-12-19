@@ -1,6 +1,7 @@
 import {$,panel,p,element as el,action,btn,link,download,write,read,say} from './ui.js';
 import {TRIP} from './itinerary.js';
-import {local,delay,locked,ledger,expense} from './state.js';
+import {local,delay,locked,ledger,expense,current,parseYenEstimate} from './state.js';
+import {BASE_DETAILS} from './details-data.js';
 export function adjust(state,items,save){
  const b=panel('시간 일괄 조정','<div class="form-grid"><label class="wide">이 일정부터 하루 끝까지<select id="after"></select></label><label>방향<select id="sign"><option value="1">늦추기</option><option value="-1">앞당기기</option></select></label><label>조정할 시간 (분)<input type="number" inputmode="numeric" min="1" max="720" value="10" id="amount"></label></div><div class="event-actions" id="presets"></div><div id="changes"></div>');
  const after=$('after');
@@ -35,6 +36,26 @@ export function money(state,save,viewer){
  input.oninput=calc;input.onchange=()=>{if(input.valueAsNumber>0&&input.checkValidity()){if(!viewer)save({...state,rate:input.valueAsNumber})}else{input.value=rate;calc()}};
  r.append(input);b.append(r);calc();
  if(!viewer)b.append(action('＋ 지출 기록',()=>form(),true));
+ const pbRows=[];let pbDelta=0;
+ for(const e of current(state)){
+  const entry=state.planB?.[e.id];
+  if(!entry?.activeId)continue;
+  const opt=entry.options?.find(x=>x.id===entry.activeId);
+  if(!opt)continue;
+  const origYen=parseYenEstimate(BASE_DETAILS[e.id]?.price||'');
+  const diff=opt.yenCost&&origYen?opt.yenCost-origYen:null;
+  if(diff!==null)pbDelta+=diff;
+  pbRows.push({e,opt,origYen,diff});
+ }
+ if(pbRows.length){
+  const pbBox=el('div','planb-expense-box');
+  pbBox.append(el('strong','','플랜 B 적용에 따른 예상 경비 변동 '+(pbDelta===0?'(차이 없음)':(pbDelta>0?'+':'')+'¥'+pbDelta.toLocaleString('ko-KR')+' / 1인 기준')));
+  for(const r of pbRows){
+   pbBox.append(el('small','',`${r.e.title} → ${r.opt.title}: ${r.origYen?'¥'+r.origYen.toLocaleString('ko-KR'):'미정'} → ${r.opt.yenCost?'¥'+r.opt.yenCost.toLocaleString('ko-KR'):(r.opt.price||'미정')}`));
+  }
+  pbBox.append(el('small','','실제 결제 기록(위 합계)은 그대로 유지되며, 현장 결제 후 지출 기록으로 반영하세요.'));
+  b.append(pbBox);
+ }
  days.forEach((sum,d)=>{
   b.append(el('h3','billday',TRIP.days[d].label+' · '+yen(sum)));
   xs.forEach((x,i)=>{if(x.day!==d+1)return;

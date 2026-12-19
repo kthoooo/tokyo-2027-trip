@@ -4127,23 +4127,80 @@ dialog[open] {
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 10px;
+  gap: 4px 10px;
   align-items: center;
 }
 .pass-audit-main { font-size: 13.5px; font-weight: 650; }
 .pass-audit-sub { grid-column: 1; font-size: 12px; color: var(--muted); }
-.pass-audit-row .pass-pill { grid-column: 2; grid-row: 1 / span 2; }
+.pass-audit-right {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.pass-toggle-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 28px;
+}
+.pass-toggle-btn:hover { color: var(--accent); }
+
+.disney-add-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.disney-add-form :is(input, select) {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.disney-checks {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.disney-checks .mini-link { margin-left: auto; min-height: 36px; padding: 4px 10px; }
+.disney-card.is-optional { opacity: 0.84; }
+
+.planb-expense-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.planb-expense-box small { color: var(--ink-2); line-height: 1.45; }
 
 @media (max-width: 768px) {
   .cover-caption { gap: 10px 14px; }
   .cover-offline { font-size: 12px; padding: 6px 10px; min-height: 40px; }
   .disney-ctrls { grid-template-columns: 1fr 1fr; }
-  .disney-ctrls .rec-check { grid-column: 1 / -1; min-height: 40px; }
+  .disney-ctrls :is(input:not([type="checkbox"]), select) { min-height: 44px; font-size: 16px; }
   .phrase-row { flex-direction: column; }
   .phrase-btns { display: flex; width: 100%; }
   .phrase-btns .mini-link { flex: 1; min-height: 44px; }
   .pass-add-row { grid-template-columns: 1fr 72px; }
   .pass-add-row .button { grid-column: 1 / -1; }
+  .pass-audit-row { grid-template-columns: 1fr; }
+  .pass-audit-right { grid-column: 1; grid-row: auto; justify-items: start; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .pass-toggle-btn { min-height: 36px; }
 }
 
 @media print {

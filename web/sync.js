@@ -18,12 +18,13 @@ export function sharing(get,apply){
   if(!r.ok)throw Error(String(r.status));return r.json()
  }
  function payload(){
-  const {patches,added,deleted,done,expenses,rate,details,planB,passes,disney}=get();
+  const {patches,added,deleted,done,expenses,rate,details,planB,passes,disney,prepaid}=get();
   const base={format:1,patches,added,deleted,done,expenses,rate};
   if(details&&Object.keys(details).length)base.details=details;
   if(planB&&Object.keys(planB).length)base.planB=planB;
   if(Array.isArray(passes)&&passes.length)base.passes=passes;
   if(disney&&Object.keys(disney).length)base.disney=disney;
+  if(prepaid&&Object.keys(prepaid).length)base.prepaid=prepaid;
   return base;
  }
  function receive(r){
