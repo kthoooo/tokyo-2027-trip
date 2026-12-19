@@ -29,7 +29,7 @@ async function verifyOwner(req,env){
  return crypto.subtle.verify('HMAC',await ownerKey(secret),sig,ownerEncoder.encode('tokyo-owner-v1:'+match[1]));
 }
 function ownerPage(body,status=200,extra={}){
- return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOKYO 2027 · 관리자 로그인</title><style>body{margin:0;background:#f3f6f3;color:#183b38;font:16px/1.6 system-ui,sans-serif}main{max-width:420px;margin:12vh auto;padding:24px;background:white;border:1px solid #d8e3df;border-radius:20px}h1{font-size:23px}label,input,button{display:block;width:100%;box-sizing:border-box}input,button{font:inherit;border-radius:9px;padding:12px;margin:8px 0;border:1px solid #b8cbc5}button{background:#214943;color:white;font-weight:bold}a{color:#214943}</style><main><h1>TOKYO 2027 · 관리자</h1>'+body+'<p><a href="/">여행 플래너로 돌아가기</a></p></main></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",...extra}});
+ return new Response('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOKYO 2027 · 관리자 로그인</title><style>body{margin:0;background:#f3f6f3;color:#183b38;font:16px/1.6 system-ui,sans-serif}main{max-width:420px;margin:12vh auto;padding:24px;background:white;border:1px solid #d8e3df;border-radius:20px}h1{font-size:23px}label,input,button{display:block;width:100%;box-sizing:border-box}input,button{font:inherit;border-radius:9px;padding:12px;margin:8px 0;border:1px solid #b8cbc5}button{background:#214943;color:white;font-weight:bold}a{color:#214943}</style><main><h1>TOKYO 2027 · 관리자</h1>'+body+'<p><a href="/">여행 플래너로 돌아가기</a></p></main></html>',{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",...extra}});
 }
 function ownerForm(message='',status=200){
  return ownerPage((message?'<p>'+message+'</p>':'')+'<p>동행 공유를 관리하려면 배포 시 설정한 개인 관리자 키를 입력하세요.</p><form method="post" action="/owner-login"><label>관리자 키<input autofocus required type="password" name="key" minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}" autocomplete="current-password"></label><button>로그인</button></form>',status);
@@ -43,7 +43,9 @@ async function ownerLogin(req,env,u){
   if(await verifyOwner(req,env))return ownerPage('<p>관리자로 로그인되어 있습니다.</p><form method="post" action="/owner-login"><input type="hidden" name="op" value="logout"><button>로그아웃</button></form>');
   return ownerForm();
  }
- if(req.method!=='POST'||req.headers.get('origin')!==u.origin)return ownerPage('<p>허용되지 않는 요청입니다.</p>',403);
+ const origin=req.headers.get('origin'),fetchSite=req.headers.get('sec-fetch-site');
+ const sameOrigin=origin===u.origin||((!origin||origin==='null')&&fetchSite==='same-origin');
+ if(req.method!=='POST'||!sameOrigin)return ownerPage('<p>허용되지 않는 요청입니다.</p>',403);
  if(!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')||Number(req.headers.get('content-length')||0)>1024)return ownerForm('요청 형식을 확인하세요.',400);
  const raw=await req.text();
  if(raw.length>1024)return ownerForm('요청이 너무 깁니다.',400);

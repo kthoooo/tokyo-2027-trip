@@ -53,6 +53,9 @@ test('owner authentication rejects anonymous, forged identity and invalid creden
  assert.equal((await call(null,null,null,base,{'oai-authenticated-user-id':'a'})).status,401);
  assert.equal((await login('0'.repeat(64))).status,401);
  assert.equal((await login(testKey,'https://other.example')).status,403);
+ assert.equal((await login(testKey,'null')).status,403);
+ assert.equal((await worker.fetch(new Request(base+'/owner-login',{method:'POST',headers:{origin:'null','sec-fetch-site':'cross-site','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({key:testKey})}),env)).status,403);
+ assert.equal((await worker.fetch(new Request(base+'/owner-login',{method:'POST',headers:{origin:'null','sec-fetch-site':'same-origin','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({key:testKey})}),env)).status,303);
  const cookie=await loginCookie();
  assert.equal((await call(cookie)).status,200);
  const tampered=cookie.slice(0,-1)+(cookie.endsWith('0')?'1':'0');
