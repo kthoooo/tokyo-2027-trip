@@ -31,14 +31,20 @@ export function attachSkeleton(img,fallbackUrl=''){
  return img;
 }
 
+function getToast(){
+ let toast=$('toast');
+ if(!toast){toast=element('div','toast');toast.id='toast';toast.setAttribute('role','status');toast.hidden=true;document.body.append(toast)}
+ return toast;
+}
 export function panel(t,html=''){
+ const toast=$('toast');if(toast&&$('panel').contains(toast))document.body.append(toast);
  $('panelTitle').textContent=t;const box=$('panelBody');box.innerHTML=html;
  if(!$('panel').open)$('panel').showModal();
  $('panel').scrollTop=0;return box;
 }
 let timer;
 export function say(t){
- const toast=$('toast');(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=t;toast.hidden=false;
+ const toast=getToast();(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=t;toast.hidden=false;
  clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,3000);
 }
 export async function copy(t){

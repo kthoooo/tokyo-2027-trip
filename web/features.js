@@ -1,0 +1,445 @@
+// Features #2 (Plan B), #4 (DisneySea Dashboard), #6 (Transit Pass Manager)
+import {$,element as el,btn,action,link,mapUrl,panel,p,say,thumbUrl,attachSkeleton} from './ui.js';
+import {CATEGORIES,TRIP} from './itinerary.js';
+import {BASE_DETAILS} from './details-data.js';
+import {
+  DEFAULT_PASSES,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
+  current,effectiveItems,startMinutes,range,locked,booked,local,parseYenEstimate
+} from './state.js';
+
+const PRIORITY_LABELS={1:'최우선',2:'2순위',3:'3순위',4:'4순위',5:'여유'};
+const DISNEY_CLOSURES=[
+  '센터 오브 디 어스 (2027.01.08–03.08 정기 점검)',
+  '디즈니씨 일렉트릭 레일웨이 (2027.01.08–02.10)',
+  '아리엘 플레이그라운드 (2027.01.05–02.15)',
+  '빌리브! 씨 오브 드림스 (2027.01.06–02.04)'
+];
+
+/* --------------------------------------------------------------------------
+   FEATURE #2: PLAN B (ALTERNATIVE SCHEDULE OPTIONS)
+   -------------------------------------------------------------------------- */
+export function renderPlanBSection(item,detail,state,save,{viewer=false,onReopen=null}={}){
+  const entry=state.planB?.[item.id];
+  const options=entry?.options||[];
+  const activeId=entry?.activeId||null;
+  const activeOpt=activeId?options.find(x=>x.id===activeId):null;
+
+  const sec=el('section','guide-section planb-section');
+  const head=el('div','section-bar');
+  head.append(el('h3','guide-sec-title','플랜 B · 대체 일정'+(options.length?` (${options.length})`:'')));
+  if(!viewer){
+    head.append(btn('＋ 대체 장소 등록','mini-link',()=>openPlanBEditor(item,state,save,null,onReopen)));
+  }
+  sec.append(head);
+
+  if(activeOpt){
+    const banner=el('div','planb-active-banner');
+    banner.append(
+      el('div','',`현재 플랜 B 적용 중: ${activeOpt.title}`),
+      el('small','',`원래 일정: ${item._original?.title||item.title} · 동선 지도 및 예상 경비에 반영됨`)
+    );
+    if(!viewer){
+      banner.append(btn('기존 일정 복원','button button-quiet',()=>{
+        const next=structuredClone(state);
+        if(next.planB?.[item.id])next.planB[item.id].activeId=null;
+        save(next);say('기존 일정으로 복원했습니다.');
+        if(onReopen)onReopen();
+      }));
+    }
+    sec.append(banner);
+  }
+
+  if(!options.length){
+    sec.append(p('대기·휴무·예약 실패·날씨 악화에 대비할 대체 장소를 직접 등록할 수 있습니다. (검증되지 않은 정보는 자동 생성하지 않습니다.)'));
+    return sec;
+  }
+
+  const origYen=parseYenEstimate(detail?.price||'');
+  const list=el('div','planb-list');
+  for(const opt of options){
+    const isActive=opt.id===activeId;
+    const card=el('article','planb-card'+(isActive?' is-active':''));
+    const top=el('div','planb-top');
+    if(opt.photoUrl){
+      const img=el('img','planb-thumb');
+      img.src=thumbUrl(opt.photoUrl,250);img.alt=opt.title;img.loading='lazy';img.decoding='async';
+      attachSkeleton(img,opt.photoUrl);
+      top.append(img);
+    }
+    const copy=el('div','planb-copy');
+    const titleRow=el('div','planb-titlerow');
+    titleRow.append(el('strong','',opt.title));
+    if(isActive)titleRow.append(el('span','rec-seal','적용 중'));
+    copy.append(titleRow);
+    const meta=[opt.price,opt.hours,opt.travelTime?'이동 '+opt.travelTime:''].filter(Boolean).join(' · ');
+    if(meta)copy.append(el('div','planb-meta',meta));
+    if(opt.note)copy.append(el('p','planb-note',opt.note));
+    top.append(copy);
+    card.append(top);
+
+    // Side-by-side comparison vs primary schedule
+    const diffYen=opt.yenCost&&origYen?opt.yenCost-origYen:null;
+    const cmp=el('div','planb-compare');
+    cmp.append(
+      el('span','',`기존: ${origYen?'약 ¥'+origYen.toLocaleString('ko-KR'):(detail?.price||'미입력')}`),
+      el('span','',`대체: ${opt.yenCost?'약 ¥'+opt.yenCost.toLocaleString('ko-KR'):(opt.price||'미입력')}`),
+      diffYen!==null?el('strong',diffYen>0?'diff-up':'diff-down',(diffYen>0?'+':'')+'¥'+diffYen.toLocaleString('ko-KR')):el('span','','비용 차이 직접 확인')
+    );
+    card.append(cmp);
+
+    const acts=el('div','planb-actions');
+    if(opt.map)acts.append(link('지도 ↗',mapUrl(opt.map),'mini-link'));
+    if(!viewer){
+      if(!isActive){
+        acts.append(btn('이 플랜 B 선택','button button-primary',()=>{
+          const origItem=item._original||item;
+          const dayItems=current(state).filter(x=>x.day===origItem.day);
+          const idx=dayItems.findIndex(x=>x.id===origItem.id);
+          const nextBooked=dayItems.slice(idx+1).find(booked);
+          const warnings=[];
+          if(booked(origItem))warnings.push(`현재 일정(${origItem.title})은 확정 예약/구매 상태입니다.`);
+          if(nextBooked)warnings.push(`이후 확정 예약: ${nextBooked.time} ${nextBooked.title} — 대체 장소의 대기·이동시간(${opt.travelTime||'미입력'})이 늦어지지 않도록 확인하세요.`);
+          if(warnings.length&&!confirm('⚠️ 예약 영향 확인\n\n'+warnings.join('\n')+'\n\n그래도 플랜 B로 전환할까요?'))return;
+          const next=structuredClone(state);
+          next.planB[origItem.id].activeId=opt.id;
+          save(next);say(`플랜 B(${opt.title})를 동선과 일정에 반영했습니다.`);
+          if(onReopen)onReopen();
+        }));
+      }
+      acts.append(btn('수정','mini-link',()=>openPlanBEditor(item,state,save,opt,onReopen)));
+      acts.append(btn('삭제','mini-link danger',()=>{
+        if(!confirm('이 대체 일정을 삭제할까요?'))return;
+        const next=structuredClone(state);
+        const origId=(item._original||item).id;
+        const entry=next.planB?.[origId];
+        if(entry){
+          entry.options=entry.options.filter(x=>x.id!==opt.id);
+          if(entry.activeId===opt.id)entry.activeId=null;
+          if(!entry.options.length)delete next.planB[origId];
+        }
+        save(next);
+        if(onReopen)onReopen();
+      }));
+    }
+    card.append(acts);
+    list.append(card);
+  }
+  sec.append(list);
+  return sec;
+}
+
+export function openPlanBEditor(item,state,save,existing=null,onDone=null){
+  const origItem=item._original||item;
+  const body=panel(existing?'플랜 B 수정':'플랜 B 대체 장소 등록');
+  body.append(p(`대상 일정: DAY ${origItem.day} · ${origItem.time} · ${origItem.title}. 직접 확인한 실제 장소 정보만 입력하세요.`));
+  const form=el('form');
+  const grid=el('div','form-grid');
+  const catSel=el('select');
+  for(const [k,l] of CATEGORIES)catSel.add(new Option(l,k));
+  catSel.value=existing?.category||origItem.category;
+
+  const mk=(ph,val='',max=200,type='text')=>{const i=el('input');i.type=type;i.placeholder=ph;i.value=val;i.maxLength=max;return i};
+  const titleIn=mk('대체 장소 이름 (필수)',existing?.title||'',120);titleIn.required=true;
+  const priceIn=mk('예상 가격 (예: 1,200엔대)',existing?.price||'',120);
+  const yenIn=mk('비교용 예상 엔화 (숫자, 선택)',existing?.yenCost?String(existing.yenCost):'',8,'number');yenIn.min='0';yenIn.inputMode='numeric';
+  const hoursIn=mk('영업시간 (예: 11:00–22:00)',existing?.hours||'',160);
+  const travelIn=mk('이동시간 (예: 도보 6분)',existing?.travelTime||'',80);
+  const mapIn=mk('일본어 상호명 또는 주소',existing?.map||'',250);
+  const coordIn=mk('위도, 경도 (동선 지도 반영, 선택)',existing?.coord||'',48);
+  const linkIn=mk('공식 페이지 URL (선택)',existing?.link||'',1200,'url');
+  const photoIn=mk('사진 URL (권한 확인된 경우만)',existing?.photoUrl||'',1200,'url');
+  const noteIn=el('textarea');noteIn.rows=2;noteIn.maxLength=600;noteIn.placeholder='선정 이유 (예: 대기 줄 길 때 / 우천 시 실내 대체)';noteIn.value=existing?.note||'';
+
+  const w=(lbl,c,wide=false)=>{const l=el('label',wide?'wide':'');l.append(lbl,c);return l};
+  grid.append(
+    w('대체 장소명',titleIn,true),
+    w('구분',catSel),w('이동시간',travelIn),
+    w('가격 표시',priceIn),w('예상 금액 (엔)',yenIn),
+    w('영업시간',hoursIn,true),
+    w('지도 검색어 / 일본어 상호',mapIn,true),
+    w('좌표 (선택)',coordIn,true),
+    w('공식 링크 (선택)',linkIn,true),
+    w('사진 URL (선택)',photoIn,true),
+    w('메모 · 사용 조건',noteIn,true)
+  );
+  const err=el('p','form-error');
+  const acts=el('div','dialog-actions');
+  acts.append(btn('취소','button button-quiet',()=>$('panel').close()));
+  const sub=el('button','button button-primary','저장');sub.type='submit';
+  acts.append(sub);
+  form.append(grid,err,acts);
+
+  form.onsubmit=ev=>{
+    ev.preventDefault();
+    try{
+      const opt=cleanPlanBOption({
+        id:existing?.id||'pb-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),
+        title:titleIn.value,
+        category:catSel.value,
+        note:noteIn.value,
+        map:mapIn.value,
+        coord:coordIn.value,
+        link:linkIn.value,
+        price:priceIn.value,
+        hours:hoursIn.value,
+        travelTime:travelIn.value,
+        yenCost:yenIn.value?Math.round(Number(yenIn.value)):0,
+        photoUrl:photoIn.value
+      });
+      const next=structuredClone(state);
+      if(!next.planB)next.planB={};
+      if(!next.planB[origItem.id])next.planB[origItem.id]={options:[],activeId:null};
+      const arr=next.planB[origItem.id].options;
+      const i=arr.findIndex(x=>x.id===opt.id);
+      if(i>=0)arr[i]=opt;else arr.push(opt);
+      save(next);
+      $('panel').close();
+      say('플랜 B를 저장했습니다.');
+      if(onDone)onDone();
+    }catch(e){err.textContent=e.message}
+  };
+  body.append(form);
+}
+
+/* --------------------------------------------------------------------------
+   FEATURE #4: DISNEYSEA DEDICATED DASHBOARD (DAY 3)
+   -------------------------------------------------------------------------- */
+export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
+  const body=panel('도쿄 디즈니씨 보드');
+  const baseAttrs=BASE_DETAILS['d3-06']?.attractions||[];
+  const tracker=state.disney||{};
+
+  // Compute current JST or simulated Day 3 time for exit/dinner alerts
+  const nowStr=local();
+  const isDay3Now=(sim&&sim.day===3)||(nowStr.slice(0,10)==='2027-01-27');
+  const minute=sim&&sim.day===3?sim.minute:startMinutes(nowStr.slice(-5));
+
+  // Target count excludes officially closed attraction
+  const rows=baseAttrs.map((a,idx)=>{
+    const key='ds-'+idx;
+    const isAutoClosed=/휴장/.test(a.name)||/센터 오브 디 어스/.test(a.name);
+    const saved=tracker[key]||{priority:idx<2?1:idx===2?3:idx===3?4:5,done:false,closed:isAutoClosed,waitMin:null,passType:'',passTime:''};
+    return {key,a,data:{...saved,closed:saved.closed||isAutoClosed}};
+  });
+  const activeGoals=rows.filter(r=>!r.data.closed);
+  const doneGoals=activeGoals.filter(r=>r.data.done).length;
+  const pct=activeGoals.length?Math.round(doneGoals/activeGoals.length*100):0;
+
+  // Exit & Dinner Reservation Alert Banner (17:00 exit prep / 18:30 Ichibantei)
+  const alertBox=el('div','disney-alert'+(isDay3Now&&minute>=17*60?' is-urgent':''));
+  if(isDay3Now&&minute>=17*60+20){
+    alertBox.append(el('strong','','⚠ 지금 즉시 출구로 이동하세요'),el('p','','18:30 후카가와 이치반테이 예약에 늦을 위험이 있습니다. 판타지 스프링스→입구 도보 15~20분 + 리조트라인·게이요선 이동 여유 확보!'));
+  }else if(isDay3Now&&minute>=16*60+45){
+    alertBox.append(el('strong','','17:00 퇴장 준비 알림'),el('p','','18:30 도요스(후카가와 이치반테이) 예약을 위해 곧 출구 방향으로 이동을 시작하세요.'));
+  }else{
+    const minsToExit=isDay3Now?Math.max(0,17*60-minute):null;
+    alertBox.append(
+      el('strong','','퇴장 · 저녁 예약 체크포인트'),
+      el('p','',minsToExit!==null
+        ?`17:00 출구 이동까지 약 ${Math.floor(minsToExit/60)}시간 ${minsToExit%60}분 · 18:30 후카가와 이치반테이 예약`
+        :'17:00 출구 방향 이동 시작 → 17:30 퇴장 → 18:30 도요스 후카가와 이치반테이 예약 (지연 경고 자동 연동)')
+    );
+  }
+  body.append(alertBox);
+
+  // Progress bar + Official App link
+  const summary=el('div','disney-summary');
+  const progHead=el('div','disney-prog-head');
+  progHead.append(el('strong','',`목표 어트랙션 달성 ${doneGoals} / ${activeGoals.length} (${pct}%)`),link('공식 디즈니 리조트 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary'));
+  const bar=el('div','progress-track');
+  const fill=el('div','progress-fill');fill.style.width=pct+'%';bar.append(fill);
+  summary.append(progHead,bar,el('small','dialog-desc','대기시간과 PP/DPA 시간은 공식 앱을 확인해 직접 기록하세요. 실시간 정보는 임의 표시하지 않습니다.'));
+  body.append(summary);
+
+  // Official verified closures
+  const closureBox=el('details','disney-closures');
+  closureBox.append(el('summary','',`2027.01.27 공식 운휴 안내 (${DISNEY_CLOSURES.length}건)`));
+  const ul=el('ul');
+  for(const c of DISNEY_CLOSURES)ul.append(el('li','',c));
+  closureBox.append(ul);
+  body.append(closureBox);
+
+  // Sort by priority (active first, closed last)
+  rows.sort((x,y)=>(Number(x.data.closed)-Number(y.data.closed))||(x.data.priority-y.data.priority));
+
+  const mutate=(key,patch)=>{
+    if(viewer)return;
+    const next=structuredClone(state);
+    if(!next.disney)next.disney={};
+    const prev=rows.find(r=>r.key===key)?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:''};
+    next.disney[key]={...prev,...patch};
+    save(next);
+    openDisneyDashboard(next,save,{viewer,sim});
+  };
+
+  const list=el('div','disney-list');
+  for(const {key,a,data} of rows){
+    const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':''));
+    const top=el('div','disney-card-top');
+    if(a.photoUrl){
+      const img=el('img','disney-thumb');
+      img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
+      attachSkeleton(img,a.photoUrl);
+      top.append(img);
+    }
+    const info=el('div','disney-info');
+    const titleRow=el('div','disney-titlerow');
+    if(data.closed)titleRow.append(el('span','status-inline pending','운휴'));
+    else titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
+    titleRow.append(el('strong','',a.name));
+    info.append(titleRow);
+    if(a.jp)info.append(el('div','attr-jp',a.jp));
+    if(a.feature)info.append(el('p','attr-desc',a.feature));
+    top.append(info);
+    card.append(top);
+
+    if(!data.closed){
+      const ctrls=el('div','disney-ctrls');
+      const doneLbl=el('label','rec-check');
+      const doneCb=el('input');doneCb.type='checkbox';doneCb.checked=data.done;doneCb.disabled=!!viewer;
+      doneCb.onchange=()=>mutate(key,{done:doneCb.checked});
+      doneLbl.append(doneCb,'탑승 완료');
+
+      const priSel=el('select');priSel.disabled=!!viewer;
+      for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priSel.add(new Option('우선순위: '+lbl,v));
+      priSel.value=String(data.priority);
+      priSel.onchange=()=>mutate(key,{priority:Number(priSel.value)});
+
+      const waitIn=el('input');waitIn.type='number';waitIn.min='0';waitIn.max='400';waitIn.inputMode='numeric';
+      waitIn.placeholder='대기(분)';waitIn.disabled=!!viewer;
+      waitIn.value=data.waitMin??'';
+      waitIn.onchange=()=>mutate(key,{waitMin:waitIn.value===''?null:Math.max(0,Math.min(400,Math.round(Number(waitIn.value))))});
+
+      const passSel=el('select');passSel.disabled=!!viewer;
+      passSel.add(new Option('패스 없음',''));
+      passSel.add(new Option('PP(무료)','pp'));
+      passSel.add(new Option('DPA(유료)','dpa'));
+      passSel.value=data.passType||'';
+      passSel.onchange=()=>mutate(key,{passType:passSel.value});
+
+      const timeIn=el('input');timeIn.type='text';timeIn.maxLength=40;timeIn.placeholder='예) 11:20–12:20';timeIn.disabled=!!viewer;
+      timeIn.value=data.passTime||'';
+      timeIn.onchange=()=>mutate(key,{passTime:timeIn.value.trim()});
+
+      ctrls.append(doneLbl,priSel,waitIn,passSel,timeIn);
+      card.append(ctrls);
+    }
+    list.append(card);
+  }
+  body.append(list);
+}
+
+/* --------------------------------------------------------------------------
+   FEATURE #6: TRANSIT PASS VALIDITY & EXTRA FARE MANAGER
+   -------------------------------------------------------------------------- */
+function fmtRemaining(min){
+  if(min===null)return '미사용';
+  if(min<=0)return '만료됨';
+  const h=Math.floor(min/60),m=min%60;
+  return `${h}시간 ${m}분 남음`;
+}
+
+function fmtJstDateTime(ms){
+  const s=local(ms);
+  return s.slice(5,10).replace('-','.')+' '+s.slice(11,16);
+}
+
+export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
+  const body=panel('교통패스 유효시간 관리');
+  const nowMs=simMs??Date.now();
+  const passes=Array.isArray(state.passes)&&state.passes.length?state.passes:DEFAULT_PASSES();
+
+  body.append(p('도쿄 지하철 24시간권(Tokyo Subway Ticket)은 첫 개찰구 투입 시각부터 정확히 24시간 유효합니다. 도쿄메트로·도에이 지하철만 적용되며 JR·유리카모메·디즈니 리조트라인·스카이라이너는 별도 결제입니다.'));
+
+  const updatePasses=fn=>{
+    if(viewer)return;
+    const next=structuredClone(state);
+    next.passes=Array.isArray(next.passes)&&next.passes.length?next.passes:DEFAULT_PASSES();
+    fn(next.passes);
+    save(next);
+    openPassPanel(next,save,{viewer,simMs});
+  };
+
+  const passWrap=el('div','pass-list');
+  passes.forEach((ps,idx)=>{
+    const w=passWindow(ps,nowMs);
+    const card=el('article','pass-card status-'+w.status);
+    const top=el('div','pass-top');
+    top.append(el('strong','',ps.name),el('span','pass-pill '+w.status,w.status==='expiring'?'만료 임박 · '+fmtRemaining(w.remainingMin):fmtRemaining(w.remainingMin)));
+    card.append(top);
+    if(ps.note)card.append(el('small','pass-note',ps.note));
+    if(w.endMs){
+      card.append(el('div','pass-times',`개시 ${fmtJstDateTime(w.startMs)} → 만료 ${fmtJstDateTime(w.endMs)} (JST 기준)`));
+    }
+    if(w.status==='expiring'){
+      card.append(el('div','warn compact','⚠ 만료가 2시간 이내입니다. 이후 지하철 탑승 시 개별 IC 요금 또는 두 번째 24시간권 개시 여부를 확인하세요.'));
+    }
+    if(!viewer){
+      const row=el('div','pass-input-row');
+      const dt=el('input');dt.type='datetime-local';dt.value=ps.startedAt||'';
+      dt.setAttribute('aria-label',ps.name+' 사용 시작 시각');
+      dt.onchange=()=>updatePasses(arr=>{arr[idx].startedAt=dt.value.slice(0,16)});
+      row.append(dt,btn('지금 개시','mini-link',()=>updatePasses(arr=>{arr[idx].startedAt=local(nowMs)})));
+      if(ps.startedAt)row.append(btn('초기화','mini-link',()=>updatePasses(arr=>{arr[idx].startedAt=''})));
+      if(idx>=2)row.append(btn('삭제','mini-link danger',()=>updatePasses(arr=>{arr.splice(idx,1)})));
+      card.append(row);
+    }
+    passWrap.append(card);
+  });
+  body.append(passWrap);
+
+  if(!viewer){
+    const addRow=el('div','pass-add-row');
+    const nameIn=el('input');nameIn.placeholder='기타 패스 이름 (예: 스카이라이너 왕복권)';nameIn.maxLength=80;
+    const hrIn=el('input');hrIn.type='number';hrIn.min='1';hrIn.max='720';hrIn.value='24';hrIn.placeholder='시간';
+    addRow.append(nameIn,hrIn,btn('＋ 추가','button button-quiet',()=>{
+      if(!nameIn.value.trim()){say('패스 이름을 입력하세요.');return}
+      updatePasses(arr=>arr.push(cleanPass({id:'pass-'+Date.now().toString(36),name:nameIn.value,kind:'other',hours:Number(hrIn.value)||24,startedAt:'',note:'별도 관리 패스'})));
+    }));
+    body.append(addRow);
+  }
+
+  // Coverage Audit across all transit items
+  const allItems=effectiveItems(state).filter(e=>e.category==='transport');
+  const activeSubways=passes.filter(p=>p.kind==='subway24'&&p.startedAt).map(p=>passWindow(p,nowMs));
+  let extraSubwayYen=0,separateYen=0;
+
+  const audit=el('section','guide-section pass-audit');
+  audit.append(el('h3','guide-sec-title','이동 구간별 패스 적용 · 추가 교통비'));
+  const table=el('div','pass-audit-list');
+
+  for(const e of allItems){
+    const d=BASE_DETAILS[e.id]||{};
+    const info=classifyTransitPass(d);
+    if(info.type==='none')continue;
+    const dayDate=TRIP.days[e.day-1].date;
+    const startMin=startMinutes(e.time);
+    const rideMs=Date.parse(dayDate+'T'+String(Math.floor(startMin/60)).padStart(2,'0')+':'+String(startMin%60).padStart(2,'0')+':00+09:00');
+    let stateLabel='',stateCls='';
+    if(info.type==='subway24'){
+      const covered=activeSubways.some(w=>w.startMs<=rideMs&&rideMs<w.endMs);
+      if(activeSubways.length===0){stateLabel='패스 개시 후 확인';stateCls='neutral'}
+      else if(covered){stateLabel='패스 적용 ✅';stateCls='ok'}
+      else{stateLabel=`만료·미포함 (추가 약 ¥${info.fallbackYen||200})`;stateCls='warn';extraSubwayYen+=(info.fallbackYen||200)}
+    }else if(info.type==='partial'){
+      stateLabel='일부 별도 결제';stateCls='warn';separateYen+=info.fallbackYen;
+    }else{
+      stateLabel='별도 결제';stateCls='sep';separateYen+=info.fallbackYen;
+    }
+    const r=el('div','pass-audit-row');
+    r.append(
+      el('div','pass-audit-main',`DAY ${e.day} · ${e.time.split('–')[0]} ${e.title}`),
+      el('small','pass-audit-sub',d.line||info.reason),
+      el('span','pass-pill '+stateCls,stateLabel)
+    );
+    table.append(r);
+  }
+  const summaryBar=el('div','total compact-total');
+  summaryBar.append(
+    el('small','','예상 추가 교통비 (1인 기준 · 확인된 IC 요금 합계)'),
+    el('h2','',`¥${(extraSubwayYen+separateYen).toLocaleString('ko-KR')}`),
+    el('p','',`별도 노선(JR·유리카모메·리조트라인·스카이라이너) 약 ¥${separateYen.toLocaleString('ko-KR')} / 지하철 패스 만료 추가분 약 ¥${extraSubwayYen.toLocaleString('ko-KR')}`)
+  );
+  audit.append(summaryBar,table);
+  body.append(audit);
+}

@@ -88,6 +88,7 @@
             <span>예약 확인</span>
             <strong id="heroProgress">0건</strong>
           </div>
+          <button id="simOpenBtn" class="cover-offline" type="button">실시간 체험</button>
           <button id="offline" class="cover-offline" type="button">오프라인 확인 중</button>
         </figcaption>
       </figure>
@@ -154,6 +155,10 @@
             <h2>예약 확인</h2>
             <span class="meta-count" id="pendingCount"></span>
           </div>
+          <div class="side-quick-actions">
+            <button type="button" class="button button-quiet" id="openVaultBtn">티켓 보관함</button>
+            <button type="button" class="button button-quiet" id="openPassBtn">교통패스 관리</button>
+          </div>
           <div id="reservationList" class="booking-list"></div>
           <details class="confirmed-block">
             <summary>예약 · 구매 완료 <span id="confirmedCount"></span></summary>
@@ -193,6 +198,7 @@
 
   <dialog id="detailDialog" class="detail-dialog" aria-label="일정 상세 가이드"></dialog>
   <dialog id="lightboxDialog" class="lightbox" aria-label="사진 전체 화면"></dialog>
+  <dialog id="phraseDialog" class="phrase-dialog" aria-label="확대 보기"></dialog>
 
   <dialog id="itemDialog">
     <form id="itemForm" novalidate>

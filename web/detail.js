@@ -1,8 +1,10 @@
 import {$,element as el,btn,action,link,paths,mapUrl,copy,p,say,thumbUrl,attachSkeleton} from './ui.js';
 import {TRIP,CATEGORIES} from './itinerary.js';
-import {PHOTO_KINDS,DETAIL_FIELDS,detailKindFor,mergeDetail,isSafeMediaUrl,isHttpUrl,local} from './state.js';
+import {PHOTO_KINDS,DETAIL_FIELDS,detailKindFor,mergeDetail,isSafeMediaUrl,isHttpUrl,local,classifyTransitPass,effectiveItem} from './state.js';
 import {BASE_DETAILS} from './details-data.js';
 import {renderGallery,openLightbox,recommendedPhotoKinds,uploadMedia} from './gallery.js';
+import {renderPhrasesSection} from './phrases.js';
+import {renderPlanBSection} from './features.js';
 
 export const DETAIL_SCHEMAS = {
   food: [
@@ -220,16 +222,18 @@ function renderTransitDiagram(d){
 
 let savedScrollY = null;
 
-export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,onEdit=null,onToggleDone=null}={}){
+export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,onEdit=null,onToggleDone=null,onSave=null,onOpenVault=null,onOpenDisney=null,onOpenPasses=null}={}){
   const dlg=$('detailDialog');
   if(!dlg)return;
   if(!dlg.open)savedScrollY=window.scrollY;
   const getState=typeof stateOrGetter==='function'?stateOrGetter:()=>stateOrGetter;
   const state=getState();
-  const d=getDetail(state,item);
+  const baseItem=item._original||item;
+  const d=getDetail(state,baseItem);
   const dayInfo=TRIP.days[item.day-1];
   const catLabel=CATEGORIES.find(c=>c[0]===item.category)?.[1]||item.category;
 
+  const toast=$('toast');if(toast&&dlg.contains(toast))document.body.append(toast);
   dlg.replaceChildren();
   const sheet=el('div','detail-sheet');
 
@@ -288,16 +292,25 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     actRow.append(link(['예약 전','예매 전','예약 미확인'].includes(item.status)?'예약 사이트 ↗':'공식 정보 ↗',item.link,'button button-quiet'));
   }
   if(!viewer&&onToggleDone){
-    const done=!!state.done?.[item.id];
+    const done=!!state.done?.[baseItem.id];
     actRow.append(btn(done?'✓ 완료됨':'완료 표시','button '+(done?'button-done':'button-quiet'),()=>{
-      onToggleDone(item);
-      openDetailSheet(item,getState,{viewer,canEdit,onEdit,onToggleDone});
+      onToggleDone(baseItem);
+      openDetailSheet(item,getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenPasses});
     }));
+  }
+  if(onOpenVault){
+    actRow.append(btn('티켓 · 증빙','button button-quiet',()=>{dlg.close();onOpenVault(baseItem.id)}));
+  }
+  if(baseItem.id==='d3-06'&&onOpenDisney){
+    actRow.append(btn('디즈니씨 보드','button button-primary',()=>{dlg.close();onOpenDisney()}));
+  }
+  if(d.kind==='transport'&&onOpenPasses){
+    actRow.append(btn('교통패스 관리','button button-quiet',()=>{dlg.close();onOpenPasses()}));
   }
   if(canEdit&&onEdit){
     actRow.append(
-      btn('상세 수정','button button-quiet edit-accent',()=>{dlg.close();onEdit(item,'detail')}),
-      btn('사진 관리','button button-quiet edit-accent',()=>{dlg.close();onEdit(item,'photos')})
+      btn('상세 수정','button button-quiet edit-accent',()=>{dlg.close();onEdit(baseItem,'detail')}),
+      btn('사진 관리','button button-quiet edit-accent',()=>{dlg.close();onEdit(baseItem,'photos')})
     );
   }
   mast.append(actRow);
@@ -388,6 +401,16 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     if(canEdit&&onEdit)emptyNote.append(action('상세 정보 작성',()=>{dlg.close();onEdit(item,'detail')},true));
     body.append(emptyNote);
   }
+
+  // 3b. Plan B (Alternative Schedule Options)
+  if(onSave){
+    const reopen=()=>openDetailSheet(effectiveItem(baseItem,getState().planB),getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenPasses});
+    body.append(renderPlanBSection(item,d,state,onSave,{viewer,onReopen:reopen}));
+  }
+
+  // 3c. Situational Japanese Phrasebook (with real menu order sentences for restaurants)
+  const phraseSec=renderPhrasesSection(item,d);
+  if(phraseSec)body.append(phraseSec);
 
   // 4. Exact Source URL & Verified Date Footer
   if(d.sourceLabel||d.sourceUrl||d.verifiedAt){

@@ -3597,6 +3597,555 @@ dialog[open] {
   }
 }
 
+/* ==========================================================================
+   12. FIELD FEATURES: LIVE/SIM, PLAN B, VAULT, DISNEYSEA, PHRASES, PASSES
+   ========================================================================== */
+.side-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cover-caption .cover-offline + .cover-offline {
+  margin-left: 0;
+}
+
+/* Feature #1: Live & Simulation Mode */
+.live-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-controls {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sim-controls .filter {
+  min-height: 36px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+
+.sim-controls input[type="time"] {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-progress {
+  margin: 14px 0 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.live-booking-countdown {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--subtle);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-delay-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.live-delay-bar .active-delay {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.live-safe-msg {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.warn.compact {
+  margin-top: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  display: grid;
+  gap: 3px;
+}
+
+/* Inline Pass & Plan B Pills on Timeline */
+.planb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.pass-inline {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pass-inline.ok { color: var(--ok); }
+.pass-inline.sep { color: var(--muted); }
+.pass-inline.warn { color: var(--amber); }
+
+/* Feature #2: Plan B */
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.planb-active-banner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.planb-active-banner small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.planb-list {
+  display: grid;
+  gap: 10px;
+}
+
+.planb-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+  display: grid;
+  gap: 10px;
+}
+
+.planb-card.is-active {
+  border-color: var(--accent);
+  background: var(--paper);
+}
+
+.planb-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.planb-thumb {
+  width: 68px;
+  height: 54px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.planb-copy { min-width: 0; display: grid; gap: 3px; }
+.planb-titlerow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.planb-meta { font-size: 12.5px; color: var(--muted); }
+.planb-note { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+.planb-compare {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.planb-compare .diff-up { color: var(--accent); }
+.planb-compare .diff-down { color: var(--ok); }
+
+.planb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Feature #3: Local-Only Ticket Vault */
+.vault-privacy {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.vault-privacy.compact {
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+
+.vault-toolbar, .vault-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.vault-list {
+  display: grid;
+  gap: 10px;
+}
+
+.vault-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+  display: grid;
+  gap: 10px;
+}
+
+.vault-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.vault-card-info { display: grid; gap: 3px; min-width: 0; }
+.vault-title { font-size: 15.5px; }
+.vault-linked { font-size: 12.5px; color: var(--muted); }
+.vault-ref {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.vault-ref code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 14px;
+  flex: 1;
+  min-width: 80px;
+}
+
+.vault-note { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.vault-atts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.vault-thumb-btn {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.vault-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vault-pdf-btn {
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.vault-edit-atts { display: grid; gap: 6px; }
+.vault-edit-att-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pdf-viewer-card { height: 90dvh; }
+.pdf-frame { flex: 1; width: 100%; min-height: 280px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+
+/* Feature #4: DisneySea Dedicated Dashboard */
+.disney-alert {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  display: grid;
+  gap: 3px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+}
+
+.disney-alert.is-urgent {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.disney-alert p { margin: 0; font-size: 13px; line-height: 1.5; }
+.disney-summary { display: grid; gap: 8px; margin-bottom: 12px; }
+.disney-prog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.disney-closures {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.disney-closures summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.disney-closures ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); }
+.disney-list { display: grid; gap: 10px; }
+.disney-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  display: grid;
+  gap: 10px;
+}
+.disney-card.is-done { background: var(--ok-bg); border-color: transparent; }
+.disney-card.is-closed { opacity: 0.72; background: var(--subtle); }
+.disney-card-top { display: flex; gap: 12px; align-items: flex-start; }
+.disney-thumb { width: 76px; height: 62px; border-radius: 6px; object-fit: cover; border: 1px solid var(--line); flex: none; }
+.disney-info { min-width: 0; display: grid; gap: 2px; }
+.disney-titlerow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14.5px; }
+.disney-ctrls {
+  display: grid;
+  grid-template-columns: auto 1fr 84px 104px 1fr;
+  gap: 6px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.disney-ctrls :is(input:not([type="checkbox"]), select) {
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Feature #5: Situational Japanese Phrasebook & Fullscreen Show Card */
+.phrase-section { border-top: 1px solid var(--line); padding-top: 18px; }
+.phrase-fold {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--subtle);
+}
+.phrase-fold summary { cursor: pointer; font-size: 13.5px; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.phrase-list { display: grid; gap: 8px; margin-top: 8px; }
+.phrase-row {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.phrase-copy { display: grid; gap: 3px; min-width: 0; }
+.phrase-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--subtle);
+  color: var(--ink-2);
+}
+.phrase-jp { font-size: 15.5px; line-height: 1.4; color: var(--ink); }
+.phrase-ko { font-size: 13.5px; color: var(--ink-2); }
+.phrase-pron { font-size: 12px; color: var(--muted); }
+.phrase-btns { display: grid; gap: 6px; flex: none; }
+
+.phrase-dialog {
+  width: min(96vw, 680px);
+  max-width: 96vw;
+  max-height: 92dvh;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.phrase-full-card { display: flex; flex-direction: column; min-height: 60dvh; padding: 20px; gap: 16px; }
+.phrase-full-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.phrase-full-stage {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px 12px;
+}
+.phrase-full-jp { margin: 0; font-size: clamp(1.65rem, 5.2vw, 2.5rem); font-weight: 750; line-height: 1.38; color: var(--ink); }
+.phrase-full-ko { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.phrase-full-pron { margin: 0; font-size: 14px; color: var(--muted); }
+.phrase-full-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+/* Feature #6: Transit Pass Validity Manager */
+.pass-list { display: grid; gap: 10px; margin-bottom: 14px; }
+.pass-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+  display: grid;
+  gap: 8px;
+}
+.pass-card.status-active { border-color: var(--ok); }
+.pass-card.status-expiring { border-color: var(--amber); background: var(--amber-bg); }
+.pass-card.status-expired { opacity: 0.72; }
+.pass-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pass-note, .pass-times { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pass-pill {
+  font-size: 11.5px;
+  font-weight: 750;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pass-pill.active, .pass-pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pass-pill.expiring, .pass-pill.warn { background: var(--amber-bg); color: var(--amber); }
+.pass-pill.expired { background: var(--danger-bg); color: var(--danger); }
+.pass-pill.sep { background: var(--subtle); color: var(--ink-2); border: 1px solid var(--line); }
+
+.pass-input-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pass-input-row input[type="datetime-local"] {
+  flex: 1;
+  min-width: 190px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.pass-add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px auto;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.pass-add-row input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  min-width: 0;
+}
+.compact-total { margin-bottom: 12px; padding: 14px 16px; }
+.compact-total h2 { font-size: 24px; }
+.pass-audit-list { display: grid; }
+.pass-audit-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: center;
+}
+.pass-audit-main { font-size: 13.5px; font-weight: 650; }
+.pass-audit-sub { grid-column: 1; font-size: 12px; color: var(--muted); }
+.pass-audit-row .pass-pill { grid-column: 2; grid-row: 1 / span 2; }
+
+@media (max-width: 768px) {
+  .cover-caption { gap: 10px 14px; }
+  .cover-offline { font-size: 12px; padding: 6px 10px; min-height: 40px; }
+  .disney-ctrls { grid-template-columns: 1fr 1fr; }
+  .disney-ctrls .rec-check { grid-column: 1 / -1; min-height: 40px; }
+  .phrase-row { flex-direction: column; }
+  .phrase-btns { display: flex; width: 100%; }
+  .phrase-btns .mini-link { flex: 1; min-height: 44px; }
+  .pass-add-row { grid-template-columns: 1fr 72px; }
+  .pass-add-row .button { grid-column: 1 / -1; }
+}
+
 @media print {
   .topbar, .mobile-nav, .head-actions, .view-switch, .done-toggle, .edit-banner, .side, .site-footer {
     display: none !important;

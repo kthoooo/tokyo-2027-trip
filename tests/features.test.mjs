@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 import {BASE} from '../web/itinerary.js';
 import {BASE_DETAILS} from '../web/details-data.js';
-import {empty,normalize,cleanDetail,mergeDetail,setDetail,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
  for(const x of BASE)range(x.time);
@@ -267,4 +267,49 @@ test('service worker precaches shell and serves app + uploaded media while offli
  assert.equal((await dispatchFetch('/detail.js')).status,200);
  assert.equal((await dispatchFetch('/gallery.js')).status,200);
  assert.equal((await dispatchFetch(mediaUrl,'no-cors','image')).status,200);
+});
+test('plan B, transit pass validity, delay conflict checker, and DisneySea tracker normalize cleanly',()=>{
+ const oldBackup={format:1,patches:{},added:[],deleted:[],done:{},expenses:[],rate:830};
+ const normOld=normalize(oldBackup);
+ assert.deepEqual(normOld.planB,{});
+ assert.equal(normOld.passes.length,2);
+ assert.deepEqual(normOld.disney,{});
+
+ // Plan B applies cleanly to timeline/route and restores when activeId cleared
+ const s=empty();
+ s.planB['d1-07']={
+  options:[{id:'pb-1',title:'대체 라멘 테스트',category:'food',note:'대기 시',map:'Shinbashi Ramen',coord:'35.666,139.758',link:'',price:'1,200엔',hours:'11:00–22:00',travelTime:'도보 4분',yenCost:1200,photoUrl:'',photoSource:'',photoSourceUrl:''}],
+  activeId:'pb-1'
+ };
+ const norm=normalize(s);
+ const orig=BASE.find(e=>e.id==='d1-07');
+ const eff=effectiveItem(orig,norm.planB);
+ assert.equal(eff.title,'대체 라멘 테스트');
+ assert.equal(eff.coord,'35.666,139.758');
+ assert.equal(eff._original.id,'d1-07');
+ norm.planB['d1-07'].activeId=null;
+ assert.equal(effectiveItem(orig,norm.planB).title,orig.title);
+
+ // Transit pass window math & accurate coverage classification
+ const startMs=Date.parse('2027-01-26T07:20:00+09:00');
+ const p={id:'sub24-1',name:'24h #1',kind:'subway24',hours:24,startedAt:'2027-01-26T07:20',note:''};
+ assert.equal(passWindow(p,startMs+10*3600000).status,'active');
+ assert.equal(passWindow(p,startMs+23*3600000).status,'expiring');
+ assert.equal(passWindow(p,startMs+25*3600000).status,'expired');
+ assert.equal(classifyTransitPass(BASE_DETAILS['d2-01']).type,'subway24');
+ assert.equal(classifyTransitPass(BASE_DETAILS['d3-03']).type,'separate');
+ assert.equal(classifyTransitPass(BASE_DETAILS['d3-04']).type,'separate');
+ assert.equal(classifyTransitPass(BASE_DETAILS['d1-08']).type,'separate');
+ assert.equal(classifyTransitPass(BASE_DETAILS['d3-07']).type,'partial');
+
+ // Delay conflict checker catches collision with confirmed booking
+ const day1=BASE.filter(e=>e.day===1);
+ const conflicts=checkDelayConflicts(day1,day1.findIndex(e=>e.id==='d1-10'),30);
+ assert.ok(conflicts.some(c=>c.booked.id==='d1-11'));
+
+ // DisneySea tracker sanitizes and persists
+ const dState=normalize({...empty(),disney:{'ds-0':{priority:1,done:true,closed:false,waitMin:75,passType:'dpa',passTime:'10:30–11:30'}}});
+ assert.equal(dState.disney['ds-0'].waitMin,75);
+ assert.equal(dState.disney['ds-0'].done,true);
+ assert.equal(dState.disney['ds-0'].passType,'dpa');
 });

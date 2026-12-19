@@ -1,15 +1,17 @@
 import {TRIP,CATEGORIES,STATUSES,BASE} from './itinerary.js';
-import {KEY,empty,normalize,current,update,remove,setDetail,startMinutes,range,clashes,booked,pending,locked,local,daysTo,live} from './state.js';
+import {KEY,empty,normalize,current,effectiveItems,update,remove,setDetail,startMinutes,range,clashes,booked,pending,locked,local,daysTo,live,classifyTransitPass,checkDelayConflicts,fmt} from './state.js';
 import {$,element as el,btn,action,link,paths,mapUrl,copy,panel,download,read,write,say,p,thumbUrl,attachSkeleton} from './ui.js';
 import {viewer,cachedView,sharing} from './sync.js';
 import {mapPanel,stops} from './maps.js';
 import {money,adjust,saveOffline,forecast,showWeather} from './extras.js';
 import {openDetailSheet,detailSummary,getDetail,getBaseDetail,createDetailEditor,collectMediaUrls} from './detail.js';
 import {deleteMedia} from './gallery.js';
+import {openVaultPanel} from './vault.js';
+import {openDisneyDashboard,openPassPanel} from './features.js';
 
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
-const items=()=>current(state).filter(e=>e.day===state.tab);
-let state=empty(),history=[],edit=false,filter='all',active=null,showPast=false,stamp='',sync=()=>{},saved=true,detailEditor=null,activeNav=0;
+const items=()=>effectiveItems(state).filter(e=>e.day===state.tab);
+let state=empty(),history=[],edit=false,filter='all',active=null,showPast=false,showDone=false,sim=null,simDelay=0,stamp='',sync=()=>{},saved=true,detailEditor=null,activeNav=0;
 let available=!viewer||!!cachedView();
 const original=viewer?cachedView():read(KEY);
 try{if(original)state=normalize(original)}catch{
@@ -44,31 +46,104 @@ function setDay(id,scrollToPlan=false){
 }
 
 function clocks(all){
- const day=tripDay(),delta=daysTo(TRIP.days[0].date),time=local().slice(-5),minute=startMinutes(time);
- $('clock').textContent=time;
- $('daysLeft').textContent=day?'DAY '+day:delta>0?'D-'+delta:'3박 4일';
- $('daysLabel').textContent=day?'여행 중':delta>0?'출발까지':'여정 기록';
+ const realDay=tripDay(),activeDay=sim?sim.day:realDay,delta=daysTo(TRIP.days[0].date);
+ const time=sim?fmt(sim.minute):local().slice(-5),minute=sim?sim.minute:startMinutes(time);
+ $('clock').textContent=local().slice(-5);
+ $('daysLeft').textContent=realDay?'DAY '+realDay:delta>0?'D-'+delta:'3박 4일';
+ $('daysLabel').textContent=realDay?'여행 중':delta>0?'출발까지':'여정 기록';
  const pendCount=all.filter(pending).length;
  $('heroProgress').textContent=pendCount?pendCount+'건 필요':'완료';
- document.body.classList.toggle('travel',!!day);
- const holder=$('now');holder.hidden=!day||!available;holder.replaceChildren();
- if(!day)return {};
- const {now,next}=live(all.filter(e=>e.day===day),minute);
+ document.body.classList.toggle('travel',!!activeDay);
+ const holder=$('now');holder.hidden=!activeDay||!available;holder.replaceChildren();
+ if(!activeDay)return {};
+
+ const dayList=all.filter(e=>e.day===activeDay);
+ const {now,next}=live(dayList,minute);
  const focus=now?.e||next;
- holder.append(el('div','live-kicker','DAY '+day+' · 도쿄 '+time+' · '+(now?'현재 진행 중':next?'다음 일정':'오늘 일정 종료')));
+ const doneCnt=dayList.filter(e=>state.done[e.id]).length;
+ const pct=dayList.length?Math.round(doneCnt/dayList.length*100):0;
+
+ // Header kicker + Simulation badge
+ const topRow=el('div','live-top-row');
+ topRow.append(el('div','live-kicker',(sim?'시뮬레이션 · ':'')+'DAY '+activeDay+' · 도쿄 '+time+' · '+(now?'진행 중':next?'다음 일정':'일정 종료')));
+ if(sim)topRow.append(btn('체험 종료','mini-link',()=>{sim=null;simDelay=0;showDone=false;render();window.scrollTo({top:0,behavior:'smooth'})}));
+ holder.append(topRow);
+
+ if(sim){
+  const simBar=el('div','sim-controls');
+  TRIP.days.forEach(d=>{
+   simBar.append(btn('D'+d.id,'filter'+(sim.day===d.id?' active':''),()=>{sim.day=d.id;state.tab=d.id;simDelay=0;render()}));
+  });
+  const tIn=el('input');tIn.type='time';tIn.value=time;tIn.setAttribute('aria-label','시뮬레이션 시각');
+  tIn.onchange=()=>{const [hh,mm]=tIn.value.split(':').map(Number);if(Number.isFinite(hh)&&Number.isFinite(mm)){sim.minute=hh*60+mm;simDelay=0;render()}};
+  simBar.append(tIn);
+  for(const [lbl,m] of [['07:30',450],['12:15',735],['17:05',1025],['18:20',1100]]){
+   simBar.append(btn(lbl,'mini-link',()=>{sim.minute=m;simDelay=0;render()}));
+  }
+  holder.append(simBar);
+ }
+
+ // Day progress bar
+ const progWrap=el('div','live-progress');
+ progWrap.append(el('span','',`당일 진행률 ${doneCnt} / ${dayList.length} (${pct}%)`));
+ const track=el('div','progress-track'),fill=el('div','progress-fill');fill.style.width=pct+'%';track.append(fill);
+ progWrap.append(track);
+ holder.append(progWrap);
+
+ // Main ongoing/next headline
  if(focus){
   const min=now?now.end-minute:startMinutes(next.time)-minute;
   holder.append(el('h2','',focus.title),el('div','live-meta',focus.time+' · '+min+'분 '+(now?'남음':'후 시작')));
-  if(now&&next)holder.append(el('p','','다음 · '+next.time+' '+next.title));
-  const actions=el('div','live-actions');actions.append(action('상세 가이드',()=>openDetail(focus),true),action('타임라인 이동',()=>jump(focus)));
-  if(!focus.map&&next?.map&&now)actions.append(action('다음 길찾기',()=>paths(next)));
-  if(focus.map)actions.append(action('길찾기',()=>paths(focus)));
-  const hotel=all.find(x=>x.id==='d1-12');
-  if(hotel?.map)actions.append(action('숙소',()=>paths(hotel)));
-  if(now&&!viewer)actions.append(action(state.done[focus.id]?'완료 취소':'완료 표시',()=>toggle(focus)));
-  holder.append(actions)
- }else holder.append(action('오늘 일정 보기',()=>{setDay(day);showPast=true;render();go('plan')}));
- return {now,next,minute}
+  if(now&&next)holder.append(el('p','','다음 목적지 · '+next.time+' '+next.title));
+ }else{
+  holder.append(el('h2','','오늘 일정이 모두 끝났습니다.'));
+ }
+
+ // Next confirmed booking countdown
+ const nextBooked=dayList.find(e=>booked(e)&&startMinutes(e.time)>minute);
+ if(nextBooked){
+  const bMin=startMinutes(nextBooked.time)-minute;
+  const bh=Math.floor(bMin/60),bm=bMin%60;
+  holder.append(el('div','live-booking-countdown',`다음 확정 예약 · ${nextBooked.time.split('–')[0]} ${nextBooked.title} (${bh?bh+'시간 ':''}${bm}분 남음)`));
+ }
+
+ // Day 3 DisneySea 17:00 exit / 18:30 dinner warning
+ if(activeDay===3&&minute>=16*60+45&&minute<18*60+30){
+  holder.append(el('div','warn compact',minute>=17*60+20
+   ?'⚠ 18:30 후카가와 이치반테이 예약 지연 위험! 지금 즉시 디즈니씨 출구로 이동하세요.'
+   :'⏰ 17:00 디즈니씨 퇴장 준비 시간입니다. (18:30 도요스 이치반테이 예약)'));
+ }
+
+ // Delay conflict checker (read-only preview against locked confirmed bookings)
+ const focusIdx=focus?dayList.findIndex(e=>e.id===focus.id):0;
+ const delayBar=el('div','live-delay-bar');
+ delayBar.append(el('span','','지연 시 예약 충돌 확인'));
+ for(const dMin of [0,10,20,30]){
+  delayBar.append(btn(dMin===0?'정시':'+'+dMin+'분','mini-link'+(simDelay===dMin?' active-delay':''),()=>{simDelay=dMin;render()}));
+ }
+ holder.append(delayBar);
+ if(simDelay>0){
+  const conflicts=checkDelayConflicts(dayList,Math.max(0,focusIdx),simDelay);
+  if(conflicts.length){
+   const cBox=el('div','warn compact');
+   cBox.append(el('strong','',`⚠ +${simDelay}분 지연 시 확정 예약 ${conflicts.length}건과 충돌`),...conflicts.slice(0,3).map(c=>el('div','',`${c.moving.title}(→${c.delayedTime}) ↔ ${c.booked.title}(${c.bookedTime})`)));
+   holder.append(cBox);
+  }else{
+   holder.append(el('div','live-safe-msg',`✓ +${simDelay}분 지연해도 확정 예약 충돌 없음`));
+  }
+ }
+
+ const actions=el('div','live-actions');
+ if(focus)actions.append(action('상세 가이드',()=>openDetail(focus),true));
+ const navTarget=now&&next?.map?next:(focus?.map?focus:next?.map?next:null);
+ if(navTarget)actions.append(action('다음 길찾기',()=>paths(navTarget)));
+ if(focus)actions.append(action('타임라인',()=>jump(focus)));
+ if(activeDay===3)actions.append(action('디즈니씨 보드',()=>openDisneyDashboard(state,save,{viewer,sim})));
+ actions.append(action('교통패스',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+time+':00+09:00'):null})));
+ if(!viewer)actions.append(action('시간 일괄 조정',()=>adjust(state,dayList,save)));
+ if(now&&!viewer)actions.append(action(state.done[focus.id]?'완료 취소':'완료 표시',()=>toggle(focus)));
+ holder.append(actions);
+ return {now,next,minute};
 }
 
 function statusDot(e){
@@ -80,17 +155,22 @@ function statusDot(e){
 function toggle(e){save({...state,done:{...state.done,[e.id]:!state.done[e.id]}})}
 
 function openDetail(e){
+ const baseItem=e._original||e;
  openDetailSheet(e,()=>state,{
   viewer,
   canEdit:edit&&!viewer,
   onEdit:(item,tab)=>form(item,tab),
-  onToggleDone:item=>toggle(item)
+  onToggleDone:item=>toggle(item),
+  onSave:next=>save(next),
+  onOpenVault:itemId=>openVaultPanel(effectiveItems(state),{filterItemId:itemId}),
+  onOpenDisney:()=>openDisneyDashboard(state,save,{viewer,sim}),
+  onOpenPasses:()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null})
  });
 }
 
 function openMapForDay(dayId=state.tab){
  if(dayId!==state.tab){state.tab=dayId;store(false);render()}
- mapPanel(current(state).filter(e=>e.day===dayId),dayId,picked=>openMapForDay(picked));
+ mapPanel(effectiveItems(state).filter(e=>e.day===dayId),dayId,picked=>openMapForDay(picked));
 }
 
 function eventCard(e,focus,overlap){
@@ -117,6 +197,11 @@ function eventCard(e,focus,overlap){
   const textWrap=el('div','transit-text');
   const titleLine=el('div','transit-titleline');
   titleLine.append(el('span','transit-title',e.title));
+  if(e._planB)titleLine.append(el('span','planb-badge','플랜 B'));
+  const passCls=classifyTransitPass(getDetail(state,e._original||e));
+  if(passCls.type==='subway24')titleLine.append(el('span','pass-inline ok','24시간권'));
+  else if(passCls.type==='separate')titleLine.append(el('span','pass-inline sep','별도 결제'));
+  else if(passCls.type==='partial')titleLine.append(el('span','pass-inline warn','일부 패스'));
   if(booked(e)||pending(e))titleLine.append(statusDot(e));
   if(overlap)titleLine.append(el('span','status-inline pending','시간 겹침'));
   textWrap.append(titleLine);
@@ -159,6 +244,7 @@ function eventCard(e,focus,overlap){
 
  const meta=el('div','event-meta');
  meta.append(el('span','category',catLabel));
+ if(e._planB)meta.append(el('span','planb-badge','플랜 B'));
  if(focus)meta.append(el('span','status-inline current-tag','진행 중'));
  const st=statusDot(e);
  if(st)meta.append(st);
@@ -167,22 +253,29 @@ function eventCard(e,focus,overlap){
  const body=el('div','event-copy');
  body.append(meta,el('h3','',e.title));
  if(e.note)body.append(el('p','',e.note));
+ if(e.id==='d3-06'&&!edit){
+  const quick=el('div','event-edit-actions');
+  quick.append(btn('디즈니씨 보드 열기','edit-pill',ev=>{ev.stopPropagation();openDisneyDashboard(state,save,{viewer,sim})}));
+  body.append(quick);
+ }
  if(edit&&!viewer){
   const editBar=el('div','event-edit-actions');
+  const orig=e._original||e;
   editBar.append(
-   btn('기본 편집','edit-pill',ev=>{ev.stopPropagation();form(e,'basic')}),
-   btn('상세 · 메뉴','edit-pill',ev=>{ev.stopPropagation();form(e,'detail')}),
-   btn('사진 ('+info.photoCount+')','edit-pill',ev=>{ev.stopPropagation();form(e,'photos')})
+   btn('기본 편집','edit-pill',ev=>{ev.stopPropagation();form(orig,'basic')}),
+   btn('상세 · 메뉴','edit-pill',ev=>{ev.stopPropagation();form(orig,'detail')}),
+   btn('사진 ('+info.photoCount+')','edit-pill',ev=>{ev.stopPropagation();form(orig,'photos')})
   );
   body.append(editBar);
  }
 
  const rightSide=el('div','event-aside');
- if(info.coverPhoto){
+ const thumbPhoto=e._planB?.photoUrl?{url:e._planB.photoUrl}:info.coverPhoto;
+ if(thumbPhoto){
   const thumb=el('img','card-thumb');
-  thumb.src=thumbUrl(info.coverPhoto.url,250);
+  thumb.src=thumbUrl(thumbPhoto.url,250);
   thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
-  attachSkeleton(thumb,info.coverPhoto.url);
+  attachSkeleton(thumb,thumbPhoto.url);
   rightSide.append(thumb);
  }
  if(!viewer){
@@ -240,9 +333,9 @@ function renderHomeChapters(all){
 }
 
 function render(animateTimeline=false){
- stamp=local();const all=current(state),day=TRIP.days[state.tab-1],xs=items(),{now,minute}=clocks(all);
+ stamp=local();const all=effectiveItems(state),day=TRIP.days[state.tab-1],xs=items(),{now,minute}=clocks(all);
  document.querySelector('.workspace').hidden=!available;
- document.querySelector('.hero').hidden=!available;
+ document.querySelector('.hero').hidden=!available||!!(sim||tripDay());
  $('expenses').disabled=!available;
  $('adminEditRow').hidden=!!viewer;
  $('editButton').textContent=edit?'편집 종료':'편집 켜기';
@@ -308,7 +401,9 @@ function render(animateTimeline=false){
  $('dayProgress').textContent=xs.filter(e=>state.done[e.id]).length+' / '+xs.length+' 완료';
 
  const list=filter==='main'?xs.filter(e=>e.category!=='transport'):filter==='pending'?pendingDay:xs;
- const past=tripDay()===day.id&&filter==='all'&&!edit?list.filter(e=>{const [,b]=range(e.time);return (b??(list[list.indexOf(e)+1]?startMinutes(list[list.indexOf(e)+1].time):1440))<=minute}):[];
+ const liveMode=!!(sim||tripDay()===day.id);
+ const autoDone=liveMode&&filter==='all'&&!edit?list.filter(e=>state.done[e.id]):[];
+ const past=tripDay()===day.id&&!sim&&filter==='all'&&!edit?list.filter(e=>{if(state.done[e.id])return false;const [,b]=range(e.time);return (b??(list[list.indexOf(e)+1]?startMinutes(list[list.indexOf(e)+1].time):1440))<=minute}):[];
  const timeline=$('timeline'),bad=new Set(clashes(xs).flat().map(e=>e.id));
  timeline.replaceChildren();
  if(animateTimeline){
@@ -316,8 +411,13 @@ function render(animateTimeline=false){
   void timeline.offsetWidth;
   timeline.classList.add('day-swap');
  }
+ if(autoDone.length)timeline.append(btn('완료된 일정 '+autoDone.length+'개 '+(showDone?'접기':'펼치기'),'past-toggle',()=>{showDone=!showDone;render()}));
  if(past.length)timeline.append(btn('지난 일정 '+past.length+'개 '+(showPast?'접기':'펼치기'),'past-toggle',()=>{showPast=!showPast;render()}));
- for(const e of list)if(showPast||!past.includes(e))timeline.append(eventCard(e,now?.e.id===e.id,bad.has(e.id)));
+ for(const e of list){
+  if(!showDone&&autoDone.includes(e))continue;
+  if(!showPast&&past.includes(e))continue;
+  timeline.append(eventCard(e,now?.e.id===e.id,bad.has(e.id)));
+ }
  if(!list.length)timeline.append(el('div','empty',filter==='pending'?'이 날짜에는 확인이 필요한 미확정 예약이 없습니다.':'표시할 일정이 없습니다.'));
 
  const waiting=all.filter(pending).sort((a,b)=>(a.open||'9').localeCompare(b.open||'9')),confirmed=all.filter(booked);
@@ -405,8 +505,14 @@ const toggleEditMode=()=>{
 $('editButton').onclick=toggleEditMode;
 $('doneEditBtn').onclick=()=>{edit=false;render()};
 $('shiftBtn').onclick=()=>adjust(state,items(),save);
+function startSimulation(day=3,minute=17*60+5){
+ sim={day,minute};state.tab=day;simDelay=0;showDone=false;render();window.scrollTo({top:0,behavior:'smooth'});
+}
 $('mapBtn').onclick=()=>openMapForDay(state.tab);
 $('desktopMapNav').onclick=()=>openMapForDay(state.tab);
+$('simOpenBtn').onclick=()=>startSimulation(state.tab,12*60+15);
+$('openVaultBtn').onclick=()=>openVaultPanel(effectiveItems(state));
+$('openPassBtn').onclick=()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null});
 
 for(const [id,v] of [['allFilter','all'],['mainFilter','main'],['pendingFilter','pending']])$(id).onclick=()=>{filter=v;render(true)};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();
@@ -434,6 +540,10 @@ function tools(){
  const menu=$('toolsDialog'),controls=$('toolActions');
  function add(t,fn){controls.append(action(t,()=>{menu.close();fn()}))}
  controls.replaceChildren();
+ add('예약 · 티켓 보관함',()=>openVaultPanel(effectiveItems(state)));
+ add('디즈니씨 전용 보드',()=>openDisneyDashboard(state,save,{viewer,sim}));
+ add('교통패스 유효시간',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null}));
+ add(sim?'실시간 체험 종료':'실시간 모드 체험',()=>{if(sim){sim=null;simDelay=0;render()}else startSimulation(state.tab,12*60+15)});
  add('예약 확인 현황',()=>go('reservations'));
  add('여행 준비물 체크',()=>go('kit'));
  add('동행 공유 관리',()=>$('sync').click());

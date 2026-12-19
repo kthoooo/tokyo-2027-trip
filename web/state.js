@@ -140,7 +140,74 @@ export function setDetail(s,id,next,base={}){
   if(Object.keys(diff).length)s.details[id]=diff;
   else delete s.details[id];
 }
-export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}});
+export const DEFAULT_PASSES = () => [
+  {id:'sub24-1',name:'도쿄 지하철 24시간권 #1',kind:'subway24',hours:24,startedAt:'',note:'2일차 첫 메트로 개찰구 투입 시각 입력'},
+  {id:'sub24-2',name:'도쿄 지하철 24시간권 #2',kind:'subway24',hours:24,startedAt:'',note:'필요 시 개시 (3일차는 메트로 탑승이 적어 IC카드 결제와 비교)'}
+];
+export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}});
+const validIsoMin = v => !v || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+export function cleanPlanBOption(o){
+  if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('대체 일정 형식이 올바르지 않습니다.');
+  const id=typeof o.id==='string'&&/^[\w-]{1,80}$/.test(o.id)?o.id:'pb-'+Math.random().toString(36).slice(2,9);
+  const title=typeof o.title==='string'?o.title.trim().slice(0,120):'';
+  if(!title)throw new Error('대체 장소 이름을 입력하세요.');
+  const category=catSet.has(o.category)?o.category:'activity';
+  const note=typeof o.note==='string'?o.note.trim().slice(0,600):'';
+  const map=typeof o.map==='string'?o.map.trim().slice(0,250):'';
+  const coord=typeof o.coord==='string'?o.coord.trim().slice(0,48):'';
+  if(coord&&!coordinates(coord))throw new Error('대체 일정 좌표는 위도, 경도 형식이어야 합니다.');
+  const link=typeof o.link==='string'?o.link.trim().slice(0,1200):'';
+  if(link&&!isHttpUrl(link))throw new Error('대체 일정 링크는 http 또는 https 주소여야 합니다.');
+  const price=typeof o.price==='string'?o.price.trim().slice(0,120):'';
+  const hours=typeof o.hours==='string'?o.hours.trim().slice(0,160):'';
+  const travelTime=typeof o.travelTime==='string'?o.travelTime.trim().slice(0,80):'';
+  const yenCost=Number.isSafeInteger(o.yenCost)&&o.yenCost>=0&&o.yenCost<=9999999?o.yenCost:0;
+  const photoUrl=typeof o.photoUrl==='string'?o.photoUrl.trim().slice(0,1200):'';
+  if(photoUrl&&!isSafeMediaUrl(photoUrl))throw new Error('대체 일정 사진 주소는 http/https 또는 업로드 이미지여야 합니다.');
+  const photoSource=typeof o.photoSource==='string'?o.photoSource.trim().slice(0,250):'';
+  const photoSourceUrl=typeof o.photoSourceUrl==='string'?o.photoSourceUrl.trim().slice(0,1000):'';
+  if(photoSourceUrl&&!isHttpUrl(photoSourceUrl))throw new Error('사진 출처 링크는 http 또는 https 주소여야 합니다.');
+  return {id,title,category,note,map,coord,link,price,hours,travelTime,yenCost,photoUrl,photoSource,photoSourceUrl};
+}
+export function cleanPlanBMap(raw){
+  const out={};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  for(const [id,entry] of Object.entries(raw).slice(0,200)){
+    if(id==='__proto__'||(!known.has(id)&&!/^user-[\w-]{1,80}$/.test(id)))continue;
+    if(!entry||typeof entry!=='object'||Array.isArray(entry))continue;
+    const options=Array.isArray(entry.options)?entry.options.slice(0,8).map(cleanPlanBOption):[];
+    if(!options.length)continue;
+    const activeId=typeof entry.activeId==='string'&&options.some(x=>x.id===entry.activeId)?entry.activeId:null;
+    out[id]={options,activeId};
+  }
+  return out;
+}
+export function cleanPass(p){
+  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('교통패스 형식이 올바르지 않습니다.');
+  const id=typeof p.id==='string'&&/^[\w-]{1,80}$/.test(p.id)?p.id:'pass-'+Math.random().toString(36).slice(2,9);
+  const name=typeof p.name==='string'?p.name.trim().slice(0,80):'';
+  if(!name)throw new Error('교통패스 이름을 입력하세요.');
+  const kind=p.kind==='subway24'?'subway24':'other';
+  const hours=Number.isFinite(p.hours)&&p.hours>=1&&p.hours<=720?Math.round(p.hours):24;
+  const startedAt=typeof p.startedAt==='string'&&validIsoMin(p.startedAt.trim())?p.startedAt.trim():'';
+  const note=typeof p.note==='string'?p.note.trim().slice(0,200):'';
+  return {id,name,kind,hours,startedAt,note};
+}
+export function cleanDisney(raw){
+  const out={};
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  for(const [k,v] of Object.entries(raw).slice(0,60)){
+    if(k==='__proto__'||!/^[\w-]{1,60}$/.test(k)||!v||typeof v!=='object'||Array.isArray(v))continue;
+    const priority=[1,2,3,4,5].includes(Number(v.priority))?Number(v.priority):3;
+    const done=!!v.done;
+    const closed=!!v.closed;
+    const waitMin=v.waitMin===''||v.waitMin===null||v.waitMin===undefined?null:(Number.isInteger(Number(v.waitMin))&&Number(v.waitMin)>=0&&Number(v.waitMin)<=600?Number(v.waitMin):null);
+    const passType=['','pp','dpa'].includes(v.passType)?v.passType:'';
+    const passTime=typeof v.passTime==='string'?v.passTime.trim().slice(0,40):'';
+    out[k]={priority,done,closed,waitMin,passType,passTime};
+  }
+  return out;
+}
 const known = new Set(BASE.map(e=>e.id));
 const textFields = {time:40,title:120,note:1300,map:250,link:1200,open:10,coord:48};
 export const startMinutes = time => {const m=String(time).match(/^(\d{1,2}):(\d{2})/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60 + +m[2]:Infinity};
@@ -182,8 +249,77 @@ export function normalize(s){
       if(d&&typeof d==='object')a.details[id]=cleanDetail(d);
     }
   }
+  if(s.planB!==undefined)a.planB=cleanPlanBMap(s.planB);
+  if(Array.isArray(s.passes)&&s.passes.length)a.passes=s.passes.slice(0,20).map(cleanPass);
+  if(s.disney!==undefined)a.disney=cleanDisney(s.disney);
   a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;
+}
+export function effectiveItem(e,planB){
+  const entry=planB?.[e.id];
+  if(!entry?.activeId)return e;
+  const opt=entry.options?.find(x=>x.id===entry.activeId);
+  if(!opt)return e;
+  return {
+    ...e,
+    title:opt.title,
+    category:opt.category||e.category,
+    note:opt.note||('플랜 B 적용 (원래: '+e.title+')'),
+    map:opt.map||e.map,
+    coord:opt.coord||'',
+    link:opt.link||e.link,
+    _planB:opt,
+    _original:e
+  };
+}
+export function effectiveItems(s){return current(s).map(e=>effectiveItem(e,s.planB))}
+export function parseYenEstimate(priceText){
+  if(!priceText||typeof priceText!=='string')return 0;
+  // Extract first explicit yen amount like "1,080엔" or "¥1,080" or "IC 209엔"
+  const m=priceText.replaceAll(',','').match(/(?:¥|IC\s*)(\d{2,6})|(\d{2,6})\s*엔/);
+  return m?Number(m[1]||m[2]):0;
+}
+export function parseJstMs(isoLocal){
+  if(!isoLocal||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(isoLocal))return null;
+  const ms=Date.parse(isoLocal+':00+09:00');
+  return Number.isFinite(ms)?ms:null;
+}
+export function passWindow(pass,nowMs=Date.now()){
+  const startMs=parseJstMs(pass?.startedAt);
+  if(!startMs)return {status:'unused',startMs:null,endMs:null,remainingMin:null};
+  const endMs=startMs+(pass.hours||24)*3600000;
+  const remainingMin=Math.floor((endMs-nowMs)/60000);
+  if(remainingMin<=0)return {status:'expired',startMs,endMs,remainingMin};
+  if(remainingMin<=120)return {status:'expiring',startMs,endMs,remainingMin};
+  return {status:'active',startMs,endMs,remainingMin};
+}
+export function classifyTransitPass(detail){
+  const line=(detail?.line||''),passInfo=(detail?.passInfo||''),price=(detail?.price||'');
+  const txt=line+' '+passInfo;
+  if(/스카이라이너|Skyliner/i.test(txt))return {type:'separate',badge:'스카이라이너 별도',reason:'특급권 + 승차권 필요 (24시간권 미적용)',fallbackYen:parseYenEstimate(price)};
+  if(/리조트라인/.test(line)&&!/유라쿠초/.test(line))return {type:'separate',badge:'리조트라인 별도',reason:'디즈니 리조트라인 · IC 300엔 별도',fallbackYen:300};
+  if(/유리카모메/.test(line)&&!/유라쿠초/.test(line))return {type:'separate',badge:'유리카모메 별도',reason:'신교통 유리카모메 · 지하철 24시간권 미적용',fallbackYen:parseYenEstimate(price)};
+  if(/유라쿠초선/.test(line)&&(/리조트라인|유리카모메|JR/.test(line)))return {type:'partial',badge:'일부만 패스 가능',reason:'유라쿠초선 구간만 24시간권 가능 · 나머지 IC 별도',fallbackYen:parseYenEstimate(price)};
+  if(/JR\s*게이요선|JR\s*야마노테선|게이힌토호쿠/.test(line))return {type:'separate',badge:'JR 별도 결제',reason:'JR 노선 · 지하철 24시간권 미적용',fallbackYen:parseYenEstimate(price)};
+  if(/6300번|공항버스|제주항공|에어부산|출국|도보/.test(line))return {type:'none',badge:/도보/.test(line)?'도보 무료':'패스 해당 없음',reason:passInfo||'지하철 패스 대상 아님',fallbackYen:0};
+  if(/적용 가능/.test(passInfo)&&/24시간권|Subway Ticket/i.test(passInfo))return {type:'subway24',badge:'24시간권 적용',reason:'도쿄메트로·도에이 전 구간 이용 가능',fallbackYen:parseYenEstimate(price.match(/개별[^\d]*(\d[\d,]*\s*엔|IC\s*\d[\d,]*)/)?.[0]||price)};
+  return {type:'none',badge:'별도 확인',reason:passInfo||'패스 적용 여부 확인',fallbackYen:parseYenEstimate(price)};
+}
+export function checkDelayConflicts(dayItems,fromIndex,delayMinutes){
+  if(!delayMinutes||delayMinutes<=0)return [];
+  const hits=[];
+  for(const e of dayItems.slice(fromIndex)){
+    if(locked(e))continue;
+    const [a,b]=range(e.time);
+    const na=a+delayMinutes,nb=b!==null?b+delayMinutes:a+delayMinutes+1;
+    for(const f of dayItems.slice(fromIndex)){
+      if(f.id===e.id||!locked(f))continue;
+      const [c,d]=range(f.time);
+      const fd=d??c+1;
+      if(na<fd&&c<nb)hits.push({moving:e,booked:f,delayedTime:fmt(na)+(b!==null?'–'+fmt(nb):''),bookedTime:f.time});
+    }
+  }
+  return hits;
 }
 export function current(s){return [...BASE.filter(e=>!s.deleted.includes(e.id)).map(e=>({...e,...s.patches[e.id]})),...s.added].sort((a,b)=>a.day-b.day||startMinutes(a.time)-startMinutes(b.time))}
 export function update(s,id,data){
@@ -193,7 +329,7 @@ export function update(s,id,data){
   else if(id){const i=s.added.findIndex(e=>e.id===id);if(i<0)throw new Error('일정을 찾지 못했습니다.');s.added[i]={id,...p}}
   else{const uid='user-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);s.added.push({id:uid,...p})}
 }
-export function remove(s,id){if(known.has(id)){s.deleted.push(id);delete s.patches[id]}else s.added=s.added.filter(e=>e.id!==id);delete s.done[id];if(s.details)delete s.details[id]}
+export function remove(s,id){if(known.has(id)){s.deleted.push(id);delete s.patches[id]}else s.added=s.added.filter(e=>e.id!==id);delete s.done[id];if(s.details)delete s.details[id];if(s.planB)delete s.planB[id]}
 export const booked=e=>['예약 완료','구매 완료'].includes(e.status);
 export const pending=e=>['예약 전','예매 전','예약 미확인'].includes(e.status);
 export const locked=e=>booked(e)||e.lock;
