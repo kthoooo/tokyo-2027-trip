@@ -98,7 +98,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'없음',audience:'전 연령',duration:'자유 관람',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'대항해시대 요새·범선·천문 장치를 직접 탐험하는 워크스루 시설.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/fortress.webp',photoSource:'Wikimedia Commons · Steven Miller (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/Special:Redirect/page/204375180',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/244/'
   },
 
@@ -134,7 +134,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'이동형',thrill:'없음',audience:'전 연령',duration:'약 10~15분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'20세기 초 뉴욕 거리 풍경을 클래식 자동차로 둘러보는 이동형 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/bigcity.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/w/index.php?curid=150365175',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/233/'
   },
   {
@@ -182,7 +182,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'없음',audience:'전 연령',duration:'약 10분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'보트를 타고 음악과 함께 신드바드·찬두의 항해를 감상하는 힐링 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/sindbad.webp',photoSource:'Wikimedia Commons · ARICAD (CC BY-SA 3.0)',photoSourceUrl:'https://commons.wikimedia.org/w/index.php?curid=2100266',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/235/'
   },
   {
