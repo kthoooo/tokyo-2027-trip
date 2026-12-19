@@ -3,9 +3,10 @@ import {$,element as el,btn,action,link,mapUrl,panel,p,say,thumbUrl,attachSkelet
 import {CATEGORIES,TRIP} from './itinerary.js';
 import {BASE_DETAILS} from './details-data.js';
 import {
-  DEFAULT_PASSES,isPrepaid,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
+  DEFAULT_PASSES,isPrepaid,mixedSegmentBreakdown,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
   current,effectiveItems,startMinutes,range,locked,booked,local,parseYenEstimate
 } from './state.js';
+import {DISNEY_PORTS,DISNEY_TYPES,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from './disney-data.js';
 
 const PRIORITY_LABELS={1:'최우선',2:'2순위',3:'3순위',4:'4순위',5:'여유'};
 const DISNEY_CLOSURES=[
@@ -202,42 +203,72 @@ export function openPlanBEditor(item,state,save,existing=null,onDone=null){
 }
 
 /* --------------------------------------------------------------------------
-   FEATURE #4: DISNEYSEA DEDICATED DASHBOARD (DAY 3)
+   FEATURE #4: DISNEYSEA DEDICATED DASHBOARD (DAY 3 · FULL OFFICIAL CATALOG)
    -------------------------------------------------------------------------- */
+const PORT_NAME = Object.fromEntries(DISNEY_PORTS);
+let dsUi={tab:'all',port:'all',type:'all',q:''};
+
+function readDisneyEntry(tracker,attr){
+  if(tracker[attr.id])return tracker[attr.id];
+  const legacyKey=Object.keys(DISNEY_LEGACY_MAP).find(k=>DISNEY_LEGACY_MAP[k]===attr.id);
+  if(legacyKey&&tracker[legacyKey])return tracker[legacyKey];
+  return {
+    priority:attr.defaultPriority??3,
+    done:false,
+    closed:!!attr.closed,
+    waitMin:null,
+    passType:'',
+    passTime:'',
+    target:!!attr.defaultTarget&&!attr.closed,
+    removed:false
+  };
+}
+
 export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const body=panel('도쿄 디즈니씨 보드');
-  const baseAttrs=BASE_DETAILS['d3-06']?.attractions||[];
   const tracker=state.disney||{};
 
-  // Compute current JST or simulated Day 3 time for exit/dinner alerts
   const nowStr=local();
   const isDay3Now=(sim&&sim.day===3)||(nowStr.slice(0,10)==='2027-01-27');
   const minute=sim&&sim.day===3?sim.minute:startMinutes(nowStr.slice(-5));
 
-  // Target count excludes officially closed or removed attractions, and respects user target checkbox
-  const baseRows=baseAttrs.map((a,idx)=>{
-    const key='ds-'+idx;
-    const isAutoClosed=/휴장/.test(a.name)||/센터 오브 디 어스/.test(a.name);
-    const saved=tracker[key]||{priority:idx<2?1:idx===2?3:idx===3?4:5,done:false,closed:isAutoClosed,waitMin:null,passType:'',passTime:'',target:!isAutoClosed,removed:false};
-    return {key,isCustom:false,a,data:{...saved,closed:saved.closed||isAutoClosed,target:saved.target===undefined?!isAutoClosed:!!saved.target,removed:!!saved.removed}};
+  // Build official 30-attraction view merged with user's saved tracking state
+  const officialRows=DISNEY_ATTRACTIONS.map(a=>{
+    const saved=readDisneyEntry(tracker,a);
+    const closed=!!a.closed;
+    return {
+      key:a.id,isCustom:false,a,
+      data:{
+        priority:saved.priority??(a.defaultPriority??3),
+        done:!!saved.done,
+        closed,
+        waitMin:saved.waitMin??null,
+        passType:saved.passType||'',
+        passTime:saved.passTime||'',
+        target:closed?false:(saved.removed?false:!!saved.target),
+        removed:false
+      }
+    };
   });
   const customRows=Object.entries(tracker)
     .filter(([,v])=>v?.custom&&!v.removed&&v.name)
     .map(([key,v])=>({
       key,isCustom:true,
-      a:{name:v.name,jp:v.jp||'',feature:v.note||'',photoUrl:''},
-      data:{priority:v.priority||3,done:!!v.done,closed:!!v.closed,waitMin:v.waitMin??null,passType:v.passType||'',passTime:v.passTime||'',target:v.target===undefined?true:!!v.target,removed:false,custom:true,name:v.name,jp:v.jp||'',note:v.note||''}
+      a:{id:key,port:'custom',name:v.name,jp:v.jp||'',type:'직접 메모',thrill:'',audience:'',duration:'',dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',desc:v.note||'',photoUrl:'',officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction.html'},
+      data:{priority:v.priority||3,done:!!v.done,closed:false,waitMin:v.waitMin??null,passType:v.passType||'',passTime:v.passTime||'',target:v.target===undefined?true:!!v.target,removed:false,custom:true,name:v.name,jp:v.jp||'',note:v.note||''}
     }));
-  const removedBaseCount=baseRows.filter(r=>r.data.removed).length;
-  const rows=[...baseRows.filter(r=>!r.data.removed),...customRows];
-  const activeGoals=rows.filter(r=>!r.data.closed&&r.data.target);
-  const doneGoals=activeGoals.filter(r=>r.data.done).length;
-  const pct=activeGoals.length?Math.round(doneGoals/activeGoals.length*100):0;
+
+  const allRows=[...officialRows,...customRows];
+  const targetRows=allRows.filter(r=>!r.data.closed&&r.data.target);
+  const doneRows=allRows.filter(r=>r.data.done);
+  const closedRows=allRows.filter(r=>r.data.closed);
+  const doneGoals=targetRows.filter(r=>r.data.done).length;
+  const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
 
   // Exit & Dinner Reservation Alert Banner (17:00 exit prep / 18:30 Ichibantei)
   const alertBox=el('div','disney-alert'+(isDay3Now&&minute>=17*60?' is-urgent':''));
   if(isDay3Now&&minute>=17*60+20){
-    alertBox.append(el('strong','','⚠ 지금 즉시 출구로 이동하세요'),el('p','','18:30 후카가와 이치반테이 예약에 늦을 위험이 있습니다. 판타지 스프링스→입구 도보 15~20분 + 리조트라인·게이요선 이동 여유 확보!'));
+    alertBox.append(el('strong','','⚠ 지금 즉시 출구로 이동하세요'),el('p','','18:30 후카가와 이치반테이 예약 지연 위험! 판타지 스프링스→입구 도보 15~20분 + 리조트라인·게이요선 이동 여유 확보.'));
   }else if(isDay3Now&&minute>=16*60+45){
     alertBox.append(el('strong','','17:00 퇴장 준비 알림'),el('p','','18:30 도요스(후카가와 이치반테이) 예약을 위해 곧 출구 방향으로 이동을 시작하세요.'));
   }else{
@@ -246,142 +277,226 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
       el('strong','','퇴장 · 저녁 예약 체크포인트'),
       el('p','',minsToExit!==null
         ?`17:00 출구 이동까지 약 ${Math.floor(minsToExit/60)}시간 ${minsToExit%60}분 · 18:30 후카가와 이치반테이 예약`
-        :'17:00 출구 방향 이동 시작 → 17:30 퇴장 → 18:30 도요스 후카가와 이치반테이 예약 (지연 경고 자동 연동)')
+        :'17:00 출구 이동 시작 → 17:30 퇴장 → 18:30 도요스 후카가와 이치반테이 예약')
     );
   }
   body.append(alertBox);
 
-  // Progress bar + Official App link
+  // Goal progress + Official app link + PP end note
   const summary=el('div','disney-summary');
   const progHead=el('div','disney-prog-head');
-  progHead.append(el('strong','',`목표 어트랙션 달성 ${doneGoals} / ${activeGoals.length} (${pct}%)`),link('공식 디즈니 리조트 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary'));
+  progHead.append(el('strong','',`나의 목표 달성 ${doneGoals} / ${targetRows.length} (${pct}%)`),link('공식 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary'));
   const bar=el('div','progress-track');
   const fill=el('div','progress-fill');fill.style.width=pct+'%';bar.append(fill);
-  summary.append(progHead,bar,el('small','dialog-desc','대기시간과 PP/DPA 시간은 공식 앱을 확인해 직접 기록하세요. 실시간 정보는 임의 표시하지 않습니다.'));
+  summary.append(progHead,bar,el('small','dialog-desc','40주년 프라이어리티 패스(PP)는 2026.08.31 공식 종료되었습니다. 대기시간·DPA 시간은 공식 앱을 보고 직접 기록하세요.'));
   body.append(summary);
 
-  // Official verified closures
-  const closureBox=el('details','disney-closures');
-  closureBox.append(el('summary','',`2027.01.27 공식 운휴 안내 (${DISNEY_CLOSURES.length}건)`));
-  const ul=el('ul');
-  for(const c of DISNEY_CLOSURES)ul.append(el('li','',c));
-  closureBox.append(ul);
-  body.append(closureBox);
-
-  // Sort by priority (active first, closed last)
-  rows.sort((x,y)=>(Number(x.data.closed)-Number(y.data.closed))||(x.data.priority-y.data.priority));
-
+  const rerender=()=>openDisneyDashboard(state,save,{viewer,sim});
   const mutate=(key,patch)=>{
     if(viewer)return;
     const next=structuredClone(state);
     if(!next.disney)next.disney={};
-    const prev=rows.find(r=>r.key===key)?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false};
+    const row=allRows.find(r=>r.key===key);
+    const prev=row?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false};
     if(patch===null)delete next.disney[key];
     else next.disney[key]={...prev,...patch};
     save(next);
     openDisneyDashboard(next,save,{viewer,sim});
   };
 
-  // Add custom attraction + restore removed base items
+  // Tabs: 전체 / 나의 탑승 목표 / 탑승 완료 / 운휴
+  const tabBar=el('div','ds-tabs');
+  for(const [k,lbl] of [
+    ['all',`전체 ${allRows.length}`],
+    ['target',`목표 ${targetRows.length}`],
+    ['done',`완료 ${doneRows.length}`],
+    ['closed',`운휴 ${closedRows.length}`]
+  ]){
+    tabBar.append(btn(lbl,'filter'+(dsUi.tab===k?' active':''),()=>{dsUi.tab=k;rerender()}));
+  }
+  body.append(tabBar);
+
+  // Search + 8-Port & Type filters
+  const filterWrap=el('div','ds-filters');
+  const qIn=el('input','ds-search');
+  qIn.type='search';qIn.placeholder='한국어 · 일본어 어트랙션 검색';qIn.value=dsUi.q;
+  qIn.setAttribute('aria-label','어트랙션 검색');
+  qIn.oninput=()=>{dsUi.q=qIn.value;renderList()};
+
+  const selRow=el('div','ds-select-row');
+  const portSel=el('select');
+  portSel.add(new Option('전체 구역 (8개 테마 포트)','all'));
+  for(const [pk,pl] of DISNEY_PORTS)portSel.add(new Option(pl,pk));
+  portSel.value=dsUi.port;
+  portSel.onchange=()=>{dsUi.port=portSel.value;renderList()};
+
+  const typeSel=el('select');
+  typeSel.add(new Option('전체 유형','all'));
+  for(const t of DISNEY_TYPES)typeSel.add(new Option(t,t));
+  typeSel.value=dsUi.type;
+  typeSel.onchange=()=>{dsUi.type=typeSel.value;renderList()};
+
+  selRow.append(portSel,typeSel);
+  filterWrap.append(qIn,selRow);
+  body.append(filterWrap);
+
+  // List host (so typing in search never loses input focus!)
+  const listHost=el('div','disney-list');
+  body.append(listHost);
+
+  function renderList(){
+    listHost.replaceChildren();
+    const q=dsUi.q.trim().toLowerCase();
+    let shown=dsUi.tab==='target'?targetRows:dsUi.tab==='done'?doneRows:dsUi.tab==='closed'?closedRows:allRows;
+    if(dsUi.port!=='all')shown=shown.filter(r=>r.a.port===dsUi.port);
+    if(dsUi.type!=='all')shown=shown.filter(r=>r.a.type===dsUi.type);
+    if(q)shown=shown.filter(r=>(r.a.name+' '+(r.a.jp||'')+' '+(PORT_NAME[r.a.port]||'')).toLowerCase().includes(q));
+
+    // Sort: active target first in 'all', priority order in 'target'
+    shown=[...shown].sort((x,y)=>{
+      if(dsUi.tab==='target')return x.data.priority-y.data.priority;
+      return (Number(x.data.closed)-Number(y.data.closed))||(Number(y.data.target)-Number(x.data.target))||(x.data.priority-y.data.priority);
+    });
+
+    if(!shown.length){
+      listHost.append(el('div','empty',dsUi.tab==='target'?'아직 선택한 탑승 목표가 없습니다. 전체 탭에서 카드의 ＋ 목표 추가 버튼을 눌러 보세요.':'조건에 맞는 어트랙션이 없습니다.'));
+      return;
+    }
+
+    for(const {key,isCustom,a,data} of shown){
+      const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':'')+(data.target&&!data.closed?' is-targeted':''));
+      const top=el('div','disney-card-top');
+      if(a.photoUrl){
+        const img=el('img','disney-thumb');
+        img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
+        attachSkeleton(img,a.photoUrl);
+        top.append(img);
+      }else{
+        const ph=el('div','disney-thumb-ph');
+        ph.append(el('span','',(PORT_NAME[a.port]||'직접 메모').split(' ')[0]),el('small','',a.type||'메모'));
+        top.append(ph);
+      }
+
+      const info=el('div','disney-info');
+      const titleRow=el('div','disney-titlerow');
+      if(data.closed)titleRow.append(el('span','status-inline pending','운휴'));
+      else if(data.target)titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
+      titleRow.append(el('strong','',a.name));
+      info.append(titleRow);
+      if(a.jp)info.append(el('div','attr-jp',a.jp));
+      if(a.desc)info.append(el('p','attr-desc',a.desc));
+
+      const chips=el('div','ds-chips');
+      if(PORT_NAME[a.port])chips.append(el('span','ds-chip',PORT_NAME[a.port]));
+      if(a.type)chips.append(el('span','ds-chip',a.type));
+      if(a.thrill&&a.thrill!=='없음')chips.append(el('span','ds-chip','스릴 '+a.thrill));
+      if(a.duration&&a.duration!=='—')chips.append(el('span','ds-chip',a.duration));
+      if(a.audience)chips.append(el('span','ds-chip',a.audience));
+      if(a.dpa)chips.append(el('span','ds-chip accent','DPA'));
+      if(a.singleRider)chips.append(el('span','ds-chip ok','싱글라이더'));
+      info.append(chips);
+      if(data.closed&&a.closedPeriod)info.append(el('div','ds-closed-msg','휴장 기간: '+a.closedPeriod));
+      top.append(info);
+      card.append(top);
+
+      // Action bar: Goal toggle (never removes from catalog!) + Official link + delete for custom only
+      const actBar=el('div','ds-card-actions');
+      if(data.closed){
+        const dis=btn('운휴 중 · 목표 선택 불가','button button-quiet',()=>{});dis.disabled=true;
+        actBar.append(dis);
+      }else if(!viewer){
+        const tBtn=btn(data.target?'✓ 목표 등록됨':'＋ 목표 추가','button '+(data.target?'button-done':'button-primary'),()=>{
+          if(isCustom)mutate(key,{target:!data.target});
+          else mutate(key,{target:!data.target});
+        });
+        actBar.append(tBtn);
+      }
+      if(a.officialUrl)actBar.append(link('공식 ↗',a.officialUrl,'mini-link'));
+      if(isCustom&&!viewer){
+        actBar.append(btn('삭제','mini-link danger',()=>{
+          if(!confirm(`"${a.name}" 메모를 삭제할까요?`))return;
+          mutate(key,null);
+        }));
+      }
+      card.append(actBar);
+
+      // Detailed tracking controls only when targeted or completed (keeps catalog crisp!)
+      if(!data.closed&&(data.target||data.done)){
+        const ctrls=el('div','disney-ctrls');
+        const checks=el('div','disney-checks');
+        const doneLbl=el('label','rec-check');
+        const doneCb=el('input');doneCb.type='checkbox';doneCb.checked=data.done;doneCb.disabled=!!viewer;
+        doneCb.onchange=()=>mutate(key,{done:doneCb.checked});
+        doneLbl.append(doneCb,'탑승 완료');
+        checks.append(doneLbl);
+
+        const priSel=el('select');priSel.disabled=!!viewer;
+        for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priSel.add(new Option('우선순위: '+lbl,v));
+        priSel.value=String(data.priority);
+        priSel.onchange=()=>mutate(key,{priority:Number(priSel.value)});
+
+        const waitIn=el('input');waitIn.type='number';waitIn.min='0';waitIn.max='400';waitIn.inputMode='numeric';
+        waitIn.placeholder='대기(분)';waitIn.disabled=!!viewer;
+        waitIn.value=data.waitMin??'';
+        waitIn.onchange=()=>mutate(key,{waitMin:waitIn.value===''?null:Math.max(0,Math.min(400,Math.round(Number(waitIn.value))))});
+
+        const passSel=el('select');passSel.disabled=!!viewer;
+        passSel.add(new Option('패스 없음',''));
+        passSel.add(new Option('DPA(유료)','dpa'));
+        passSel.add(new Option('기타 패스','pp'));
+        passSel.value=data.passType||'';
+        passSel.onchange=()=>mutate(key,{passType:passSel.value});
+
+        const timeIn=el('input');timeIn.type='text';timeIn.maxLength=40;timeIn.placeholder='예) 11:20–12:20';timeIn.disabled=!!viewer;
+        timeIn.value=data.passTime||'';
+        timeIn.onchange=()=>mutate(key,{passTime:timeIn.value.trim()});
+
+        ctrls.append(checks,priSel,waitIn,passSel,timeIn);
+        card.append(ctrls);
+      }
+      listHost.append(card);
+    }
+  }
+  renderList();
+
+  // Verified closures summary + secondary manual custom memo
+  const closureBox=el('details','disney-closures');
+  closureBox.append(el('summary','',`2027.01.27 공식 운휴 안내 (어트랙션 ${closedRows.length}건 + 야간 쇼 1건)`));
+  const ul=el('ul');
+  for(const c of [...closedRows.map(r=>`${r.a.name} (${r.a.closedPeriod})`),'빌리브! 씨 오브 드림스 (2027.01.06–02.04)'])ul.append(el('li','',c));
+  closureBox.append(ul);
+  body.append(closureBox);
+
   if(!viewer){
     const addDet=el('details','disney-closures');
-    addDet.append(el('summary','','＋ 어트랙션 직접 추가'));
+    addDet.append(el('summary','','＋ 목록 외 항목 직접 메모 (보조 기능)'));
     const addForm=el('form','disney-add-form');
-    const nmIn=el('input');nmIn.required=true;nmIn.maxLength=80;nmIn.placeholder='어트랙션 이름 (예: 토이 스토리 마니아!)';
-    const jpIn=el('input');jpIn.maxLength=80;jpIn.placeholder='일본어/영문명 (선택)';
-    const noteIn=el('input');noteIn.maxLength=200;noteIn.placeholder='메모·구역 (선택)';
+    const nmIn=el('input');nmIn.required=true;nmIn.maxLength=80;nmIn.placeholder='항목 이름 (예: 그리팅 · 팝콘 스팟)';
+    const jpIn=el('input');jpIn.maxLength=80;jpIn.placeholder='일본어명 (선택)';
+    const noteIn=el('input');noteIn.maxLength=200;noteIn.placeholder='메모 (선택)';
     const priNew=el('select');
     for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priNew.add(new Option('우선순위: '+lbl,v));
-    priNew.value='2';
-    const addBtn=el('button','button button-primary','목록에 추가');addBtn.type='submit';
+    priNew.value='3';
+    const addBtn=el('button','button button-quiet','메모 추가');addBtn.type='submit';
     addForm.append(nmIn,jpIn,noteIn,priNew,addBtn);
     addForm.onsubmit=ev=>{
       ev.preventDefault();
-      if(!nmIn.value.trim()){say('어트랙션 이름을 입력하세요.');return}
+      if(!nmIn.value.trim()){say('이름을 입력하세요.');return}
       const key='dsc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,5);
-      mutate(key,{custom:true,name:nmIn.value.trim(),jp:jpIn.value.trim(),note:noteIn.value.trim(),priority:Number(priNew.value)||2,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false});
-      say('어트랙션을 추가했습니다.');
+      dsUi.tab='target';
+      mutate(key,{custom:true,name:nmIn.value.trim(),jp:jpIn.value.trim(),note:noteIn.value.trim(),priority:Number(priNew.value)||3,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true,removed:false});
+      say('목록 외 메모를 추가했습니다.');
     };
     addDet.append(addForm);
     body.append(addDet);
-    if(removedBaseCount>0){
-      body.append(btn(`삭제한 기본 어트랙션 ${removedBaseCount}개 복원`,'mini-link',()=>{
-        const next=structuredClone(state);
-        for(const r of baseRows)if(r.data.removed&&next.disney?.[r.key])next.disney[r.key].removed=false;
-        save(next);say('기본 어트랙션 목록을 복원했습니다.');openDisneyDashboard(next,save,{viewer,sim});
-      }));
-    }
   }
 
-  const list=el('div','disney-list');
-  for(const {key,isCustom,a,data} of rows){
-    const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':'')+(!data.target&&!data.closed?' is-optional':''));
-    const top=el('div','disney-card-top');
-    if(a.photoUrl){
-      const img=el('img','disney-thumb');
-      img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
-      attachSkeleton(img,a.photoUrl);
-      top.append(img);
-    }
-    const info=el('div','disney-info');
-    const titleRow=el('div','disney-titlerow');
-    if(data.closed)titleRow.append(el('span','status-inline pending','운휴'));
-    else titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
-    if(!data.closed&&!data.target)titleRow.append(el('span','pass-inline sep','선택'));
-    titleRow.append(el('strong','',a.name));
-    info.append(titleRow);
-    if(a.jp)info.append(el('div','attr-jp',a.jp));
-    if(a.feature)info.append(el('p','attr-desc',a.feature));
-    top.append(info);
-    card.append(top);
-
-    if(!data.closed){
-      const ctrls=el('div','disney-ctrls');
-      const checks=el('div','disney-checks');
-      const tgtLbl=el('label','rec-check');
-      const tgtCb=el('input');tgtCb.type='checkbox';tgtCb.checked=data.target;tgtCb.disabled=!!viewer;
-      tgtCb.onchange=()=>mutate(key,{target:tgtCb.checked});
-      tgtLbl.append(tgtCb,'목표');
-
-      const doneLbl=el('label','rec-check');
-      const doneCb=el('input');doneCb.type='checkbox';doneCb.checked=data.done;doneCb.disabled=!!viewer;
-      doneCb.onchange=()=>mutate(key,{done:doneCb.checked});
-      doneLbl.append(doneCb,'탑승 완료');
-      checks.append(tgtLbl,doneLbl);
-      if(!viewer){
-        checks.append(btn('삭제','mini-link danger',()=>{
-          if(!confirm(`"${a.name}" 항목을 디즈니씨 목록에서 삭제할까요?`))return;
-          mutate(key,isCustom?null:{removed:true});
-        }));
-      }
-
-      const priSel=el('select');priSel.disabled=!!viewer;
-      for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priSel.add(new Option('우선순위: '+lbl,v));
-      priSel.value=String(data.priority);
-      priSel.onchange=()=>mutate(key,{priority:Number(priSel.value)});
-
-      const waitIn=el('input');waitIn.type='number';waitIn.min='0';waitIn.max='400';waitIn.inputMode='numeric';
-      waitIn.placeholder='대기(분)';waitIn.disabled=!!viewer;
-      waitIn.value=data.waitMin??'';
-      waitIn.onchange=()=>mutate(key,{waitMin:waitIn.value===''?null:Math.max(0,Math.min(400,Math.round(Number(waitIn.value))))});
-
-      const passSel=el('select');passSel.disabled=!!viewer;
-      passSel.add(new Option('패스 없음',''));
-      passSel.add(new Option('PP(무료)','pp'));
-      passSel.add(new Option('DPA(유료)','dpa'));
-      passSel.value=data.passType||'';
-      passSel.onchange=()=>mutate(key,{passType:passSel.value});
-
-      const timeIn=el('input');timeIn.type='text';timeIn.maxLength=40;timeIn.placeholder='예) 11:20–12:20';timeIn.disabled=!!viewer;
-      timeIn.value=data.passTime||'';
-      timeIn.onchange=()=>mutate(key,{passTime:timeIn.value.trim()});
-
-      ctrls.append(checks,priSel,waitIn,passSel,timeIn);
-      card.append(ctrls);
-    }
-    list.append(card);
-  }
-  body.append(list);
+  const srcFooter=el('div','detail-source');
+  srcFooter.append(
+    link('공식 어트랙션 목록 ↗','https://www.tokyodisneyresort.jp/tds/attraction.html','source-link'),
+    link('공식 운휴 정보 ↗','https://www.tokyodisneyresort.jp/tds/monthly/stop.html','source-link')
+  );
+  body.append(srcFooter);
 }
 
 /* --------------------------------------------------------------------------
@@ -479,13 +594,32 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
     const dayDate=TRIP.days[e.day-1].date;
     const startMin=startMinutes(e.time);
     const rideMs=Date.parse(dayDate+'T'+String(Math.floor(startMin/60)).padStart(2,'0')+':'+String(startMin%60).padStart(2,'0')+':00+09:00');
-    let stateLabel='',stateCls='',canTogglePrepaid=false;
+    let stateLabel='',stateCls='',canTogglePrepaid=false,segDetail='';
     const paidBefore=isPrepaid(state,e.id);
+    const coveredByPass=activeSubways.some(w=>w.startMs<=rideMs&&rideMs<w.endMs);
     if(info.type==='subway24'){
-      const covered=activeSubways.some(w=>w.startMs<=rideMs&&rideMs<w.endMs);
       if(activeSubways.length===0){stateLabel='패스 개시 후 확인';stateCls='neutral'}
-      else if(covered){stateLabel='패스 적용 ✅';stateCls='ok'}
+      else if(coveredByPass){stateLabel='패스 적용 ✅';stateCls='ok'}
       else{stateLabel=`만료·미포함 (추가 약 ¥${info.fallbackYen||200})`;stateCls='warn';extraSubwayYen+=(info.fallbackYen||200)}
+    }else if(info.type==='partial'){
+      const br=mixedSegmentBreakdown(e.id,coveredByPass);
+      if(br){
+        segDetail=br.segs.map(s=>`${s.label} ¥${s.yen}${s.subway24?(coveredByPass?' (패스 차감)':' (미차감)'):' (별도)'}`).join(' · ');
+        if(coveredByPass){
+          onSiteSeparateYen+=br.nonSubwayYen;
+          stateLabel=`메트로 ¥${br.deducted} 차감 · 현장 ¥${br.payableYen}`;
+          stateCls='ok';
+        }else{
+          onSiteSeparateYen+=br.nonSubwayYen;
+          extraSubwayYen+=br.subwayYen;
+          stateLabel=`혼합 현장 ¥${br.payableYen} (패스 미적용)`;
+          stateCls='warn';
+        }
+      }else{
+        onSiteSeparateYen+=info.fallbackYen;
+        stateLabel=`일부 별도 약 ¥${info.fallbackYen.toLocaleString('ko-KR')}`;
+        stateCls='warn';
+      }
     }else{
       canTogglePrepaid=true;
       if(paidBefore){
@@ -495,14 +629,14 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
       }else{
         onSiteSeparateYen+=info.fallbackYen;
         const noteSuffix=e.id==='d1-06'?' · 로커 별도':'';
-        stateLabel=(info.type==='partial'?'일부 별도 ':'현장 결제 ')+(info.fallbackYen?`약 ¥${info.fallbackYen.toLocaleString('ko-KR')}`:'')+noteSuffix;
-        stateCls=info.type==='partial'?'warn':'sep';
+        stateLabel='현장 결제 '+(info.fallbackYen?`약 ¥${info.fallbackYen.toLocaleString('ko-KR')}`:'')+noteSuffix;
+        stateCls='sep';
       }
     }
     const r=el('div','pass-audit-row');
     r.append(
       el('div','pass-audit-main',`DAY ${e.day} · ${e.time.split('–')[0]} ${e.title}`),
-      el('small','pass-audit-sub',d.line||info.reason)
+      el('small','pass-audit-sub',segDetail||(d.line||info.reason))
     );
     const rightCol=el('div','pass-audit-right');
     rightCol.append(el('span','pass-pill '+stateCls,stateLabel));

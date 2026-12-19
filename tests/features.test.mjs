@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 import {BASE} from '../web/itinerary.js';
 import {BASE_DETAILS} from '../web/details-data.js';
-import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,isPrepaid,parseYenEstimate,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,isPrepaid,mixedSegmentBreakdown,parseYenEstimate,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {DISNEY_PORTS,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from '../web/disney-data.js';
 import {menuPron} from '../web/phrases.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
@@ -324,6 +325,35 @@ test('plan B, transit pass validity, delay conflict checker, and DisneySea track
  assert.equal(isPrepaid(empty(),'d4-11'),true);
  assert.equal(isPrepaid(empty(),'d3-04'),false);
  assert.equal(parseYenEstimate(BASE_DETAILS['d3-07'].price),677);
+
+ // Exact mixed-segment Tokyo Metro deduction (never deducts Resort Line / JR / Yurikamome)
+ const b307Off=mixedSegmentBreakdown('d3-07',false);
+ const b307On=mixedSegmentBreakdown('d3-07',true);
+ assert.equal(b307Off.payableYen,677);
+ assert.equal(b307On.deducted,178);
+ assert.equal(b307On.payableYen,499);
+ const b311Off=mixedSegmentBreakdown('d3-11',false);
+ const b311On=mixedSegmentBreakdown('d3-11',true);
+ assert.equal(b311Off.payableYen,398);
+ assert.equal(b311On.deducted,209);
+ assert.equal(b311On.payableYen,189);
+
+ // Complete official Tokyo DisneySea 30-attraction catalog across 8 themed ports
+ assert.equal(DISNEY_PORTS.length,8);
+ assert.equal(DISNEY_ATTRACTIONS.length,30);
+ const portSet=new Set(DISNEY_PORTS.map(p=>p[0]));
+ for(const a of DISNEY_ATTRACTIONS){
+  assert.ok(portSet.has(a.port),'invalid port: '+a.id);
+  assert.ok(a.name&&a.jp&&a.type&&a.officialUrl,'incomplete attraction: '+a.id);
+  assert.equal(a.pp,false,'40th PP ended 2026-08-31');
+ }
+ assert.equal(DISNEY_ATTRACTIONS.filter(a=>a.closed).length,4);
+ for(const id of Object.values(DISNEY_LEGACY_MAP))assert.ok(DISNEY_ATTRACTIONS.some(a=>a.id===id));
+
+ // Return flight clarity
+ const ret=BASE.find(e=>e.id==='d4-13');
+ assert.ok(ret.title.includes('20:00')&&ret.title.includes('22:30'));
+ assert.ok(ret.note.includes('19:10'));
 
  // Every verified restaurant menu item has a non-empty Hangul pronunciation
  for(const [id,d] of Object.entries(BASE_DETAILS)){

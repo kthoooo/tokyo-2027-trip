@@ -311,6 +311,25 @@ export function passWindow(pass,nowMs=Date.now()){
   if(remainingMin<=120)return {status:'expiring',startMs,endMs,remainingMin};
   return {status:'active',startMs,endMs,remainingMin};
 }
+export const MIXED_SEGMENTS = {
+  'd3-07': [
+    {label:'디즈니 리조트라인',yen:300,subway24:false},
+    {label:'JR 게이요선 (마이하마→신키바)',yen:199,subway24:false},
+    {label:'도쿄메트로 유라쿠초선 (신키바→도요스)',yen:178,subway24:true}
+  ],
+  'd3-11': [
+    {label:'유리카모메 (시조마에→도요스)',yen:189,subway24:false},
+    {label:'도쿄메트로 (도요스→이리야 · 경로 B)',yen:209,subway24:true}
+  ]
+};
+export function mixedSegmentBreakdown(id,passCovered){
+  const segs=MIXED_SEGMENTS[id];
+  if(!segs)return null;
+  let subwayYen=0,nonSubwayYen=0;
+  for(const s of segs){if(s.subway24)subwayYen+=s.yen;else nonSubwayYen+=s.yen}
+  const deducted=passCovered?subwayYen:0;
+  return {segs,subwayYen,nonSubwayYen,deducted,totalYen:subwayYen+nonSubwayYen,payableYen:nonSubwayYen+(passCovered?0:subwayYen)};
+}
 export function classifyTransitPass(detail){
   const line=(detail?.line||''),passInfo=(detail?.passInfo||''),price=(detail?.price||'');
   const txt=line+' '+passInfo;

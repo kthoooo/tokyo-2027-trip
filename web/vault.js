@@ -4,7 +4,9 @@ import {TRIP} from './itinerary.js';
 import {openLightbox} from './gallery.js';
 
 const DB_NAME='tokyo-2027-vault-v1';
+const DB_VERSION=1;
 const STORE='vouchers';
+const LS_FALLBACK='tokyo-2027-vault-text-v1';
 const MAX_FILE_BYTES=8*1024*1024;
 
 export const VAULT_CATEGORIES=[
@@ -19,56 +21,124 @@ export const VAULT_CATEGORIES=[
 
 const catLabel=k=>VAULT_CATEGORIES.find(x=>x[0]===k)?.[1]||'기타';
 
+function readFallback(){
+  try{const raw=localStorage.getItem(LS_FALLBACK);const arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr:[]}catch{return []}
+}
+function writeFallback(arr){
+  try{localStorage.setItem(LS_FALLBACK,JSON.stringify(arr));return true}catch{return false}
+}
 function openDb(){
   return new Promise((resolve,reject)=>{
-    if(typeof indexedDB==='undefined'){reject(new Error('이 브라우저는 기기 내 보관함을 지원하지 않습니다.'));return}
-    const req=indexedDB.open(DB_NAME,1);
+    if(typeof indexedDB==='undefined'){reject(new Error('이 브라우저는 기기 내 IndexedDB를 지원하지 않습니다.'));return}
+    let settled=false;
+    const done=(fn,val)=>{if(!settled){settled=true;fn(val)}};
+    let req;
+    try{req=indexedDB.open(DB_NAME,DB_VERSION)}catch(err){done(reject,err||new Error('보관함 초기화 오류'));return}
     req.onupgradeneeded=()=>{
-      const db=req.result;
-      if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});
+      try{
+        const db=req.result;
+        if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});
+      }catch(err){done(reject,err)}
     };
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error||new Error('보관함을 열지 못했습니다.'));
+    req.onblocked=()=>done(reject,new Error('다른 탭이 보관함을 사용 중입니다. 다른 탭을 닫고 다시 시도하세요.'));
+    req.onsuccess=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        db.close();
+        done(reject,new Error('보관함 저장소 구조 오류'));
+        return;
+      }
+      done(resolve,db);
+    };
+    req.onerror=()=>done(reject,req.error||new Error('보관함을 열지 못했습니다. (시크릿 모드/저장 권한 확인)'));
   });
 }
 
 async function listVouchers(){
-  const db=await openDb();
+  const textOnly=readFallback();
+  let idbRows=[];
   try{
-    return await new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readonly');
-      const req=tx.objectStore(STORE).getAll();
-      req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)));
-      req.onerror=()=>reject(req.error);
-      tx.onabort=()=>reject(tx.error||new Error('보관함을 읽지 못했습니다.'));
-    });
-  }finally{db.close()}
+    const db=await openDb();
+    try{
+      idbRows=await new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE,'readonly');
+        const req=tx.objectStore(STORE).getAll();
+        req.onsuccess=()=>resolve(req.result||[]);
+        req.onerror=()=>reject(req.error);
+        tx.onabort=()=>reject(tx.error||new Error('보관함을 읽지 못했습니다.'));
+      });
+    }finally{db.close()}
+  }catch(err){
+    if(!textOnly.length&&typeof indexedDB==='undefined')throw err;
+  }
+  const map=new Map();
+  for(const r of textOnly)if(r?.id)map.set(r.id,r);
+  for(const r of idbRows)if(r?.id)map.set(r.id,r);
+  return [...map.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
 }
 
 async function putVoucher(rec){
-  const db=await openDb();
+  const clean={
+    id:String(rec.id),
+    category:String(rec.category||'other'),
+    itemId:String(rec.itemId||''),
+    title:String(rec.title||'').trim(),
+    refCode:String(rec.refCode||'').trim(),
+    note:String(rec.note||'').trim(),
+    attachments:Array.isArray(rec.attachments)?rec.attachments:[],
+    updatedAt:Number(rec.updatedAt)||Date.now()
+  };
+  let idbErr=null;
   try{
-    return await new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).put(rec);
-      tx.oncomplete=()=>resolve(rec);
-      tx.onerror=()=>reject(tx.error||new Error('저장 공간이 부족하거나 저장에 실패했습니다.'));
-      tx.onabort=()=>reject(tx.error||new Error('저장이 취소되었습니다.'));
-    });
-  }finally{db.close()}
+    const db=await openDb();
+    try{
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE,'readwrite');
+        const putReq=tx.objectStore(STORE).put(clean);
+        putReq.onerror=()=>reject(putReq.error||new Error('레코드 저장 실패'));
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error||new Error('저장 공간이 부족하거나 저장에 실패했습니다.'));
+        tx.onabort=()=>reject(tx.error||new Error('저장이 취소되었습니다.'));
+      });
+      // Remove any older localStorage fallback copy for the same ID once stored in IndexedDB
+      const fb=readFallback();
+      if(fb.some(x=>x.id===clean.id))writeFallback(fb.filter(x=>x.id!==clean.id));
+      return {rec:clean,storage:'idb'};
+    }finally{db.close()}
+  }catch(err){
+    idbErr=err;
+  }
+  // Fallback for text-only records (title + refCode without attachments) when IndexedDB is blocked/fails
+  if(!clean.attachments.length){
+    const fb=readFallback().filter(x=>x.id!==clean.id);
+    fb.push({...clean,attachments:[]});
+    if(writeFallback(fb))return {rec:clean,storage:'local'};
+  }
+  const msg=idbErr?.name==='QuotaExceededError'
+    ?'기기 저장 공간이 부족합니다. 파일 크기를 줄이거나 오래된 증빙을 삭제하세요.'
+    :'보관함에 저장하지 못했습니다: '+(idbErr?.message||'브라우저 저장 권한을 확인하세요.');
+  throw new Error(msg);
 }
 
 async function deleteVoucher(id){
-  const db=await openDb();
+  let removed=false;
+  const fb=readFallback();
+  if(fb.some(x=>x.id===id)){writeFallback(fb.filter(x=>x.id!==id));removed=true}
   try{
-    return await new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).delete(id);
-      tx.oncomplete=()=>resolve();
-      tx.onerror=()=>reject(tx.error||new Error('삭제에 실패했습니다.'));
-      tx.onabort=()=>reject(tx.error||new Error('삭제가 취소되었습니다.'));
-    });
-  }finally{db.close()}
+    const db=await openDb();
+    try{
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(STORE,'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error||new Error('삭제에 실패했습니다.'));
+        tx.onabort=()=>reject(tx.error||new Error('삭제가 취소되었습니다.'));
+      });
+      removed=true;
+    }finally{db.close()}
+  }catch(err){
+    if(!removed)throw new Error('삭제하지 못했습니다: '+(err?.message||'다시 시도해 주세요.'));
+  }
 }
 
 export async function getVouchersForItem(itemId){
@@ -281,15 +351,25 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
     fileBox.append(fileIn,attList);
     drawAtts();
 
+    const errBox=el('p','form-error');
+    errBox.setAttribute('role','alert');
     const acts=el('div','dialog-actions');
     if(existing){
-      acts.append(btn('삭제','button button-danger',async()=>{
+      const delBtn=btn('삭제','button button-danger',async()=>{
         if(!confirm('이 예약 증빙을 기기에서 삭제할까요?'))return;
-        await deleteVoucher(existing.id);
-        say('보관함에서 삭제했습니다.');
-        if(onChanged)onChanged();
-        openVaultPanel(items,{filterItemId,filterCategory,onChanged});
-      }));
+        delBtn.disabled=true;errBox.textContent='';
+        try{
+          await deleteVoucher(existing.id);
+          say('보관함에서 삭제했습니다.');
+          if(onChanged)onChanged();
+          await openVaultPanel(items,{filterItemId,filterCategory,onChanged});
+        }catch(err){
+          delBtn.disabled=false;
+          errBox.textContent=err?.message||'삭제 중 오류가 발생했습니다.';
+          say(errBox.textContent);
+        }
+      });
+      acts.append(delBtn);
     }
     const right=el('div','actions-right');
     right.append(btn('취소','button button-quiet',()=>openVaultPanel(items,{filterItemId,filterCategory,onChanged})));
@@ -297,23 +377,31 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
     right.append(saveBtn);
     acts.append(right);
 
-    f.append(grid,fileBox,acts);
+    f.append(grid,fileBox,errBox,acts);
     f.onsubmit=async ev=>{
       ev.preventDefault();
-      if(!titleIn.value.trim()){say('제목을 입력하세요.');return}
-      await putVoucher({
-        id:rec.id,
-        category:catSel.value,
-        itemId:itemSel.value,
-        title:titleIn.value.trim(),
-        refCode:refIn.value.trim(),
-        note:noteIn.value.trim(),
-        attachments:rec.attachments,
-        updatedAt:Date.now()
-      });
-      say('이 기기 보관함에 저장했습니다.');
-      if(onChanged)onChanged();
-      openVaultPanel(items,{filterItemId,filterCategory,onChanged});
+      errBox.textContent='';
+      if(!titleIn.value.trim()){errBox.textContent='제목을 입력하세요.';titleIn.focus();return}
+      saveBtn.disabled=true;saveBtn.textContent='저장 중…';
+      try{
+        const res=await putVoucher({
+          id:rec.id,
+          category:catSel.value,
+          itemId:itemSel.value,
+          title:titleIn.value.trim(),
+          refCode:refIn.value.trim(),
+          note:noteIn.value.trim(),
+          attachments:rec.attachments,
+          updatedAt:Date.now()
+        });
+        say(res.storage==='local'?'이 기기(로컬 저장소)에 저장했습니다.':'이 기기 보관함에 저장했습니다.');
+        if(onChanged)onChanged();
+        await openVaultPanel(items,{filterItemId,filterCategory,onChanged});
+      }catch(err){
+        saveBtn.disabled=false;saveBtn.textContent='기기 내 저장';
+        errBox.textContent=err?.message||'저장 중 오류가 발생했습니다. 다시 시도해 주세요.';
+        say(errBox.textContent);
+      }
     };
     formBody.append(f);
   }

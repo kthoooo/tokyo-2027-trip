@@ -4175,6 +4175,85 @@ dialog[open] {
 }
 .disney-checks .mini-link { margin-left: auto; min-height: 36px; padding: 4px 10px; }
 .disney-card.is-optional { opacity: 0.84; }
+.disney-card.is-targeted { border-color: var(--accent); }
+.ds-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ds-tabs .filter { min-height: 40px; padding: 6px 4px; font-size: 12.5px; text-align: center; }
+.ds-filters { display: grid; gap: 6px; margin-bottom: 12px; }
+.ds-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.ds-select-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ds-select-row select {
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  min-width: 0;
+}
+.disney-thumb-ph {
+  width: 76px;
+  height: 62px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  padding: 4px;
+  flex: none;
+}
+.disney-thumb-ph span { font-size: 11px; font-weight: 750; color: var(--ink); line-height: 1.2; }
+.disney-thumb-ph small { font-size: 10px; color: var(--muted); }
+.ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ds-chip {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--subtle);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.ds-chip.accent { background: var(--accent-soft); color: var(--accent); }
+.ds-chip.ok { background: var(--ok-bg); color: var(--ok); }
+.ds-closed-msg {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--amber);
+}
+.ds-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ds-card-actions .button { min-height: 40px; padding: 6px 12px; font-size: 13px; }
 
 .planb-expense-box {
   margin: 12px 0;

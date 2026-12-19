@@ -77,7 +77,7 @@ function clocks(all){
   const tIn=el('input');tIn.type='time';tIn.value=time;tIn.setAttribute('aria-label','시뮬레이션 시각');
   tIn.onchange=()=>{const [hh,mm]=tIn.value.split(':').map(Number);if(Number.isFinite(hh)&&Number.isFinite(mm)){sim.minute=hh*60+mm;simDelay=0;render()}};
   simBar.append(tIn);
-  for(const [lbl,m] of [['07:30',450],['12:15',735],['17:05',1025],['18:20',1100]]){
+  for(const [lbl,m] of [['07:30',450],['12:15',735],['17:05',1025],['18:50',1130]]){
    simBar.append(btn(lbl,'mini-link',()=>{sim.minute=m;simDelay=0;render()}));
   }
   holder.append(simBar);
@@ -114,19 +114,39 @@ function clocks(all){
    :'⏰ 17:00 디즈니씨 퇴장 준비 시간입니다. (18:30 도요스 이치반테이 예약)'));
  }
 
+ // Day 4 Return Flight Check-in (19:10 deadline) & Skyliner 67 warning
+ if(activeDay===4&&minute>=15*60+50&&minute<20*60){
+  let msg='';
+  if(minute>=18*60+45)msg='⚠ 긴급! 귀국편 에어부산(20:00) 체크인·수하물 위탁 마감(19:10) 임박! 즉시 카운터로 이동하세요.';
+  else if(minute>=18*60)msg='⚠ 나리타 T1 체크인·수하물 위탁 마감은 19:10(출발 50분 전)입니다. 아직 공항 전이라면 지연 위험!';
+  else if(minute>=15*60+50&&minute<16*60+25)msg='⏰ 16:25 스카이라이너 67호 탑승 준비 · 닛포리 코인로커 짐 회수를 마치고 게이세이 개찰구로 이동하세요.';
+  if(msg)holder.append(el('div','warn compact',msg));
+ }
+
  // Delay conflict checker (read-only preview against locked confirmed bookings)
  const focusIdx=focus?dayList.findIndex(e=>e.id===focus.id):0;
  const delayBar=el('div','live-delay-bar');
  delayBar.append(el('span','','지연 시 예약 충돌 확인'));
- for(const dMin of [0,10,20,30]){
+ for(const dMin of [0,10,20,30,60]){
   delayBar.append(btn(dMin===0?'정시':'+'+dMin+'분','mini-link'+(simDelay===dMin?' active-delay':''),()=>{simDelay=dMin;render()}));
  }
  holder.append(delayBar);
  if(simDelay>0){
   const conflicts=checkDelayConflicts(dayList,Math.max(0,focusIdx),simDelay);
-  if(conflicts.length){
+  const flightWarn=[];
+  if(activeDay===4){
+   const sky=dayList.find(e=>e.id==='d4-11');
+   if(sky){
+    const [,skyEnd]=range(sky.time);
+    const arrival=(skyEnd??17*60+4)+simDelay;
+    if(arrival>19*60+10)flightWarn.push(`나리타 도착(${fmt(arrival)})이 체크인·위탁수하물 마감(19:10)을 초과합니다!`);
+    else if(arrival>18*60)flightWarn.push(`나리타 도착(${fmt(arrival)})이 권장 도착(18:00)보다 늦어집니다. (마감 19:10)`);
+   }
+  }
+  if(conflicts.length||flightWarn.length){
    const cBox=el('div','warn compact');
-   cBox.append(el('strong','',`⚠ +${simDelay}분 지연 시 확정 예약 ${conflicts.length}건과 충돌`),...conflicts.slice(0,3).map(c=>el('div','',`${c.moving.title}(→${c.delayedTime}) ↔ ${c.booked.title}(${c.bookedTime})`)));
+   if(conflicts.length)cBox.append(el('strong','',`⚠ +${simDelay}분 지연 시 확정 예약 ${conflicts.length}건과 충돌`),...conflicts.slice(0,3).map(c=>el('div','',`${c.moving.title}(→${c.delayedTime}) ↔ ${c.booked.title}(${c.bookedTime})`)));
+   for(const fw of flightWarn)cBox.append(el('div','',`✈ ${fw}`));
    holder.append(cBox);
   }else{
    holder.append(el('div','live-safe-msg',`✓ +${simDelay}분 지연해도 확정 예약 충돌 없음`));
