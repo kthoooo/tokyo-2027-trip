@@ -1,4 +1,4 @@
-import {BASE} from './itinerary.js';
+import {BASE,TRIP} from './itinerary.js';
 import {coordinates} from './state.js';
 import {$,element as el,btn,link,directions,panel,p,mapUrl,copy} from './ui.js';
 // Approximate area centroids, not navigation points.
@@ -20,9 +20,16 @@ export function stops(items){
   else out.push({name,lat,lon,list:[e]});
  }return out;
 }
-export function mapPanel(items,day){
+export function mapPanel(items,day,onPickDay=null){
  const pts=stops(items);
- const b=panel('DAY '+day+' 동선 지도','<div id="mapcanvas"></div><div id="maptools"></div><div id="leg"></div>');
+ const b=panel('DAY '+day+' 동선 지도','<div id="mapdaybar" class="map-daybar"></div><div id="mapcanvas"></div><div id="maptools"></div><div id="leg"></div>');
+ if(onPickDay){
+  const bar=$('mapdaybar');
+  TRIP.days.forEach(d=>{
+   const db=btn('DAY '+d.id+' · '+d.label.slice(0,5),'filter'+(d.id===day?' active':''),()=>onPickDay(d.id));
+   bar.append(db);
+  });
+ }else $('mapdaybar').hidden=true;
  const map=$('mapcanvas'),tools=$('maptools'),leg=$('leg');
  const geo=pts.filter(x=>x.lat!=null);
  const list=el('div','stoplist');

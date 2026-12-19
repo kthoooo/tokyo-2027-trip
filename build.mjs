@@ -10,6 +10,7 @@ for(const f of fs.readdirSync('web')){
 }
 const hash=createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0,14);
 assets['sw.js'][1]=assets['sw.js'][1].replace('20261219-a',hash);
+assets['index.html'][1]=assets['index.html'][1].replace('20261219-a',hash);
 const validators=['itinerary.js','state.js'].map(f=>assets[f][1].replace(/^import .*?;$/gm,'').replace(/^export /gm,'')).join('\n');
 const worker='const assets='+JSON.stringify(assets)+';\nconst weatherEndpoint='+JSON.stringify(weatherEndpoint)+';\n'+validators+'\n'+fs.readFileSync('owner-auth.js','utf8')+'\n'+fs.readFileSync('server.js','utf8');
 fs.mkdirSync('dist/server',{recursive:true});

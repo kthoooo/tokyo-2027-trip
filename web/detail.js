@@ -1,4 +1,4 @@
-import {$,element as el,btn,action,link,paths,mapUrl,copy,p,say} from './ui.js';
+import {$,element as el,btn,action,link,paths,mapUrl,copy,p,say,thumbUrl,attachSkeleton} from './ui.js';
 import {TRIP,CATEGORIES} from './itinerary.js';
 import {PHOTO_KINDS,DETAIL_FIELDS,detailKindFor,mergeDetail,isSafeMediaUrl,isHttpUrl,local} from './state.js';
 import {BASE_DETAILS} from './details-data.js';
@@ -43,7 +43,6 @@ export const DETAIL_SCHEMAS = {
 };
 
 const KIND_LABELS = {food:'식당 · 디저트',attraction:'관광 · 쇼핑',transport:'교통 · 이동',hotel:'숙소'};
-const COMPACT_KEYS = new Set(['fromStation','toStation','checkIn','checkOut','price','hours','duration','line']);
 
 export function getBaseDetail(id){
   return BASE_DETAILS[id] || {};
@@ -60,7 +59,13 @@ export function detailSummary(state,item){
   const photos=d.photos||[];
   const attrPhoto=d.attractions?.find(a=>a.photoUrl);
   const coverPhoto=photos.find(x=>x.cover)||photos[0]||(attrPhoto?{url:attrPhoto.photoUrl}:null);
-  return {hasInfo,photoCount:photos.length,coverPhoto,kind:d.kind};
+  return {
+    hasInfo,
+    photoCount:photos.length,
+    coverPhoto,
+    kind:d.kind,
+    subline:d.kind==='transport'?[d.line,d.price].filter(Boolean).join(' · '):d.price||d.duration||''
+  };
 }
 
 export function collectMediaUrls(detailsObj){
@@ -77,37 +82,54 @@ export function collectMediaUrls(detailsObj){
   return urls;
 }
 
-function renderMenusSection(menus){
-  const sec=el('section','detail-section');
-  sec.append(el('h3','detail-sec-title','메뉴 · 가격 안내'));
-  const wrap=el('div','table-wrap');
-  const tbl=el('table','menu-table');
-  const thead=el('thead'),hr=el('tr');
-  for(const h of ['일본어 명칭','한국어 번역','가격','추천'])hr.append(el('th','',h));
-  thead.append(hr);
-  const tbody=el('tbody');
+function renderEditorialMenus(menus){
+  const sec=el('section','guide-section');
+  sec.append(el('h3','guide-sec-title','대표 메뉴 · 가격'));
+  const list=el('div','editorial-menu-list');
   for(const m of menus){
-    const tr=el('tr',m.rec?'is-rec':'');
-    tr.append(
-      el('td','col-jp',m.jp||'—'),
-      el('td','col-ko',m.ko||'—'),
-      el('td','col-price',m.price||'—')
-    );
-    const tdRec=el('td','col-rec');
-    if(m.rec)tdRec.append(el('span','rec-badge','★ 추천'));
-    else tdRec.textContent='—';
-    tr.append(tdRec);
-    tbody.append(tr);
+    const row=el('div','editorial-menu-item'+(m.rec?' is-rec':''));
+    const main=el('div','editorial-menu-main');
+    const titleLine=el('div','editorial-menu-titleline');
+    titleLine.append(el('strong','editorial-menu-ko',m.ko||m.jp||'메뉴'));
+    if(m.rec)titleLine.append(el('span','rec-seal','추천'));
+    main.append(titleLine);
+    if(m.jp&&m.ko)main.append(el('div','editorial-menu-jp',m.jp));
+    row.append(main);
+    if(m.price)row.append(el('div','editorial-menu-price',m.price));
+    list.append(row);
   }
-  tbl.append(thead,tbody);
-  wrap.append(tbl);
-  sec.append(wrap);
+  sec.append(list);
+  return sec;
+}
+
+function parseRouteSteps(text){
+  if(!text)return [];
+  const numbered=text.split(/\s*(?:→|\n)\s*/).map(s=>s.replace(/^\d+\)\s*/,'').trim()).filter(Boolean);
+  return numbered.length>1?numbered:[text];
+}
+
+function renderRouteOrder(routeOrder){
+  const steps=parseRouteSteps(routeOrder);
+  if(!steps.length)return null;
+  const sec=el('section','guide-section');
+  sec.append(el('h3','guide-sec-title','추천 관람 동선'));
+  if(steps.length===1){
+    sec.append(el('p','guide-prose',steps[0]));
+    return sec;
+  }
+  const ol=el('ol','route-steps');
+  steps.forEach((step,i)=>{
+    const li=el('li','route-step');
+    li.append(el('span','route-step-num',String(i+1).padStart(2,'0')),el('span','route-step-text',step));
+    ol.append(li);
+  });
+  sec.append(ol);
   return sec;
 }
 
 function renderAttractionsSection(attractions){
-  const sec=el('section','detail-section');
-  sec.append(el('h3','detail-sec-title','주요 어트랙션 · 볼거리별 특징 및 추천 순서'));
+  const sec=el('section','guide-section');
+  sec.append(el('h3','guide-sec-title','주요 볼거리 · 이용 포인트'));
   const list=el('div','attr-list');
   const lightboxPhotos=attractions.filter(a=>a.photoUrl).map((a,i)=>({
     id:'att-'+i,
@@ -125,7 +147,8 @@ function renderAttractionsSection(attractions){
       const thumbBtn=btn('','attr-photo-btn',()=>openLightbox(lightboxPhotos,Math.max(0,pIdx)));
       thumbBtn.setAttribute('aria-label',a.name+' 사진 확대');
       const img=el('img','attr-photo');
-      img.src=a.photoUrl;img.alt=a.name;img.loading='lazy';img.decoding='async';
+      img.src=thumbUrl(a.photoUrl,500);img.alt=a.name;img.loading='lazy';img.decoding='async';
+      attachSkeleton(img,a.photoUrl);
       thumbBtn.append(img);
       card.append(thumbBtn);
     }
@@ -138,7 +161,7 @@ function renderAttractionsSection(attractions){
     if(a.feature)content.append(el('p','attr-desc',a.feature));
     if(a.photoUrl&&(a.photoSource||a.photoSourceUrl)){
       const src=el('div','photo-source');
-      src.append(el('span','','사진 출처: '));
+      src.append(el('span','','사진 출처 · '));
       if(a.photoSourceUrl)src.append(link(a.photoSource||a.photoSourceUrl,a.photoSourceUrl,'source-link'));
       else src.append(el('span','',a.photoSource));
       content.append(src);
@@ -150,13 +173,60 @@ function renderAttractionsSection(attractions){
   return sec;
 }
 
+function renderFactsLedger(pairs){
+  const valid=pairs.filter(([,v])=>!!v);
+  if(!valid.length)return null;
+  const dl=el('dl','facts-ledger');
+  for(const [label,val] of valid){
+    const row=el('div','facts-row');
+    row.append(el('dt','',label),el('dd','',val));
+    dl.append(row);
+  }
+  return dl;
+}
+
+function renderTransitDiagram(d){
+  const sec=el('section','guide-section');
+  if(d.passInfo||d.price){
+    const passOk=d.passInfo&&d.passInfo.includes('적용 가능');
+    const bar=el('div','transit-pass-bar'+(passOk?' is-ok':''));
+    bar.append(el('span','transit-pass-text',d.passInfo||'일반 운임 구간'));
+    if(d.price)bar.append(el('strong','transit-fare',d.price));
+    sec.append(bar);
+  }
+  const rail=el('div','transit-diagram');
+  if(d.fromStation||d.boardingSpot){
+    const stop1=el('div','transit-node start');
+    stop1.append(el('span','transit-dot'),el('div','transit-kicker','탑승'+(d.line?' · '+d.line:'')));
+    if(d.fromStation)stop1.append(el('strong','transit-station',d.fromStation));
+    if(d.boardingSpot)stop1.append(el('p','transit-meta',d.boardingSpot));
+    rail.append(stop1);
+  }
+  if(d.transfer){
+    const mid=el('div','transit-leg');
+    mid.append(el('p','',d.transfer));
+    rail.append(mid);
+  }
+  if(d.toStation||d.exitInfo){
+    const stop2=el('div','transit-node end');
+    stop2.append(el('span','transit-dot accent'),el('div','transit-kicker','하차 · 출구 안내'));
+    if(d.toStation)stop2.append(el('strong','transit-station',d.toStation));
+    if(d.exitInfo)stop2.append(el('p','transit-exit',d.exitInfo));
+    rail.append(stop2);
+  }
+  sec.append(rail);
+  return sec;
+}
+
+let savedScrollY = null;
+
 export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,onEdit=null,onToggleDone=null}={}){
   const dlg=$('detailDialog');
   if(!dlg)return;
+  if(!dlg.open)savedScrollY=window.scrollY;
   const getState=typeof stateOrGetter==='function'?stateOrGetter:()=>stateOrGetter;
   const state=getState();
   const d=getDetail(state,item);
-  const schema=DETAIL_SCHEMAS[d.kind]||DETAIL_SCHEMAS.attraction;
   const dayInfo=TRIP.days[item.day-1];
   const catLabel=CATEGORIES.find(c=>c[0]===item.category)?.[1]||item.category;
 
@@ -168,112 +238,163 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   handle.append(el('span','sheet-grip'));
   sheet.append(handle);
 
-  const head=el('div','detail-head');
-  const headInfo=el('div','detail-head-info');
-  const meta=el('div','event-meta');
-  meta.append(
-    el('span','category',catLabel),
-    el('span','detail-kind-pill',KIND_LABELS[d.kind]||'상세')
-  );
-  if(item.status&&item.status!=='계획'){
-    const cls=['예약 완료','구매 완료'].includes(item.status)?'confirmed':['예약 전','예매 전','예약 미확인'].includes(item.status)?'pending':item.status==='방문 확정'?'visit':'';
-    meta.append(el('span','status '+cls,item.status));
-  }
-  headInfo.append(meta,el('h2','detail-title',item.title),el('div','detail-sub',(dayInfo?dayInfo.label+' · ':'')+item.time));
-  const closeBtn=btn('×','close-button',()=>dlg.close());
-  closeBtn.setAttribute('aria-label','상세 패널 닫기');
-  head.append(headInfo,closeBtn);
-  sheet.append(head);
+  // Top bar with subtle context + circular 44px close button
+  const topBar=el('div','guide-topbar');
+  const eyebrow=el('div','guide-eyebrow');
+  eyebrow.append(el('span','guide-day','DAY '+item.day+' · '+(dayInfo?dayInfo.label:'')));
+  eyebrow.append(el('span','guide-sep','·'),el('span','guide-time',item.time),el('span','guide-sep','·'),el('span','',catLabel));
+  const closeBtn=btn('✕','close-button',()=>dlg.close());
+  closeBtn.setAttribute('aria-label','상세 가이드 닫기');
+  topBar.append(eyebrow,closeBtn);
+  sheet.append(topBar);
 
-  // Quick actions: edit/photo management buttons ONLY render when canEdit (edit mode ON & not viewer)
-  const actRow=el('div','detail-actions');
+  const body=el('div','detail-body');
+
+  // 1. Hero photo gallery at top of guide (for non-transport or if photos exist)
+  const hasPhotos=d.photos&&d.photos.length>0;
+  if((hasPhotos&&d.kind!=='transport')||canEdit){
+    const galleryHost=el('div','gallery-root guide-hero-gallery');
+    renderGallery(galleryHost,d.photos,{
+      canEdit,
+      onEditPhotos:canEdit&&onEdit?()=>{dlg.close();onEdit(item,'photos')}:null
+    });
+    if(galleryHost.children.length)body.append(galleryHost);
+  }
+
+  // 2. Editorial Place Header
+  const mast=el('header','guide-masthead');
+  if(item.status&&item.status!=='계획'){
+    const cls=['예약 완료','구매 완료'].includes(item.status)?'confirmed':['예약 전','예매 전','예약 미확인'].includes(item.status)?'pending':'visit';
+    mast.append(el('div','guide-status '+cls,item.status));
+  }
+  mast.append(el('h2','detail-title',item.title));
+  if(item.map&&item.map!==item.title){
+    mast.append(el('div','guide-jp-sub',item.map));
+  }
+  if(d.summary){
+    mast.append(el('p','guide-lead',d.summary));
+  }
+
+  // Primary Action Row (44px+ comfortable touch targets, no clutter)
+  const actRow=el('div','guide-actions');
   if(item.map){
     actRow.append(
-      btn('길찾기','mini-link',()=>paths(item)),
-      link('지도',mapUrl(item.map)),
-      btn('주소 복사','mini-link',()=>copy(item.map))
+      btn('길찾기','button button-primary',()=>paths(item)),
+      link('지도 ↗',mapUrl(item.map),'button button-quiet'),
+      btn('주소 복사','button button-quiet',()=>copy(item.map))
     );
   }
   if(item.link){
-    actRow.append(link(['예약 전','예매 전','예약 미확인'].includes(item.status)?'예약 사이트':'공식 정보',item.link));
+    actRow.append(link(['예약 전','예매 전','예약 미확인'].includes(item.status)?'예약 사이트 ↗':'공식 정보 ↗',item.link,'button button-quiet'));
   }
   if(!viewer&&onToggleDone){
     const done=!!state.done?.[item.id];
-    actRow.append(btn(done?'✓ 완료됨':'완료 체크','mini-link'+(done?' active-check':''),()=>{
+    actRow.append(btn(done?'✓ 완료됨':'완료 표시','button '+(done?'button-done':'button-quiet'),()=>{
       onToggleDone(item);
       openDetailSheet(item,getState,{viewer,canEdit,onEdit,onToggleDone});
     }));
   }
   if(canEdit&&onEdit){
     actRow.append(
-      btn('상세 수정','edit-item primary',()=>{dlg.close();onEdit(item,'detail')}),
-      btn('사진 관리','edit-item',()=>{dlg.close();onEdit(item,'photos')})
+      btn('상세 수정','button button-quiet edit-accent',()=>{dlg.close();onEdit(item,'detail')}),
+      btn('사진 관리','button button-quiet edit-accent',()=>{dlg.close();onEdit(item,'photos')})
     );
   }
-  sheet.append(actRow);
+  mast.append(actRow);
+  body.append(mast);
 
-  const body=el('div','detail-body');
-
-  // Photo gallery section
-  const hasRichTables=(d.menus?.length>0)||(d.attractions?.length>0);
-  if(d.photos?.length||canEdit||!hasRichTables){
-    const gallerySec=el('section','detail-section detail-gallery-sec');
-    const galleryHost=el('div','gallery-root');
-    renderGallery(galleryHost,d.photos,{
-      canEdit,
-      compactEmpty:true,
-      onEditPhotos:canEdit&&onEdit?()=>{dlg.close();onEdit(item,'photos')}:null
-    });
-    gallerySec.append(galleryHost);
-    body.append(gallerySec);
+  // Personal schedule memo (shown only if distinct from summary/caution so zero duplication)
+  if(item.note&&(!d.summary||!d.summary.includes(item.note.trim()))){
+    const memo=el('div','guide-memo');
+    memo.append(el('span','guide-memo-label','여행 메모'),el('p','',item.note));
+    body.append(memo);
   }
 
-  if(item.note){
-    const memoBox=el('div','detail-memo');
-    memoBox.append(el('span','detail-label','일정 메모'),el('p','',item.note));
-    body.append(memoBox);
-  }
-
-  // Restaurant structured menu table
-  if(d.menus?.length){
-    body.append(renderMenusSection(d.menus));
-  }
-
-  // Attraction structured sub-items & recommended order
-  if(d.attractions?.length){
-    body.append(renderAttractionsSection(d.attractions));
-  }
-
-  // Type-specific structured detail fields
-  const filled=schema.filter(([k])=>!!d[k]);
-  const infoSec=el('section','detail-section detail-info-sec');
-  if(filled.length){
-    const grid=el('dl','detail-grid');
-    for(const [key,label] of filled){
-      let cls='detail-row';
-      if(key==='caution')cls+=' caution';
-      else if(key==='passInfo')cls+=d[key].includes('적용 가능')?' pass-ok':' pass-no';
-      else if(COMPACT_KEYS.has(key))cls+=' compact';
-      const row=el('div',cls);
-      row.append(el('dt','',label),el('dd','',d[key]));
-      grid.append(row);
+  // 3. Type-Specific Editorial Content
+  if(d.kind==='food'){
+    const ledger=renderFactsLedger([
+      ['영업시간',d.hours],
+      ['예상 가격',d.price],
+      ['추천 조합',d.recommended],
+      ['대표 구성',!d.menus?.length?d.signature:''],
+      ['주문 방법',d.orderMethod]
+    ]);
+    if(ledger)body.append(ledger);
+    if(d.menus?.length)body.append(renderEditorialMenus(d.menus));
+    if(d.caution){
+      const warn=el('div','guide-callout');
+      warn.append(el('strong','','이용 참고 · 주의사항'),el('p','',d.caution));
+      body.append(warn);
     }
-    infoSec.append(grid);
-    body.append(infoSec);
-  }else if(!d.menus?.length&&!d.attractions?.length){
-    const emptyNote=el('div','detail-empty');
-    emptyNote.append(p('등록된 상세 정보가 아직 없습니다.'));
-    if(canEdit&&onEdit)emptyNote.append(action('상세 정보 입력하기',()=>{dlg.close();onEdit(item,'detail')},true));
-    infoSec.append(emptyNote);
-    body.append(infoSec);
+  }else if(d.kind==='attraction'){
+    const ledger=renderFactsLedger([
+      ['소요시간',d.duration],
+      ['입장료',d.price],
+      ['핵심 포인트',!d.attractions?.length?d.highlights:'']
+    ]);
+    if(ledger)body.append(ledger);
+    const routeSec=renderRouteOrder(d.routeOrder);
+    if(routeSec)body.append(routeSec);
+    if(d.attractions?.length)body.append(renderAttractionsSection(d.attractions));
+    if(d.caution){
+      const warn=el('div','guide-callout');
+      warn.append(el('strong','','방문 전 꼭 확인하세요'),el('p','',d.caution));
+      body.append(warn);
+    }
+  }else if(d.kind==='transport'){
+    body.append(renderTransitDiagram(d));
+    if(hasPhotos){
+      const stSec=el('section','guide-section');
+      stSec.append(el('h3','guide-sec-title','역 출입구 · 승강장 사진'));
+      const galleryHost=el('div','gallery-root');
+      renderGallery(galleryHost,d.photos,{canEdit});
+      stSec.append(galleryHost);
+      body.append(stSec);
+    }
+    if(d.caution){
+      const warn=el('div','guide-callout');
+      warn.append(el('strong','','승차 · 환승 팁'),el('p','',d.caution));
+      body.append(warn);
+    }
+  }else if(d.kind==='hotel'){
+    if(d.checkIn||d.checkOut){
+      const checkGrid=el('div','hotel-check-grid');
+      if(d.checkIn){
+        const c1=el('div','hotel-check-box');
+        c1.append(el('span','','체크인'),el('strong','',d.checkIn));
+        checkGrid.append(c1);
+      }
+      if(d.checkOut){
+        const c2=el('div','hotel-check-box');
+        c2.append(el('span','','체크아웃'),el('strong','',d.checkOut));
+        checkGrid.append(c2);
+      }
+      body.append(checkGrid);
+    }
+    const ledger=renderFactsLedger([['구비 시설',d.facilities]]);
+    if(ledger)body.append(ledger);
+    if(d.caution){
+      const warn=el('div','guide-callout');
+      warn.append(el('strong','','출입 및 최단 역 안내'),el('p','',d.caution));
+      body.append(warn);
+    }
   }
 
-  // Exact source URL & last verified date
+  // Empty fallback for brand-new user-added items with zero details yet
+  const schema=DETAIL_SCHEMAS[d.kind]||DETAIL_SCHEMAS.attraction;
+  if(!schema.some(([k])=>!!d[k])&&!d.menus?.length&&!d.attractions?.length&&!item.note){
+    const emptyNote=el('div','detail-empty');
+    emptyNote.append(p('아직 작성된 상세 가이드가 없습니다.'));
+    if(canEdit&&onEdit)emptyNote.append(action('상세 정보 작성',()=>{dlg.close();onEdit(item,'detail')},true));
+    body.append(emptyNote);
+  }
+
+  // 4. Exact Source URL & Verified Date Footer
   if(d.sourceLabel||d.sourceUrl||d.verifiedAt){
-    const srcSec=el('div','detail-source');
+    const srcSec=el('footer','detail-source');
     if(d.sourceLabel||d.sourceUrl){
       const left=el('span','detail-source-item');
-      left.append('정보 출처: ');
+      left.append('출처 · ');
       if(d.sourceUrl)left.append(link(d.sourceLabel||d.sourceUrl,d.sourceUrl,'source-link'));
       else left.append(d.sourceLabel);
       srcSec.append(left);
@@ -288,10 +409,16 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   dlg.append(sheet);
 
   dlg.onclick=ev=>{if(ev.target===dlg)dlg.close()};
+  dlg.onclose=()=>{
+    if(savedScrollY!==null){
+      const y=savedScrollY;savedScrollY=null;
+      window.scrollTo(0,y);
+    }
+  };
 
   let dragY=null;
   const startDrag=ev=>{
-    if(window.innerWidth>700||ev.target.closest('button,a'))return;
+    if(window.innerWidth>768||ev.target.closest('button,a'))return;
     dragY=ev.touches[0].clientY;
     sheet.style.transition='none';
   };
@@ -308,9 +435,9 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     if(dy>90){sheet.style.transform='';dlg.close()}
     else sheet.style.transform='';
   };
-  handle.ontouchstart=head.ontouchstart=startDrag;
-  handle.ontouchmove=head.ontouchmove=moveDrag;
-  handle.ontouchend=head.ontouchend=endDrag;
+  handle.ontouchstart=topBar.ontouchstart=startDrag;
+  handle.ontouchmove=topBar.ontouchmove=moveDrag;
+  handle.ontouchend=topBar.ontouchend=endDrag;
 
   if(!dlg.open)dlg.showModal();
   body.scrollTop=0;
@@ -356,11 +483,11 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
 
   function renderMenusEditor(host){
     const box=el('div','sub-editor-box');
-    box.append(el('strong','','메뉴 표 편집 (일본어 명칭 · 한국어 번역 · 가격 · 추천)'));
+    box.append(el('strong','','메뉴 · 가격 목록 편집'));
     draft.menus.forEach((m,i)=>{
       const row=el('div','menu-table-edit-row');
       const jp=el('input');jp.placeholder='일본어 명칭';jp.maxLength=120;jp.value=m.jp||'';jp.oninput=()=>{m.jp=jp.value};
-      const ko=el('input');ko.placeholder='한국어 번역';ko.maxLength=160;ko.value=m.ko||'';ko.oninput=()=>{m.ko=ko.value};
+      const ko=el('input');ko.placeholder='한국어 메뉴명';jp.maxLength=120;ko.maxLength=160;ko.value=m.ko||'';ko.oninput=()=>{m.ko=ko.value};
       const pr=el('input');pr.placeholder='가격 (예: ¥950)';pr.maxLength=80;pr.value=m.price||'';pr.oninput=()=>{m.price=pr.value};
       const recLbl=el('label','rec-check');
       const recIn=el('input');recIn.type='checkbox';recIn.checked=!!m.rec;recIn.onchange=()=>{m.rec=recIn.checked};
@@ -370,19 +497,19 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
       row.append(jp,ko,pr,recLbl,rm);
       box.append(row);
     });
-    box.append(btn('＋ 메뉴 행 추가','mini-link',()=>{draft.menus.push({jp:'',ko:'',price:'',rec:false});renderDetailFields()}));
+    box.append(btn('＋ 메뉴 추가','mini-link',()=>{draft.menus.push({jp:'',ko:'',price:'',rec:false});renderDetailFields()}));
     host.append(box);
   }
 
   function renderAttractionsEditor(host){
     const box=el('div','sub-editor-box');
-    box.append(el('strong','','주요 어트랙션 · 볼거리별 특징 및 순서 편집'));
+    box.append(el('strong','','주요 볼거리 · 어트랙션 편집'));
     draft.attractions.forEach((a,i)=>{
       const card=el('div','attr-edit-card');
       const topRow=el('div','attr-edit-top');
       const ord=el('input');ord.placeholder='순서 (예: 1순위)';ord.maxLength=40;ord.value=a.order||'';ord.oninput=()=>{a.order=ord.value};
-      const nm=el('input');nm.placeholder='어트랙션·스팟 이름';nm.maxLength=120;nm.value=a.name||'';nm.oninput=()=>{a.name=nm.value};
-      const jp=el('input');jp.placeholder='일본어/영문 공식명 (선택)';jp.maxLength=120;jp.value=a.jp||'';jp.oninput=()=>{a.jp=jp.value};
+      const nm=el('input');nm.placeholder='이름';nm.maxLength=120;nm.value=a.name||'';nm.oninput=()=>{a.name=nm.value};
+      const jp=el('input');jp.placeholder='일본어/영문명 (선택)';jp.maxLength=120;jp.value=a.jp||'';jp.oninput=()=>{a.jp=jp.value};
       const rm=btn('삭제','mini-link danger',()=>{draft.attractions.splice(i,1);renderDetailFields()});
       topRow.append(ord,nm,jp,rm);
       const feat=el('textarea');feat.rows=2;feat.placeholder='특징 · 이용 팁';feat.maxLength=400;feat.value=a.feature||'';feat.oninput=()=>{a.feature=feat.value};
@@ -393,7 +520,7 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
       card.append(topRow,feat,pRow);
       box.append(card);
     });
-    box.append(btn('＋ 어트랙션·볼거리 추가','mini-link',()=>{draft.attractions.push({order:'',name:'',jp:'',feature:''});renderDetailFields()}));
+    box.append(btn('＋ 볼거리 추가','mini-link',()=>{draft.attractions.push({order:'',name:'',jp:'',feature:''});renderDetailFields()}));
     host.append(box);
   }
 
@@ -402,7 +529,7 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
     draft.kind=kind;
     const schema=DETAIL_SCHEMAS[kind]||DETAIL_SCHEMAS.attraction;
     detailEl.replaceChildren();
-    detailEl.append(p(KIND_LABELS[kind]+' 유형의 상세 정보입니다. 확인된 정보와 정확한 출처 페이지를 입력해 두세요.'));
+    detailEl.append(p(KIND_LABELS[kind]+' 유형의 상세 가이드입니다. 확인된 정보와 정확한 출처 페이지를 기록해 두세요.'));
     const grid=el('div','form-grid');
     for(const [field,label,tag,placeholder] of schema){
       const wrap=el('label',tag==='textarea'||['exitInfo','boardingSpot','passInfo'].includes(field)?'wide':'');
@@ -479,7 +606,7 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
     const uploadBox=el('div','photo-add-box');
     const authBadge=authState==='ok'?' · 관리자 인증됨':authState==='none'?' · 업로드 시 관리자 로그인 필요':'';
     uploadBox.append(el('strong','','사진 직접 업로드 (자동 압축 · 영구 저장'+authBadge+')'));
-    uploadBox.append(p('모바일 데이터 절약을 위해 1280px 이하 WebP/JPEG로 자동 압축해 Cloudflare에 저장합니다. 서버에서 관리자 권한을 검증합니다.'));
+    uploadBox.append(p('1280px 이하 WebP/JPEG로 자동 압축해 Cloudflare에 저장합니다. 서버에서 관리자 권한을 검증합니다.'));
     if(authState==='none'){
       uploadBox.append(link('관리자 로그인 페이지 열기','/owner-login','mini-link'));
     }
@@ -534,7 +661,7 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
     const urlGrid=el('div','form-grid');
     const urlIn=el('input');urlIn.type='url';urlIn.placeholder='https://... (이미지 주소)';
     const urlKind=el('select');buildKindOptions(urlKind,recKinds[0]);
-    const capIn=el('input');capIn.placeholder='사진 설명 (예: 메뉴판, 대표 음식, 출입구)';capIn.maxLength=300;
+    const capIn=el('input');capIn.placeholder='사진 설명';capIn.maxLength=300;
     const srcIn=el('input');srcIn.placeholder='출처 (예: Wikimedia Commons · 저자 · CC BY-SA)';srcIn.maxLength=250;
     const srcUrlIn=el('input');srcUrlIn.type='url';srcUrlIn.placeholder='출처 페이지 링크';srcUrlIn.maxLength=1000;
     const urlErr=el('p','form-error');
@@ -570,13 +697,14 @@ export function createDetailEditor({tabsEl,detailEl,photosEl,categorySelect,init
 
     const listWrap=el('div','photo-edit-list');
     if(!draft.photos.length){
-      listWrap.append(p('등록된 사진이 없습니다. 위에서 사진을 업로드하거나 URL을 추가하세요.'));
+      listWrap.append(p('등록된 사진이 없습니다.'));
     }else{
       draft.photos.forEach((ph,i)=>{
         const card=el('div','photo-edit-card'+(ph.cover?' is-cover':''));
         const top=el('div','photo-edit-top');
         const img=el('img','photo-edit-thumb');
-        img.src=ph.url;img.alt='';img.loading='lazy';img.decoding='async';
+        img.src=thumbUrl(ph.url,250);img.alt='';img.loading='lazy';img.decoding='async';
+        attachSkeleton(img,ph.url);
         const ctrls=el('div','photo-edit-ctrls');
         const kindSel=el('select');buildKindOptions(kindSel,ph.kind);
         kindSel.onchange=()=>{

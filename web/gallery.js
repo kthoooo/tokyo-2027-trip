@@ -1,7 +1,7 @@
-import {$,element as el,btn,link,p} from './ui.js';
+import {$,element as el,btn,link,p,thumbUrl,attachSkeleton} from './ui.js';
 import {PHOTO_KINDS} from './state.js';
 
-const kindLabel = k => PHOTO_KINDS.find(x=>x[0]===k)?.[1] || '기타';
+const kindLabel = k => PHOTO_KINDS.find(x=>x[0]===k)?.[1] || '사진';
 
 export function recommendedPhotoKinds(detailKind){
   if(detailKind==='food') return ['menu','food','interior','exterior','other'];
@@ -44,7 +44,7 @@ export async function compressImageFile(file){
   const bmp=await loadBitmap(file);
   const srcW=bmp.width||bmp.naturalWidth,srcH=bmp.height||bmp.naturalHeight;
   if(!srcW||!srcH)throw new Error('유효한 이미지가 아닙니다.');
-  let maxSide=1280,blob=null,mime='image/webp',w=srcW,h=srcH;
+  let blob=null,mime='image/webp',w=srcW,h=srcH;
   const attempts=[
     [1280,'image/webp',0.82],[1280,'image/webp',0.7],[960,'image/webp',0.66],
     [1280,'image/jpeg',0.82],[1024,'image/jpeg',0.72],[800,'image/jpeg',0.66]
@@ -53,8 +53,7 @@ export async function compressImageFile(file){
     const canvas=document.createElement('canvas');
     const ctx=canvas.getContext('2d');
     for(const [limit,targetMime,q] of attempts){
-      maxSide=limit;
-      const scale=Math.min(1,maxSide/Math.max(srcW,srcH));
+      const scale=Math.min(1,limit/Math.max(srcW,srcH));
       w=Math.max(1,Math.round(srcW*scale));
       h=Math.max(1,Math.round(srcH*scale));
       canvas.width=w;canvas.height=h;
@@ -100,7 +99,7 @@ export async function deleteMedia(url){
 
 function renderMenuTable(menuItems){
   const box=el('div','menu-guide');
-  box.append(el('div','menu-guide-head','일본어 메뉴판 · 한국어 메뉴 및 가격 안내'));
+  box.append(el('div','menu-guide-head','메뉴판 한국어 안내'));
   const list=el('div','menu-guide-list');
   for(const m of menuItems){
     const row=el('div','menu-guide-row');
@@ -118,7 +117,7 @@ function renderMenuTable(menuItems){
 function renderSource(photo){
   if(!photo.source&&!photo.sourceUrl)return null;
   const bar=el('div','photo-source');
-  bar.append(el('span','','출처: '));
+  bar.append(el('span','','사진 출처 · '));
   if(photo.sourceUrl){
     bar.append(link(photo.source||photo.sourceUrl,photo.sourceUrl,'source-link'));
   }else{
@@ -141,7 +140,7 @@ export function openLightbox(photos,startIndex=0){
   const zoomBox=el('div','lb-zoom-controls');
   const zoomLabel=btn('100%','lb-btn',()=>setZoom(1));
   const menuToggle=btn('메뉴 번역','lb-btn',()=>{menuOpen=!menuOpen;drawMeta()});
-  const closeBtn=btn('×','lb-btn lb-close',()=>dlg.close());
+  const closeBtn=btn('✕','lb-btn lb-close',()=>dlg.close());
   closeBtn.setAttribute('aria-label','전체 화면 닫기');
   zoomBox.append(
     btn('−','lb-btn',()=>setZoom(scale-0.5)),
@@ -186,9 +185,8 @@ export function openLightbox(photos,startIndex=0){
     const ph=photos[index];
     meta.replaceChildren();
     const head=el('div','lb-caption-row');
-    head.append(el('span','photo-badge',kindLabel(ph.kind)));
-    if(ph.cover)head.append(el('span','photo-badge cover','대표'));
     if(ph.caption)head.append(el('span','lb-caption',ph.caption));
+    else head.append(el('span','lb-caption',kindLabel(ph.kind)));
     meta.append(head);
     const src=renderSource(ph);
     if(src)meta.append(src);
@@ -201,7 +199,9 @@ export function openLightbox(photos,startIndex=0){
     index=(i+photos.length)%photos.length;
     const ph=photos[index];
     scale=1;tx=0;ty=0;menuOpen=ph.kind==='menu'&&!!ph.menuItems?.length;
-    img.src=ph.url;img.alt=ph.caption||kindLabel(ph.kind);
+    img.src=thumbUrl(ph.url,1280);
+    img.alt=ph.caption||kindLabel(ph.kind);
+    attachSkeleton(img,ph.url);
     counter.textContent=(index+1)+' / '+photos.length;
     prevBtn.hidden=nextBtn.hidden=photos.length<2;
     applyTransform();
@@ -270,13 +270,14 @@ export function openLightbox(photos,startIndex=0){
   if(!dlg.open)dlg.showModal();
 }
 
-export function renderGallery(container,photos,{canEdit=false,compactEmpty=false,onEditPhotos=null}={}){
+export function renderGallery(container,photos,{canEdit=false,onEditPhotos=null}={}){
   container.replaceChildren();
   if(!photos||!photos.length){
-    const emptyBox=el('div','gallery-empty'+(compactEmpty&&!canEdit?' compact':''));
-    emptyBox.append(p(canEdit?'등록된 사진이 없습니다. 직접 촬영한 사진이나 사용 권한이 확인된 이미지 URL을 추가하세요.':'사용 권한이 확인된 무료 라이선스 사진만 표시합니다. (일정 수정 모드에서 실제 사진을 직접 추가할 수 있습니다.)'));
-    if(canEdit&&onEditPhotos)emptyBox.append(btn('＋ 사진 추가','button button-quiet',onEditPhotos));
-    container.append(emptyBox);
+    if(canEdit&&onEditPhotos){
+      const emptyBox=el('div','gallery-empty');
+      emptyBox.append(p('등록된 사진이 없습니다. 직접 촬영한 사진이나 권한이 확인된 URL을 추가하세요.'),btn('＋ 사진 추가','button button-quiet',onEditPhotos));
+      container.append(emptyBox);
+    }
     return;
   }
 
@@ -285,11 +286,11 @@ export function renderGallery(container,photos,{canEdit=false,compactEmpty=false
   let filtered=photos;
   let idx=Math.max(0,photos.findIndex(x=>x.cover));
 
-  const filterBar=el('div','gallery-filters');
   const stageWrap=el('div','gallery-stage');
+  const filterBar=el('div','gallery-filters');
   const thumbs=el('div','gallery-thumbs');
   const infoBox=el('div','gallery-info');
-  container.append(filterBar,stageWrap,thumbs,infoBox);
+  container.append(stageWrap,filterBar,thumbs,infoBox);
 
   function drawFilters(){
     filterBar.replaceChildren();
@@ -313,24 +314,23 @@ export function renderGallery(container,photos,{canEdit=false,compactEmpty=false
     if(!ph)return;
     stageWrap.replaceChildren();
 
-    const frame=el('div','gallery-frame');
+    const frame=el('div','gallery-frame gallery-fade');
     const img=el('img','gallery-main-img'+(ph.kind==='menu'||ph.kind==='map'?' fit-contain':''));
-    img.src=ph.url;img.alt=ph.caption||kindLabel(ph.kind);
+    img.src=thumbUrl(ph.url,960);
+    img.alt=ph.caption||kindLabel(ph.kind);
     img.loading='lazy';img.decoding='async';
+    attachSkeleton(img,ph.url);
     img.onclick=()=>openLightbox(filtered,idx);
     img.onerror=()=>{
       frame.classList.add('broken');
       img.alt='이미지를 불러올 수 없습니다.';
     };
 
-    const badgeRow=el('div','gallery-badges');
-    badgeRow.append(el('span','photo-badge',kindLabel(ph.kind)));
-    if(ph.cover)badgeRow.append(el('span','photo-badge cover','대표'));
     const countPill=el('span','gallery-count',(idx+1)+' / '+filtered.length);
     const expandBtn=btn('확대','gallery-expand',ev=>{ev.stopPropagation();openLightbox(filtered,idx)});
     expandBtn.setAttribute('aria-label','사진 전체 화면 확대');
 
-    frame.append(img,badgeRow,countPill,expandBtn);
+    frame.append(img,countPill,expandBtn);
     if(filtered.length>1){
       const prev=btn('‹','gallery-nav prev',ev=>{ev.stopPropagation();idx=(idx-1+filtered.length)%filtered.length;drawSlide()});
       const next=btn('›','gallery-nav next',ev=>{ev.stopPropagation();idx=(idx+1)%filtered.length;drawSlide()});
@@ -358,9 +358,9 @@ export function renderGallery(container,photos,{canEdit=false,compactEmpty=false
       filtered.forEach((item,i)=>{
         const t=btn('','gallery-thumb'+(i===idx?' active':''),()=>{idx=i;drawSlide()});
         t.setAttribute('aria-label',(i+1)+'번 사진 '+kindLabel(item.kind));
-        const ti=el('img');ti.src=item.url;ti.alt='';ti.loading='lazy';ti.decoding='async';
+        const ti=el('img');ti.src=thumbUrl(item.url,250);ti.alt='';ti.loading='lazy';ti.decoding='async';
+        attachSkeleton(ti,item.url);
         t.append(ti);
-        if(item.cover)t.append(el('span','thumb-star','★'));
         thumbs.append(t);
       });
     }
@@ -372,7 +372,7 @@ export function renderGallery(container,photos,{canEdit=false,compactEmpty=false
     if(ph.menuItems&&ph.menuItems.length){
       infoBox.append(renderMenuTable(ph.menuItems));
     }else if(ph.kind==='menu'&&canEdit){
-      infoBox.append(el('p','gallery-hint','수정 모드에서 이 일본어 메뉴판의 한국어 메뉴명과 가격 설명을 추가할 수 있습니다.'));
+      infoBox.append(el('p','gallery-hint','편집 모드에서 이 메뉴판 이미지의 한국어 메뉴명과 가격을 추가할 수 있습니다.'));
     }
   }
 

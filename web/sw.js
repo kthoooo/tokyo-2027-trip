@@ -1,6 +1,6 @@
 const cacheKey='tokyo-v2-20261219-a';
 const mediaCacheKey='tokyo-media-v1';
-const maxMediaEntries=80;
+const maxMediaEntries=120;
 const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./state.js','./ui.js','./gallery.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png'];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 

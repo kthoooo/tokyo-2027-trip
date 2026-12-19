@@ -70,8 +70,8 @@ export async function forecast(force=false){
   }
  }
  working=false;
- if(weather){const c=weather.current;$('forecast').textContent='도쿄 · '+sky(c.weather_code)+' '+Math.round(c.temperature_2m)+'° · '+(Date.now()-weather.at>3600000?'저장본':'예보')}
- else $('forecast').textContent='도쿄 날씨 확인';
+ if(weather){const c=weather.current;$('forecast').textContent='도쿄 '+Math.round(c.temperature_2m)+'° · '+sky(c.weather_code)}
+ else $('forecast').textContent='도쿄 날씨';
 }
 export function showWeather(){
  const b=panel('도쿄 날씨');
