@@ -10,12 +10,24 @@ function validImageBytes(mime,b){
  if(mime==='image/webp')return b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50;
  return false;
 }
+function isViewerRequest(req){
+ if(req.headers.get('x-trip-view'))return true;
+ const ref=req.headers.get('referer');
+ if(!ref)return false;
+ try{return new URL(ref).searchParams.has('view')}catch{return false}
+}
+async function requireOwnerWrite(req,env,u){
+ if(isViewerRequest(req))return reply({error:'readonly_viewer'},403);
+ if(!await verifyOwner(req,env))return reply({error:'unauthorized'},401);
+ if(!sameOriginRequest(req,u))return reply({error:'forbidden_origin'},403);
+ return null;
+}
 async function mediaApi(req,env,u){
  const owner='site-owner';
  const parts=u.pathname.split('/');
  if(u.pathname==='/api/media'&&req.method==='POST'){
-  if(!await verifyOwner(req,env))return reply({},401);
-  if(!sameOriginRequest(req,u)||req.headers.get('content-type')!=='application/json')return reply({},403);
+  const denied=await requireOwnerWrite(req,env,u);if(denied)return denied;
+  if(req.headers.get('content-type')!=='application/json')return reply({},403);
   if(+req.headers.get('content-length')>1000000)return reply({},413);
   const raw=await req.text();if(raw.length>1000000)return reply({},413);
   let x,bytes;
@@ -48,17 +60,20 @@ async function mediaApi(req,env,u){
    return new Response(b64ToBytes(row.data),{headers:mediaHeaders(row.mime)});
   }
   if(req.method==='DELETE'){
-   if(!await verifyOwner(req,env))return reply({},401);
-   if(!sameOriginRequest(req,u))return reply({},403);
+   const denied=await requireOwnerWrite(req,env,u);if(denied)return denied;
    if(env.MEDIA&&typeof env.MEDIA.delete==='function')await env.MEDIA.delete(id);
    await env.DB.prepare('DELETE FROM media WHERE id = ? AND owner_id = ?').bind(id,owner).first();
    return reply({ok:true});
   }
+  return reply({},405);
  }
  return reply({},404);
 }
 async function api(req,env,u){
  const db=env.DB;
+ if(u.pathname==='/api/auth'&&req.method==='GET'){
+  return reply({owner:!isViewerRequest(req)&&await verifyOwner(req,env)});
+ }
  if(u.pathname==='/api/media'||u.pathname.startsWith('/api/media/'))return mediaApi(req,env,u);
  if(u.pathname==='/api/weather'&&req.method==='GET'){
   const r=await fetch(weatherEndpoint,{cf:{cacheTtl:900,cacheEverything:true}});
@@ -77,7 +92,9 @@ async function api(req,env,u){
   const row=await db.prepare('SELECT * FROM trips WHERE owner_id = ?').bind(owner).first();
   return row?reply({revision:row.revision,data:JSON.parse(row.snapshot),at:row.changed_at,share:row.share_id}):reply({revision:0});
  }
- if(req.method!=='POST'||!sameOriginRequest(req,u)||req.headers.get('content-type')!=='application/json')return reply({},403);
+ if(req.method!=='POST')return reply({},405);
+ const denied=await requireOwnerWrite(req,env,u);if(denied)return denied;
+ if(req.headers.get('content-type')!=='application/json')return reply({},403);
  if(+req.headers.get('content-length')>500000)return reply({},413);
  const raw=await req.text();if(raw.length>400000)return reply({},413);
  let x,payload;

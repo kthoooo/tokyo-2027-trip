@@ -64,12 +64,14 @@ function toggle(e){save({...state,done:{...state.done,[e.id]:!state.done[e.id]}}
 function openDetail(e){
  openDetailSheet(e,()=>state,{
   viewer,
+  canEdit:edit&&!viewer,
   onEdit:(item,tab)=>form(item,tab),
   onToggleDone:item=>toggle(item)
  });
 }
 function eventCard(e,focus,overlap){
- const row=el('article','timeline-row'+(e.category!=='transport'?' major':'')+(state.done[e.id]?' completed':'')+(focus?' current':''));
+ const isMajor=e.category!=='transport';
+ const row=el('article','timeline-row'+(isMajor?' major':'')+(state.done[e.id]?' completed':'')+(focus?' current':''));
  row.id='event-'+e.id;
  const info=detailSummary(state,e);
  const card=el('div','event clickable '+e.category),top=el('div','event-top'),body=el('div'),meta=el('div','event-meta');
@@ -84,7 +86,8 @@ function eventCard(e,focus,overlap){
  if(overlap)meta.append(el('span','status pending','시간 겹침'));
  if(info.photoCount)meta.append(el('span','photo-count-tag','사진 '+info.photoCount));
  body.append(meta,el('h3','',e.title));if(e.note)body.append(el('p','',e.note));
- if(info.coverPhoto){
+ const showThumb=info.coverPhoto&&(isMajor||state.details?.[e.id]?.photos?.length);
+ if(showThumb){
   const thumb=el('img','card-thumb');
   thumb.src=info.coverPhoto.url;thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
   const bodyWrap=el('div','event-body-with-thumb');

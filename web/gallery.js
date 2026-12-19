@@ -270,12 +270,12 @@ export function openLightbox(photos,startIndex=0){
   if(!dlg.open)dlg.showModal();
 }
 
-export function renderGallery(container,photos,{viewer=false,onEditPhotos=null}={}){
+export function renderGallery(container,photos,{canEdit=false,compactEmpty=false,onEditPhotos=null}={}){
   container.replaceChildren();
   if(!photos||!photos.length){
-    const emptyBox=el('div','gallery-empty');
-    emptyBox.append(p('등록된 사진이 없습니다. 실제 촬영 사진이나 확인된 이미지 URL을 추가할 수 있습니다.'));
-    if(!viewer&&onEditPhotos)emptyBox.append(btn('＋ 사진 추가','button button-quiet',onEditPhotos));
+    const emptyBox=el('div','gallery-empty'+(compactEmpty&&!canEdit?' compact':''));
+    emptyBox.append(p(canEdit?'등록된 사진이 없습니다. 직접 촬영한 사진이나 사용 권한이 확인된 이미지 URL을 추가하세요.':'사용 권한이 확인된 무료 라이선스 사진만 표시합니다. (일정 수정 모드에서 실제 사진을 직접 추가할 수 있습니다.)'));
+    if(canEdit&&onEditPhotos)emptyBox.append(btn('＋ 사진 추가','button button-quiet',onEditPhotos));
     container.append(emptyBox);
     return;
   }
@@ -371,7 +371,7 @@ export function renderGallery(container,photos,{viewer=false,onEditPhotos=null}=
     if(src)infoBox.append(src);
     if(ph.menuItems&&ph.menuItems.length){
       infoBox.append(renderMenuTable(ph.menuItems));
-    }else if(ph.kind==='menu'&&!viewer){
+    }else if(ph.kind==='menu'&&canEdit){
       infoBox.append(el('p','gallery-hint','수정 모드에서 이 일본어 메뉴판의 한국어 메뉴명과 가격 설명을 추가할 수 있습니다.'));
     }
   }

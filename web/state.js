@@ -9,9 +9,9 @@ export const PHOTO_KINDS = [
   ['spot','포토스팟'], ['attraction','어트랙션/볼거리'], ['station','역 출입구'],
   ['platform','탑승 위치'], ['map','노선도'], ['other','기타']
 ];
-export const DETAIL_FIELDS = ['summary','signature','recommended','price','hours','orderMethod','caution','highlights','routeOrder','duration','fromStation','toStation','line','transfer','checkIn','checkOut','facilities','sourceLabel','sourceUrl'];
+export const DETAIL_FIELDS = ['summary','signature','recommended','price','hours','orderMethod','caution','highlights','routeOrder','duration','fromStation','toStation','exitInfo','boardingSpot','line','transfer','passInfo','checkIn','checkOut','facilities','sourceLabel','sourceUrl','verifiedAt'];
 const photoKindSet = new Set(PHOTO_KINDS.map(x=>x[0]));
-const detailTextLimits = {summary:600,signature:500,recommended:500,price:250,hours:250,orderMethod:400,caution:600,highlights:600,routeOrder:500,duration:150,fromStation:150,toStation:150,line:200,transfer:400,checkIn:120,checkOut:120,facilities:500,sourceLabel:200,sourceUrl:1000};
+const detailTextLimits = {summary:600,signature:500,recommended:500,price:250,hours:250,orderMethod:400,caution:600,highlights:600,routeOrder:600,duration:150,fromStation:160,toStation:160,exitInfo:260,boardingSpot:260,line:220,transfer:450,passInfo:260,checkIn:140,checkOut:140,facilities:500,sourceLabel:200,sourceUrl:1000,verifiedAt:20};
 export const detailKindFor = category => ['food','cafe'].includes(category)?'food':category==='transport'?'transport':category==='hotel'?'hotel':'attraction';
 export const isSafeMediaUrl = val => {
   if(!val||typeof val!=='string')return false;
@@ -41,6 +41,32 @@ export function cleanPhoto(p){
   if(menuItems.length)out.menuItems=menuItems;
   return out;
 }
+export function cleanMenuRow(m){
+  if(!m||typeof m!=='object'||Array.isArray(m))throw new Error('메뉴 형식이 올바르지 않습니다.');
+  const jp=typeof m.jp==='string'?m.jp.trim().slice(0,120):'';
+  const ko=typeof m.ko==='string'?m.ko.trim().slice(0,160):'';
+  const price=typeof m.price==='string'?m.price.trim().slice(0,80):'';
+  const rec=!!m.rec;
+  if(!jp&&!ko)return null;
+  return {jp,ko,price,rec};
+}
+export function cleanAttractionItem(a){
+  if(!a||typeof a!=='object'||Array.isArray(a))throw new Error('어트랙션 정보 형식이 올바르지 않습니다.');
+  const name=typeof a.name==='string'?a.name.trim().slice(0,120):'';
+  const jp=typeof a.jp==='string'?a.jp.trim().slice(0,120):'';
+  const order=typeof a.order==='string'?a.order.trim().slice(0,40):'';
+  const feature=typeof a.feature==='string'?a.feature.trim().slice(0,400):'';
+  if(!name&&!feature)return null;
+  if(!name)throw new Error('어트랙션·스팟 이름을 입력하세요.');
+  const photoUrl=typeof a.photoUrl==='string'&&a.photoUrl.trim()?a.photoUrl.trim():'';
+  if(photoUrl&&(!isSafeMediaUrl(photoUrl)||photoUrl.length>1200))throw new Error('어트랙션 사진 주소가 올바르지 않습니다.');
+  const photoSource=typeof a.photoSource==='string'?a.photoSource.trim().slice(0,250):'';
+  const photoSourceUrl=typeof a.photoSourceUrl==='string'?a.photoSourceUrl.trim().slice(0,1000):'';
+  if(photoSourceUrl&&!isHttpUrl(photoSourceUrl))throw new Error('어트랙션 사진 출처 링크는 http 또는 https 주소여야 합니다.');
+  const out={name,jp,order,feature};
+  if(photoUrl){out.photoUrl=photoUrl;if(photoSource)out.photoSource=photoSource;if(photoSourceUrl)out.photoSourceUrl=photoSourceUrl;}
+  return out;
+}
 export function cleanDetail(src){
   if(!src||typeof src!=='object'||Array.isArray(src))throw new Error('상세 정보 형식이 올바르지 않습니다.');
   const out={};
@@ -48,8 +74,10 @@ export function cleanDetail(src){
   for(const f of DETAIL_FIELDS){
     if(!Object.hasOwn(src,f)||src[f]===undefined||src[f]===null)continue;
     if(typeof src[f]!=='string'||src[f].length>detailTextLimits[f])throw new Error('상세 정보 글자 수 또는 형식 오류');
-    if(f==='sourceUrl'&&!isHttpUrl(src[f]))throw new Error('출처 링크는 http 또는 https 주소여야 합니다.');
-    out[f]=src[f].trim();
+    const v=src[f].trim();
+    if(f==='sourceUrl'&&!isHttpUrl(v))throw new Error('출처 링크는 http 또는 https 주소여야 합니다.');
+    if(f==='verifiedAt'&&v&&!validDate(v))throw new Error('확인 날짜는 YYYY-MM-DD 형식이어야 합니다.');
+    out[f]=v;
   }
   if(Object.hasOwn(src,'photos')&&src.photos!==undefined){
     if(!Array.isArray(src.photos))throw new Error('사진 목록 형식이 올바르지 않습니다.');
@@ -61,11 +89,19 @@ export function cleanDetail(src){
     });
     if(out.photos.length&&!hasCover)out.photos[0].cover=true;
   }
+  if(Object.hasOwn(src,'menus')&&src.menus!==undefined){
+    if(!Array.isArray(src.menus))throw new Error('메뉴 목록 형식이 올바르지 않습니다.');
+    out.menus=src.menus.slice(0,40).map(cleanMenuRow).filter(Boolean);
+  }
+  if(Object.hasOwn(src,'attractions')&&src.attractions!==undefined){
+    if(!Array.isArray(src.attractions))throw new Error('어트랙션 목록 형식이 올바르지 않습니다.');
+    out.attractions=src.attractions.slice(0,20).map(cleanAttractionItem).filter(Boolean);
+  }
   return out;
 }
 export function mergeDetail(base,override,category){
   const kind=override?.kind||base?.kind||detailKindFor(category);
-  const out={kind,photos:[]};
+  const out={kind,photos:[],menus:[],attractions:[]};
   for(const f of DETAIL_FIELDS){
     if(override&&Object.hasOwn(override,f))out[f]=override[f];
     else if(base&&Object.hasOwn(base,f))out[f]=base[f];
@@ -73,6 +109,10 @@ export function mergeDetail(base,override,category){
   }
   const photos=override&&Object.hasOwn(override,'photos')?override.photos:(base?.photos||[]);
   out.photos=photos.map(p=>({...p,menuItems:p.menuItems?p.menuItems.map(m=>({...m})):undefined}));
+  const menus=override&&Object.hasOwn(override,'menus')?override.menus:(base?.menus||[]);
+  out.menus=menus.map(m=>({...m}));
+  const attractions=override&&Object.hasOwn(override,'attractions')?override.attractions:(base?.attractions||[]);
+  out.attractions=attractions.map(a=>({...a}));
   return out;
 }
 export function setDetail(s,id,next,base={}){
@@ -88,6 +128,14 @@ export function setDetail(s,id,next,base={}){
   if(Object.hasOwn(cleaned,'photos')){
     const basePhotos=(base.photos||[]).map(cleanPhoto);
     if(JSON.stringify(cleaned.photos)!==JSON.stringify(basePhotos))diff.photos=cleaned.photos;
+  }
+  if(Object.hasOwn(cleaned,'menus')){
+    const baseMenus=(base.menus||[]).map(cleanMenuRow).filter(Boolean);
+    if(JSON.stringify(cleaned.menus)!==JSON.stringify(baseMenus))diff.menus=cleaned.menus;
+  }
+  if(Object.hasOwn(cleaned,'attractions')){
+    const baseAttrs=(base.attractions||[]).map(cleanAttractionItem).filter(Boolean);
+    if(JSON.stringify(cleaned.attractions)!==JSON.stringify(baseAttrs))diff.attractions=cleaned.attractions;
   }
   if(Object.keys(diff).length)s.details[id]=diff;
   else delete s.details[id];

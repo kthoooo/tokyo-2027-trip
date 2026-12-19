@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import vm from 'node:vm';
 import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 import {BASE} from '../web/itinerary.js';
@@ -92,25 +93,49 @@ test('worker assets available including offline shell',async()=>{
 });
 test('verified base details, photo schema, menu translations, and backward compatibility',()=>{
  const baseIds=new Set(BASE.map(x=>x.id));
+ assert.equal(Object.keys(BASE_DETAILS).length,BASE.length,'every base schedule item should have verified details');
  for(const [id,d] of Object.entries(BASE_DETAILS)){
   assert.ok(baseIds.has(id),'unknown BASE_DETAILS id: '+id);
   const cleaned=cleanDetail(d);
-  assert.ok(cleaned.sourceLabel,'missing sourceLabel for '+id);
+  assert.ok(cleaned.sourceLabel&&cleaned.sourceUrl,'missing sourceLabel/sourceUrl for '+id);
+  assert.equal(cleaned.verifiedAt,'2026-12-19','missing verifiedAt for '+id);
   for(const ph of cleaned.photos||[]){
    assert.ok(ph.source&&ph.sourceUrl,'missing attribution for photo '+ph.id);
   }
+  for(const a of cleaned.attractions||[]){
+   if(a.photoUrl)assert.ok(a.photoSource&&a.photoSourceUrl,'missing attribution for attraction photo in '+id);
+  }
+ }
+ // All 11 food/cafe items have structured menu tables with jp, ko, price, rec
+ for(const item of BASE.filter(e=>['food','cafe'].includes(e.category))){
+  const d=BASE_DETAILS[item.id];
+  assert.ok(d?.menus?.length>=4,'expected menu table for '+item.id);
+  assert.ok(d.menus.every(m=>m.jp&&m.ko&&m.price),'incomplete menu row in '+item.id);
+  assert.ok(d.menus.some(m=>m.rec),'expected recommended menu flag in '+item.id);
+ }
+ // All transport items have exitInfo, boardingSpot, transfer, passInfo
+ for(const item of BASE.filter(e=>e.category==='transport')){
+  const d=BASE_DETAILS[item.id];
+  assert.ok(d?.exitInfo&&d?.boardingSpot&&d?.transfer&&d?.passInfo,'incomplete transport details for '+item.id);
+ }
+ // Major attractions have structured attractions list + routeOrder
+ for(const id of ['d1-09','d2-04','d2-07','d2-08','d2-09','d2-13','d2-16','d2-17','d3-06','d3-10','d4-04','d4-09']){
+  const d=BASE_DETAILS[id];
+  assert.ok(d?.attractions?.length>=1&&d?.routeOrder,'missing attractions/routeOrder for '+id);
  }
  // Old backup without details still normalizes cleanly
  const oldBackup={format:1,patches:{},added:[],deleted:[],done:{'d1-07':true},expenses:[],rate:830};
  const norm=normalize(oldBackup);
  assert.deepEqual(norm.details,{});
  assert.equal(norm.done['d1-07'],true);
- // Detail overrides, single-cover enforcement, menu translations, clearing base field
+ // Detail overrides, single-cover enforcement, menu table overrides, clearing base field
  const s=empty();
  setDetail(s,'d1-07',{
   kind:'food',
   hours:'11:00–22:00',
   caution:'',
+  verifiedAt:'2026-12-19',
+  menus:[{jp:'特製らーめん',ko:'특제 라멘',price:'¥1,300',rec:true}],
   photos:[
    {id:'m1',kind:'menu',url:'/api/media/11111111-1111-4111-8111-111111111111',caption:'메뉴판',source:'직접 촬영',cover:true,menuItems:[{jp:'らーめん',ko:'기본 라멘',price:'¥1,000'}]},
    {id:'m2',kind:'food',url:'https://example.org/ramen.jpg',caption:'라멘',source:'직접 촬영',cover:true}
@@ -119,21 +144,30 @@ test('verified base details, photo schema, menu translations, and backward compa
  const merged=mergeDetail(BASE_DETAILS['d1-07'],s.details['d1-07'],'food');
  assert.equal(merged.hours,'11:00–22:00');
  assert.equal(merged.caution,'');
+ assert.equal(merged.menus.length,1);
+ assert.equal(merged.menus[0].ko,'특제 라멘');
  assert.equal(merged.photos.filter(x=>x.cover).length,1);
  assert.equal(merged.photos[0].menuItems[0].ko,'기본 라멘');
  // Unsafe photo URL rejected
  assert.throws(()=>cleanDetail({photos:[{url:'javascript:alert(1)'}]}));
  assert.throws(()=>cleanDetail({photos:[{url:'data:image/svg+xml;base64,PHN2Zz4='}]}));
+ assert.throws(()=>cleanDetail({attractions:[{name:'x',photoUrl:'javascript:alert(1)'}]}));
 });
-test('media upload/read/delete enforces owner auth, validates image bytes, supports R2 and D1, syncs details',async()=>{
+test('media upload/read/delete enforces owner auth, blocks viewer mutations, validates image bytes, supports R2 and D1, syncs details',async()=>{
  const cookie=await loginCookie();
+ // /api/auth checks owner vs anonymous vs read-only viewer
+ assert.equal((await (await worker.fetch(new Request(base+'/api/auth'),env)).json()).owner,false);
+ assert.equal((await (await worker.fetch(new Request(base+'/api/auth',{headers:{cookie}}),env)).json()).owner,true);
+ assert.equal((await (await worker.fetch(new Request(base+'/api/auth',{headers:{cookie,referer:base+'/?view=1234'}}),env)).json()).owner,false);
  const pngBytes=Uint8Array.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13,0x49,0x48,0x44,0x52]);
  const pngB64=Buffer.from(pngBytes).toString('base64');
  const fakeB64=Buffer.from('not a real png file at all').toString('base64');
- const upload=(ck,body,origin=base,targetEnv=env)=>worker.fetch(new Request(base+'/api/media',{method:'POST',headers:{...(ck?{cookie:ck}:{}),origin,'content-type':'application/json'},body:JSON.stringify(body)}),targetEnv);
- // Auth, origin, signature checks
+ const upload=(ck,body,origin=base,targetEnv=env,extra={})=>worker.fetch(new Request(base+'/api/media',{method:'POST',headers:{...(ck?{cookie:ck}:{}),origin,'content-type':'application/json',...extra},body:JSON.stringify(body)}),targetEnv);
+ // Auth, origin, viewer-lock, signature checks
  assert.equal((await upload(null,{mime:'image/png',data:pngB64})).status,401);
  assert.equal((await upload(cookie,{mime:'image/png',data:pngB64},'https://evil.example')).status,403);
+ assert.equal((await upload(cookie,{mime:'image/png',data:pngB64},base,env,{'x-trip-view':'00000000-0000-0000-0000-000000000000'})).status,403);
+ assert.equal((await upload(cookie,{mime:'image/png',data:pngB64},base,env,{referer:base+'/?view=00000000-0000-0000-0000-000000000000'})).status,403);
  assert.equal((await upload(cookie,{mime:'image/png',data:fakeB64})).status,400);
  // Valid upload to D1 fallback
  const res=await upload(cookie,{mime:'image/png',data:pngB64});
@@ -157,8 +191,10 @@ test('media upload/read/delete enforces owner auth, validates image bytes, suppo
  const shared=await (await call(null,null,started.share)).json();
  assert.equal(shared.data.details['d1-07'].photos[0].url,uploaded.url);
  assert.equal(shared.data.details['d1-07'].photos[0].menuItems[0].ko,'아지타마 라멘');
- // Delete requires owner auth
+ // Delete requires owner auth and blocks viewer referer
  assert.equal((await worker.fetch(new Request(base+uploaded.url,{method:'DELETE',headers:{origin:base}}),env)).status,401);
+ assert.equal((await worker.fetch(new Request(base+uploaded.url,{method:'DELETE',headers:{cookie,origin:base,referer:base+'/?view='+started.share}}),env)).status,403);
+ assert.equal((await worker.fetch(new Request(base+'/api/trip',{method:'POST',headers:{cookie,origin:base,referer:base+'/?view='+started.share,'content-type':'application/json'},body:JSON.stringify({op:'save',revision:started.revision,share:started.share,data:tripData})}),env)).status,403);
  assert.equal((await worker.fetch(new Request(base+uploaded.url,{method:'DELETE',headers:{cookie,origin:base}}),env)).status,200);
  assert.equal((await worker.fetch(new Request(base+uploaded.url),env)).status,404);
  // R2 binding path
@@ -175,4 +211,60 @@ test('media upload/read/delete enforces owner auth, validates image bytes, suppo
  assert.equal((await worker.fetch(new Request(base+r2Json.url),r2Env)).status,200);
  assert.equal((await worker.fetch(new Request(base+r2Json.url,{method:'DELETE',headers:{cookie,origin:base}}),r2Env)).status,200);
  assert.equal((await worker.fetch(new Request(base+r2Json.url),r2Env)).status,404);
+});
+test('service worker precaches shell and serves app + uploaded media while offline',async()=>{
+ const cookie=await loginCookie();
+ const pngBytes=Uint8Array.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13,0x49,0x48,0x44,0x52]);
+ const upRes=await worker.fetch(new Request(base+'/api/media',{method:'POST',headers:{cookie,origin:base,'content-type':'application/json'},body:JSON.stringify({mime:'image/png',data:Buffer.from(pngBytes).toString('base64')})}),env);
+ const {url:mediaUrl}=await upRes.json();
+ const swCode=await (await worker.fetch(new Request(base+'/sw.js'),env)).text();
+ let online=true;
+ const listeners={};
+ const stores=new Map();
+ const keyOf=r=>typeof r==='string'?new URL(r,base).href:r.url;
+ const cachesMock={
+  async open(name){
+   if(!stores.has(name))stores.set(name,new Map());
+   const m=stores.get(name);
+   return {
+    async put(req,res){m.set(keyOf(req),res.clone())},
+    async match(req){const hit=m.get(keyOf(req));return hit?hit.clone():undefined},
+    async keys(){return [...m.keys()].map(u=>new Request(u))},
+    async delete(req){return m.delete(keyOf(req))}
+   };
+  },
+  async keys(){return [...stores.keys()]},
+  async delete(name){return stores.delete(name)}
+ };
+ const swFetch=async(input)=>{
+  if(!online)throw new TypeError('Failed to fetch (offline)');
+  const req=input instanceof Request?input:new Request(new URL(input,base).href);
+  return worker.fetch(req,env);
+ };
+ const ctx={
+  self:{addEventListener:(t,fn)=>{listeners[t]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}},
+  caches:cachesMock,fetch:swFetch,URL,Request,Response,location:new URL(base+'/')
+ };
+ vm.runInNewContext(swCode,ctx);
+ let installPromise;
+ listeners.install({waitUntil:p=>{installPromise=p}});
+ await installPromise;
+ const dispatchFetch=async(path,mode='same-origin',dest='')=>{
+  let respPromise;
+  const req=new Request(base+path);
+  Object.defineProperty(req,'mode',{value:mode});
+  Object.defineProperty(req,'destination',{value:dest});
+  listeners.fetch({request:req,respondWith:p=>{respPromise=p}});
+  assert.ok(respPromise,'expected SW to handle '+path);
+  return respPromise;
+ };
+ // Warm media cache while online
+ assert.equal((await dispatchFetch(mediaUrl,'no-cors','image')).status,200);
+ // Go completely offline and verify shell + modules + media still load 200 from SW cache
+ online=false;
+ assert.equal((await dispatchFetch('/','navigate','document')).status,200);
+ assert.equal((await dispatchFetch('/details-data.js')).status,200);
+ assert.equal((await dispatchFetch('/detail.js')).status,200);
+ assert.equal((await dispatchFetch('/gallery.js')).status,200);
+ assert.equal((await dispatchFetch(mediaUrl,'no-cors','image')).status,200);
 });
