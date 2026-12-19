@@ -1,0 +1,13 @@
+{
+  "name": "tokyo-2027-trip",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tokyo-2027-trip",
+      "database_id": "89fdc768-01c5-4f07-b7b3-9574f96baee0",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

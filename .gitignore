@@ -1,0 +1,9 @@
+/dist/
+/node_modules/
+/.wrangler/
+.dev.vars*
+.env*
+!.env.example
+*.local.json
+*backup*.json
+Tokyo-2027-*.json
