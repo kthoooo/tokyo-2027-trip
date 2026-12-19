@@ -1,7 +1,65 @@
 // The publishing build embeds local assets and the same validators used by the browser.
 const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}});
+const mediaTypes=new Set(['image/webp','image/jpeg','image/png']);
+const maxMediaBytes=650*1024;
+const b64ToBytes=s=>{const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out};
+function validImageBytes(mime,b){
+ if(b.byteLength<12)return false;
+ if(mime==='image/jpeg')return b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
+ if(mime==='image/png')return b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47&&b[4]===0x0d&&b[5]===0x0a&&b[6]===0x1a&&b[7]===0x0a;
+ if(mime==='image/webp')return b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50;
+ return false;
+}
+async function mediaApi(req,env,u){
+ const owner='site-owner';
+ const parts=u.pathname.split('/');
+ if(u.pathname==='/api/media'&&req.method==='POST'){
+  if(!await verifyOwner(req,env))return reply({},401);
+  if(!sameOriginRequest(req,u)||req.headers.get('content-type')!=='application/json')return reply({},403);
+  if(+req.headers.get('content-length')>1000000)return reply({},413);
+  const raw=await req.text();if(raw.length>1000000)return reply({},413);
+  let x,bytes;
+  try{
+   x=JSON.parse(raw);
+   if(!mediaTypes.has(x?.mime)||typeof x?.data!=='string'||!/^[A-Za-z0-9+/]+=*$/.test(x.data))throw Error('bad');
+   bytes=b64ToBytes(x.data);
+   if(bytes.byteLength<12||bytes.byteLength>maxMediaBytes)return reply({error:'too_large'},413);
+   if(!validImageBytes(x.mime,bytes))throw Error('sig');
+  }catch{return reply({},400)}
+  const id=crypto.randomUUID(),at=Date.now();
+  if(env.MEDIA&&typeof env.MEDIA.put==='function'){
+   await env.MEDIA.put(id,bytes,{httpMetadata:{contentType:x.mime,cacheControl:'public, max-age=31536000, immutable'}});
+  }else{
+   await env.DB.prepare('INSERT INTO media(id,owner_id,mime,data,size,created_at) VALUES(?,?,?,?,?,?)').bind(id,owner,x.mime,x.data,bytes.byteLength,at).first();
+  }
+  return reply({id,url:'/api/media/'+id,mime:x.mime,size:bytes.byteLength,storage:env.MEDIA?'r2':'d1'},201);
+ }
+ if(parts.length===4&&parts[2]==='media'){
+  const id=parts[3];
+  if(!/^[a-f0-9-]{36}$/.test(id))return reply({},404);
+  const mediaHeaders=ct=>({'Content-Type':ct,'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'"});
+  if(req.method==='GET'){
+   if(env.MEDIA&&typeof env.MEDIA.get==='function'){
+    const obj=await env.MEDIA.get(id);
+    if(obj)return new Response(obj.body,{headers:mediaHeaders(obj.httpMetadata?.contentType||'application/octet-stream')});
+   }
+   const row=await env.DB.prepare('SELECT mime,data FROM media WHERE id = ?').bind(id).first();
+   if(!row)return new Response('Not found',{status:404});
+   return new Response(b64ToBytes(row.data),{headers:mediaHeaders(row.mime)});
+  }
+  if(req.method==='DELETE'){
+   if(!await verifyOwner(req,env))return reply({},401);
+   if(!sameOriginRequest(req,u))return reply({},403);
+   if(env.MEDIA&&typeof env.MEDIA.delete==='function')await env.MEDIA.delete(id);
+   await env.DB.prepare('DELETE FROM media WHERE id = ? AND owner_id = ?').bind(id,owner).first();
+   return reply({ok:true});
+  }
+ }
+ return reply({},404);
+}
 async function api(req,env,u){
  const db=env.DB;
+ if(u.pathname==='/api/media'||u.pathname.startsWith('/api/media/'))return mediaApi(req,env,u);
  if(u.pathname==='/api/weather'&&req.method==='GET'){
   const r=await fetch(weatherEndpoint,{cf:{cacheTtl:900,cacheEverything:true}});
   return r.ok?Response.json(await r.json(),{headers:{'Cache-Control':'public, max-age=900'}}):reply({},503);
@@ -19,7 +77,7 @@ async function api(req,env,u){
   const row=await db.prepare('SELECT * FROM trips WHERE owner_id = ?').bind(owner).first();
   return row?reply({revision:row.revision,data:JSON.parse(row.snapshot),at:row.changed_at,share:row.share_id}):reply({revision:0});
  }
- if(req.method!=='POST'||req.headers.get('origin')!==u.origin||req.headers.get('content-type')!=='application/json')return reply({},403);
+ if(req.method!=='POST'||!sameOriginRequest(req,u)||req.headers.get('content-type')!=='application/json')return reply({},403);
  if(+req.headers.get('content-length')>500000)return reply({},413);
  const raw=await req.text();if(raw.length>400000)return reply({},413);
  let x,payload;
@@ -28,8 +86,8 @@ async function api(req,env,u){
   if(!Number.isSafeInteger(x.revision)||x.revision<0)throw Error();
   if(!['stop','start','save'].includes(x.op))throw Error();
   if(x.op!=='stop'){
-   const {patches,added,deleted,done,expenses,rate}=normalize(x.data);
-   payload=JSON.stringify({format:1,patches,added,deleted,done,expenses,rate});
+   const {patches,added,deleted,done,expenses,rate,details}=normalize(x.data);
+   payload=JSON.stringify(details&&Object.keys(details).length?{format:1,patches,added,deleted,done,expenses,rate,details}:{format:1,patches,added,deleted,done,expenses,rate});
   }
  }catch{return reply({},400)}
  const at=Date.now();

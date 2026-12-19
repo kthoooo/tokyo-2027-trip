@@ -1,12 +1,14 @@
 import {TRIP,CATEGORIES,STATUSES,BASE} from './itinerary.js';
-import {KEY,empty,normalize,current,update,remove,startMinutes,range,clashes,booked,pending,locked,local,daysTo,live} from './state.js';
+import {KEY,empty,normalize,current,update,remove,setDetail,startMinutes,range,clashes,booked,pending,locked,local,daysTo,live} from './state.js';
 import {$,element as el,btn,action,link,paths,mapUrl,copy,panel,download,read,write,say,p} from './ui.js';
 import {viewer,cachedView,sharing} from './sync.js';
 import {mapPanel,stops} from './maps.js';
 import {money,adjust,saveOffline,forecast,showWeather} from './extras.js';
+import {openDetailSheet,detailSummary,getDetail,getBaseDetail,createDetailEditor,collectMediaUrls} from './detail.js';
+import {deleteMedia} from './gallery.js';
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
 const items=()=>current(state).filter(e=>e.day===state.tab);
-let state=empty(),history=[],edit=false,filter='all',active=null,showPast=false,stamp='',sync=()=>{},saved=true;
+let state=empty(),history=[],edit=false,filter='all',active=null,showPast=false,stamp='',sync=()=>{},saved=true,detailEditor=null;
 let available=!viewer||!!cachedView();
 const original=viewer?cachedView():read(KEY);
 try{if(original)state=normalize(original)}catch{
@@ -59,21 +61,42 @@ function byStatus(e){
  return el('span','status '+(booked(e)?'confirmed':pending(e)?'pending':e.status==='방문 확정'?'visit':''),e.status)
 }
 function toggle(e){save({...state,done:{...state.done,[e.id]:!state.done[e.id]}})}
+function openDetail(e){
+ openDetailSheet(e,()=>state,{
+  viewer,
+  onEdit:(item,tab)=>form(item,tab),
+  onToggleDone:item=>toggle(item)
+ });
+}
 function eventCard(e,focus,overlap){
  const row=el('article','timeline-row'+(e.category!=='transport'?' major':'')+(state.done[e.id]?' completed':'')+(focus?' current':''));
  row.id='event-'+e.id;
- const card=el('div','event '+e.category),top=el('div','event-top'),body=el('div'),meta=el('div','event-meta');
+ const info=detailSummary(state,e);
+ const card=el('div','event clickable '+e.category),top=el('div','event-top'),body=el('div'),meta=el('div','event-meta');
+ card.tabIndex=0;
+ card.setAttribute('aria-label',e.title+' 상세 정보 보기');
+ card.addEventListener('click',ev=>{if(ev.target.closest('button,a,input,summary'))return;openDetail(e)});
+ card.addEventListener('keydown',ev=>{if(ev.target!==card)return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openDetail(e)}});
  meta.append(el('span','category',CATEGORIES.find(c=>c[0]===e.category)[1]));
  if(focus)meta.append(el('span','status confirmed','현재'));
  if(e.status!=='계획')meta.append(byStatus(e));
  if(locked(e))meta.append(el('span','category','잠금'));
  if(overlap)meta.append(el('span','status pending','시간 겹침'));
- body.append(meta,el('h3','',e.title));if(e.note)body.append(el('p','',e.note));top.append(body);
+ if(info.photoCount)meta.append(el('span','photo-count-tag','사진 '+info.photoCount));
+ body.append(meta,el('h3','',e.title));if(e.note)body.append(el('p','',e.note));
+ if(info.coverPhoto){
+  const thumb=el('img','card-thumb');
+  thumb.src=info.coverPhoto.url;thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
+  const bodyWrap=el('div','event-body-with-thumb');
+  bodyWrap.append(body,thumb);
+  top.append(bodyWrap);
+ }else top.append(body);
  if(!viewer){const check=btn(state.done[e.id]?'✓':'','done-toggle',()=>toggle(e));check.setAttribute('aria-label',e.title+' 완료 상태');check.setAttribute('aria-pressed',!!state.done[e.id]);top.append(check)}
  else if(state.done[e.id])top.append(el('span','status confirmed','완료'));
  card.append(top);
  const links=el('div','event-actions');
  if(edit)links.append(btn('수정','edit-item primary',()=>form(e)));
+ links.append(btn(info.hasInfo||info.photoCount?'상세 보기':'상세','mini-link detail-btn',()=>openDetail(e)));
  if(e.map)links.append(link('지도',mapUrl(e.map)),btn('길찾기','mini-link',()=>paths(e)),btn('복사','mini-link',()=>copy(e.map)));
  if(e.link)links.append(link(pending(e)?'예약 사이트':'공식 정보',e.link));
  if(links.children.length)card.append(links);
@@ -161,27 +184,44 @@ opts('fDay',TRIP.days.map(d=>[d.id,'DAY '+d.id+' · '+d.label]));
 opts('fCategory',CATEGORIES);opts('fStatus',STATUSES.map(v=>[v,v]));
 const fields=['day','time','title','category','status','note','map','link','open','lock','coord'];
 const ctrl=k=>$('f'+k[0].toUpperCase()+k.slice(1));
-function form(e){
+function form(e,initialTab='basic'){
  if(viewer)return;
  active=e?.id||null;
  const data=e||{day:state.tab,time:'',title:'',category:'activity',status:'계획',note:'',map:'',link:'',open:'',lock:false,coord:''};
- $('formTitle').textContent=e?'일정 수정':'일정 추가';$('deleteButton').hidden=!e;$('formError').textContent='';
+ $('formTitle').textContent=e?'일정 · 상세 수정':'일정 추가';$('deleteButton').hidden=!e;$('formError').textContent='';
  for(const key of fields)ctrl(key).value=key==='lock'?Number(data.lock):data[key];
  function lock(){
   const fixed=booked({status:$('fStatus').value});$('fLock').disabled=fixed;$('fLock').value=fixed?'1':String(+data.lock);
   $('fOpen').parentElement.hidden=fixed
  }
- $('fStatus').onchange=lock;lock();$('itemDialog').showModal();$('itemDialog').scrollTop=0
+ $('fStatus').onchange=lock;lock();
+ if(detailEditor){detailEditor.destroy();detailEditor=null}
+ detailEditor=createDetailEditor({
+  tabsEl:$('itemFormTabs'),
+  detailEl:$('itemDetailPane'),
+  photosEl:$('itemPhotosPane'),
+  categorySelect:$('fCategory'),
+  initialTab,
+  initialDetail:e?getDetail(state,e):null,
+  initialCategory:data.category
+ });
+ $('itemDialog').showModal();$('itemDialog').scrollTop=0
 }
 $('itemForm').onsubmit=ev=>{
  ev.preventDefault();
+ if(detailEditor?.isUploading()){$('formError').textContent='사진 업로드가 끝난 뒤 저장하세요.';return}
  try{
   const d=Object.fromEntries(fields.map(k=>[k,ctrl(k).value.trim()]));d.day=+d.day;d.lock=$('fLock').disabled?!!current(state).find(x=>x.id===active)?.lock:d.lock==='1';
+  const prevMedia=collectMediaUrls(state.details);
   const next=structuredClone(state);update(next,active,d);next.tab=d.day;
   const id=active||next.added.at(-1).id;
+  if(detailEditor)setDetail(next,id,detailEditor.getDraft(),getBaseDetail(id));
   const problems=clashes(current(next)).filter(pair=>pair.some(x=>x.id===id));
   if(problems.length&&!confirm('시간이 겹칩니다.\n'+problems.map(pair=>pair.map(x=>x.title).join(' / ')).join('\n')+'\n그대로 저장할까요?'))return;
-  filter='all';save(next);$('itemDialog').close();say(saved?'일정을 저장했습니다.':'기기 저장 실패 · 백업을 내려받으세요.')
+  filter='all';save(next);
+  const nextMedia=collectMediaUrls(next.details);
+  for(const url of prevMedia)if(!nextMedia.has(url))deleteMedia(url);
+  $('itemDialog').close();say(saved?'일정과 상세 정보를 저장했습니다.':'기기 저장 실패 · 백업을 내려받으세요.')
  }catch(e){$('formError').textContent=e.message}
 };
 $('deleteButton').onclick=()=>{if(!active||!confirm('이 일정을 삭제할까요?'))return;const out=structuredClone(state);remove(out,active);save(out);$('itemDialog').close();say('삭제했습니다. 더보기에서 되돌릴 수 있습니다.')};
@@ -191,7 +231,7 @@ $('shiftBtn').onclick=()=>adjust(state,items(),save);
 $('mapBtn').onclick=()=>mapPanel(items(),state.tab);
 for(const [id,v] of [['allFilter','all'],['mainFilter','main'],['pendingFilter','pending']])$(id).onclick=()=>{filter=v;render()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.dataset.close).close();
-document.querySelectorAll('dialog').forEach(d=>d.onclose=()=>{if(d.contains($('toast')))document.body.append($('toast'))});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'));if(d.id==='itemDialog'&&detailEditor){detailEditor.destroy();detailEditor=null}}));
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark);$('theme').textContent=dark?'☀':'☾';$('theme').setAttribute('aria-pressed',dark);document.querySelector('meta[name=theme-color]').content=dark?'#102124':'#f6f6f1';
 }

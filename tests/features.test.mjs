@@ -4,7 +4,8 @@ import {DatabaseSync} from 'node:sqlite';
 import fs from 'node:fs';
 import worker from '../dist/server/index.js';
 import {BASE} from '../web/itinerary.js';
-import {empty,normalize,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
+import {BASE_DETAILS} from '../web/details-data.js';
+import {empty,normalize,cleanDetail,mergeDetail,setDetail,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
  for(const x of BASE)range(x.time);
@@ -38,7 +39,9 @@ test('two-person accounting',()=>{
  assert.deepEqual(ledger(xs),{days:[1201,300,0,500],total:2001,paid:1501,net:400});assert.equal(ledger([{...xs[0],payer:1}]).net,-601);
  assert.deepEqual(normalize({...empty(),expenses:xs}).expenses,xs)
 });
-const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('drizzle/0000_trips.sql','utf8'));
+const db=new DatabaseSync(':memory:');
+db.exec(fs.readFileSync('drizzle/0000_trips.sql','utf8'));
+db.exec(fs.readFileSync('drizzle/0001_media.sql','utf8'));
 const testKey='89ab'.repeat(16),env={OWNER_KEY:testKey,DB:{prepare:query=>({bind:(...args)=>({first:()=>db.prepare(query).get(...args)})})}};
 const base='https://example.org';
 const call=(cookie,body,share,origin=base,extra={})=>worker.fetch(new Request(base+'/api/trip',{method:body?'POST':'GET',headers:{...(cookie?{cookie}:{}),...(share?{'X-Trip-View':share}:{}),origin,'content-type':'application/json',...extra},body:body?JSON.stringify(body):undefined}),env);
@@ -83,5 +86,93 @@ test('worker assets available including offline shell',async()=>{
   const res=await worker.fetch(new Request(base+'/'+f),env);
   assert.equal(res.status,200);assert.ok((await res.arrayBuffer()).byteLength>0)
  }
- assert.equal((await worker.fetch(new Request(base+'/server.js'),env)).status,404)
+ assert.equal((await worker.fetch(new Request(base+'/server.js'),env)).status,404);
+ const sw=fs.readFileSync('web/sw.js','utf8');
+ for(const f of fs.readdirSync('web'))if(f!=='sw.js')assert.ok(sw.includes('./'+f),'missing in sw.js: '+f);
+});
+test('verified base details, photo schema, menu translations, and backward compatibility',()=>{
+ const baseIds=new Set(BASE.map(x=>x.id));
+ for(const [id,d] of Object.entries(BASE_DETAILS)){
+  assert.ok(baseIds.has(id),'unknown BASE_DETAILS id: '+id);
+  const cleaned=cleanDetail(d);
+  assert.ok(cleaned.sourceLabel,'missing sourceLabel for '+id);
+  for(const ph of cleaned.photos||[]){
+   assert.ok(ph.source&&ph.sourceUrl,'missing attribution for photo '+ph.id);
+  }
+ }
+ // Old backup without details still normalizes cleanly
+ const oldBackup={format:1,patches:{},added:[],deleted:[],done:{'d1-07':true},expenses:[],rate:830};
+ const norm=normalize(oldBackup);
+ assert.deepEqual(norm.details,{});
+ assert.equal(norm.done['d1-07'],true);
+ // Detail overrides, single-cover enforcement, menu translations, clearing base field
+ const s=empty();
+ setDetail(s,'d1-07',{
+  kind:'food',
+  hours:'11:00–22:00',
+  caution:'',
+  photos:[
+   {id:'m1',kind:'menu',url:'/api/media/11111111-1111-4111-8111-111111111111',caption:'메뉴판',source:'직접 촬영',cover:true,menuItems:[{jp:'らーめん',ko:'기본 라멘',price:'¥1,000'}]},
+   {id:'m2',kind:'food',url:'https://example.org/ramen.jpg',caption:'라멘',source:'직접 촬영',cover:true}
+  ]
+ },BASE_DETAILS['d1-07']);
+ const merged=mergeDetail(BASE_DETAILS['d1-07'],s.details['d1-07'],'food');
+ assert.equal(merged.hours,'11:00–22:00');
+ assert.equal(merged.caution,'');
+ assert.equal(merged.photos.filter(x=>x.cover).length,1);
+ assert.equal(merged.photos[0].menuItems[0].ko,'기본 라멘');
+ // Unsafe photo URL rejected
+ assert.throws(()=>cleanDetail({photos:[{url:'javascript:alert(1)'}]}));
+ assert.throws(()=>cleanDetail({photos:[{url:'data:image/svg+xml;base64,PHN2Zz4='}]}));
+});
+test('media upload/read/delete enforces owner auth, validates image bytes, supports R2 and D1, syncs details',async()=>{
+ const cookie=await loginCookie();
+ const pngBytes=Uint8Array.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13,0x49,0x48,0x44,0x52]);
+ const pngB64=Buffer.from(pngBytes).toString('base64');
+ const fakeB64=Buffer.from('not a real png file at all').toString('base64');
+ const upload=(ck,body,origin=base,targetEnv=env)=>worker.fetch(new Request(base+'/api/media',{method:'POST',headers:{...(ck?{cookie:ck}:{}),origin,'content-type':'application/json'},body:JSON.stringify(body)}),targetEnv);
+ // Auth, origin, signature checks
+ assert.equal((await upload(null,{mime:'image/png',data:pngB64})).status,401);
+ assert.equal((await upload(cookie,{mime:'image/png',data:pngB64},'https://evil.example')).status,403);
+ assert.equal((await upload(cookie,{mime:'image/png',data:fakeB64})).status,400);
+ // Valid upload to D1 fallback
+ const res=await upload(cookie,{mime:'image/png',data:pngB64});
+ assert.equal(res.status,201);
+ const uploaded=await res.json();
+ assert.equal(uploaded.storage,'d1');
+ assert.match(uploaded.url,/^\/api\/media\/[a-f0-9-]{36}$/);
+ // Public GET works without cookie (so companions can view images)
+ const fetched=await worker.fetch(new Request(base+uploaded.url),env);
+ assert.equal(fetched.status,200);
+ assert.equal(fetched.headers.get('content-type'),'image/png');
+ assert.ok(fetched.headers.get('cache-control').includes('immutable'));
+ assert.deepEqual(new Uint8Array(await fetched.arrayBuffer()),pngBytes);
+ // Sync trip with details & photo URL to companion
+ const tripData=empty();
+ setDetail(tripData,'d1-07',{kind:'food',photos:[{id:'u1',kind:'menu',url:uploaded.url,caption:'실제 메뉴판',source:'직접 촬영',cover:true,menuItems:[{jp:'味玉らーめん',ko:'아지타마 라멘',price:'¥1,150'}]}]},BASE_DETAILS['d1-07']);
+ const cur=await (await call(cookie)).json();
+ const startedRes=await call(cookie,{op:'start',revision:cur.revision,data:tripData});
+ assert.equal(startedRes.status,200);
+ const started=await startedRes.json();
+ const shared=await (await call(null,null,started.share)).json();
+ assert.equal(shared.data.details['d1-07'].photos[0].url,uploaded.url);
+ assert.equal(shared.data.details['d1-07'].photos[0].menuItems[0].ko,'아지타마 라멘');
+ // Delete requires owner auth
+ assert.equal((await worker.fetch(new Request(base+uploaded.url,{method:'DELETE',headers:{origin:base}}),env)).status,401);
+ assert.equal((await worker.fetch(new Request(base+uploaded.url,{method:'DELETE',headers:{cookie,origin:base}}),env)).status,200);
+ assert.equal((await worker.fetch(new Request(base+uploaded.url),env)).status,404);
+ // R2 binding path
+ const store=new Map();
+ const r2Env={...env,MEDIA:{
+  async put(k,v,opts){store.set(k,{body:v,httpMetadata:opts?.httpMetadata})},
+  async get(k){return store.get(k)||null},
+  async delete(k){store.delete(k)}
+ }};
+ const r2Up=await upload(cookie,{mime:'image/png',data:pngB64},base,r2Env);
+ assert.equal(r2Up.status,201);
+ const r2Json=await r2Up.json();
+ assert.equal(r2Json.storage,'r2');
+ assert.equal((await worker.fetch(new Request(base+r2Json.url),r2Env)).status,200);
+ assert.equal((await worker.fetch(new Request(base+r2Json.url,{method:'DELETE',headers:{cookie,origin:base}}),r2Env)).status,200);
+ assert.equal((await worker.fetch(new Request(base+r2Json.url),r2Env)).status,404);
 });

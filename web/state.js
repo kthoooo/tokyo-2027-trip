@@ -3,10 +3,98 @@ export const KEY = 'tokyo-trip-2027-edits-v1';
 const catSet = new Set(CATEGORIES.map(x=>x[0]));
 const statusSet = new Set(STATUSES);
 const fields = ['day','time','category','title','note','status','map','link','open','lock','coord'];
-export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830});
+export const isHttpUrl = val => {if(!val)return true;try{return ['http:','https:'].includes(new URL(val).protocol)}catch{return false}};
+export const PHOTO_KINDS = [
+  ['food','음식'], ['menu','메뉴판'], ['interior','매장 내부'], ['exterior','매장 외부'],
+  ['spot','포토스팟'], ['attraction','어트랙션/볼거리'], ['station','역 출입구'],
+  ['platform','탑승 위치'], ['map','노선도'], ['other','기타']
+];
+export const DETAIL_FIELDS = ['summary','signature','recommended','price','hours','orderMethod','caution','highlights','routeOrder','duration','fromStation','toStation','line','transfer','checkIn','checkOut','facilities','sourceLabel','sourceUrl'];
+const photoKindSet = new Set(PHOTO_KINDS.map(x=>x[0]));
+const detailTextLimits = {summary:600,signature:500,recommended:500,price:250,hours:250,orderMethod:400,caution:600,highlights:600,routeOrder:500,duration:150,fromStation:150,toStation:150,line:200,transfer:400,checkIn:120,checkOut:120,facilities:500,sourceLabel:200,sourceUrl:1000};
+export const detailKindFor = category => ['food','cafe'].includes(category)?'food':category==='transport'?'transport':category==='hotel'?'hotel':'attraction';
+export const isSafeMediaUrl = val => {
+  if(!val||typeof val!=='string')return false;
+  if(/^\/api\/media\/[a-f0-9-]{36}$/.test(val))return true;
+  try{return ['http:','https:'].includes(new URL(val).protocol)}catch{return false}
+};
+export function cleanPhoto(p){
+  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('사진 형식이 올바르지 않습니다.');
+  if(!isSafeMediaUrl(p.url)||p.url.length>1200)throw new Error('사진 주소는 http/https 또는 업로드 이미지여야 합니다.');
+  const id=typeof p.id==='string'&&/^[\w-]{1,80}$/.test(p.id)?p.id:'ph-'+Math.random().toString(36).slice(2,10);
+  const kind=photoKindSet.has(p.kind)?p.kind:'other';
+  const caption=typeof p.caption==='string'?p.caption.slice(0,300):'';
+  const source=typeof p.source==='string'?p.source.slice(0,250):'';
+  const sourceUrl=typeof p.sourceUrl==='string'&&isHttpUrl(p.sourceUrl)?p.sourceUrl.slice(0,1000):'';
+  const cover=!!p.cover;
+  const menuItems=[];
+  if(Array.isArray(p.menuItems)){
+    for(const m of p.menuItems.slice(0,40)){
+      if(!m||typeof m!=='object')continue;
+      const jp=typeof m.jp==='string'?m.jp.trim().slice(0,120):'';
+      const ko=typeof m.ko==='string'?m.ko.trim().slice(0,120):'';
+      const price=typeof m.price==='string'?m.price.trim().slice(0,60):'';
+      if(jp||ko||price)menuItems.push({jp,ko,price});
+    }
+  }
+  const out={id,url:p.url,kind,caption,source,sourceUrl,cover};
+  if(menuItems.length)out.menuItems=menuItems;
+  return out;
+}
+export function cleanDetail(src){
+  if(!src||typeof src!=='object'||Array.isArray(src))throw new Error('상세 정보 형식이 올바르지 않습니다.');
+  const out={};
+  if(['food','attraction','transport','hotel'].includes(src.kind))out.kind=src.kind;
+  for(const f of DETAIL_FIELDS){
+    if(!Object.hasOwn(src,f)||src[f]===undefined||src[f]===null)continue;
+    if(typeof src[f]!=='string'||src[f].length>detailTextLimits[f])throw new Error('상세 정보 글자 수 또는 형식 오류');
+    if(f==='sourceUrl'&&!isHttpUrl(src[f]))throw new Error('출처 링크는 http 또는 https 주소여야 합니다.');
+    out[f]=src[f].trim();
+  }
+  if(Object.hasOwn(src,'photos')&&src.photos!==undefined){
+    if(!Array.isArray(src.photos))throw new Error('사진 목록 형식이 올바르지 않습니다.');
+    let hasCover=false;
+    out.photos=src.photos.slice(0,20).map(x=>{
+      const ph=cleanPhoto(x);
+      if(ph.cover){if(hasCover)ph.cover=false;else hasCover=true;}
+      return ph;
+    });
+    if(out.photos.length&&!hasCover)out.photos[0].cover=true;
+  }
+  return out;
+}
+export function mergeDetail(base,override,category){
+  const kind=override?.kind||base?.kind||detailKindFor(category);
+  const out={kind,photos:[]};
+  for(const f of DETAIL_FIELDS){
+    if(override&&Object.hasOwn(override,f))out[f]=override[f];
+    else if(base&&Object.hasOwn(base,f))out[f]=base[f];
+    else out[f]='';
+  }
+  const photos=override&&Object.hasOwn(override,'photos')?override.photos:(base?.photos||[]);
+  out.photos=photos.map(p=>({...p,menuItems:p.menuItems?p.menuItems.map(m=>({...m})):undefined}));
+  return out;
+}
+export function setDetail(s,id,next,base={}){
+  if(!s.details)s.details={};
+  const cleaned=cleanDetail(next);
+  const diff={};
+  if(cleaned.kind&&cleaned.kind!==base.kind)diff.kind=cleaned.kind;
+  for(const f of DETAIL_FIELDS){
+    if(!Object.hasOwn(cleaned,f))continue;
+    const bv=(base[f]||'').trim();
+    if(cleaned[f]!==bv)diff[f]=cleaned[f];
+  }
+  if(Object.hasOwn(cleaned,'photos')){
+    const basePhotos=(base.photos||[]).map(cleanPhoto);
+    if(JSON.stringify(cleaned.photos)!==JSON.stringify(basePhotos))diff.photos=cleaned.photos;
+  }
+  if(Object.keys(diff).length)s.details[id]=diff;
+  else delete s.details[id];
+}
+export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}});
 const known = new Set(BASE.map(e=>e.id));
 const textFields = {time:40,title:120,note:1300,map:250,link:1200,open:10,coord:48};
-export const isHttpUrl = val => {if(!val)return true;try{return ['http:','https:'].includes(new URL(val).protocol)}catch{return false}};
 export const startMinutes = time => {const m=String(time).match(/^(\d{1,2}):(\d{2})/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60 + +m[2]:Infinity};
 function cleanFields(src,partial=false){
   if(!src||typeof src!=='object'||Array.isArray(src))throw new Error('일정 형식이 올바르지 않습니다.');
@@ -40,6 +128,12 @@ export function normalize(s){
     a.expenses=s.expenses.map(expense);
   }
   if(typeof s.rate==='number'&&s.rate>0&&s.rate<=100000)a.rate=s.rate;
+  if(s.details&&typeof s.details==='object'&&!Array.isArray(s.details)){
+    for(const [id,d] of Object.entries(s.details).slice(0,200)){
+      if(id==='__proto__'||(!known.has(id)&&!/^user-[\w-]{1,80}$/.test(id)))continue;
+      if(d&&typeof d==='object')a.details[id]=cleanDetail(d);
+    }
+  }
   a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;
 }
@@ -51,7 +145,7 @@ export function update(s,id,data){
   else if(id){const i=s.added.findIndex(e=>e.id===id);if(i<0)throw new Error('일정을 찾지 못했습니다.');s.added[i]={id,...p}}
   else{const uid='user-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);s.added.push({id:uid,...p})}
 }
-export function remove(s,id){if(known.has(id)){s.deleted.push(id);delete s.patches[id]}else s.added=s.added.filter(e=>e.id!==id);delete s.done[id]}
+export function remove(s,id){if(known.has(id)){s.deleted.push(id);delete s.patches[id]}else s.added=s.added.filter(e=>e.id!==id);delete s.done[id];if(s.details)delete s.details[id]}
 export const booked=e=>['예약 완료','구매 완료'].includes(e.status);
 export const pending=e=>['예약 전','예매 전','예약 미확인'].includes(e.status);
 export const locked=e=>booked(e)||e.lock;

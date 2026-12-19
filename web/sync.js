@@ -18,7 +18,8 @@ export function sharing(get,apply){
   if(!r.ok)throw Error(String(r.status));return r.json()
  }
  function payload(){
-  const {patches,added,deleted,done,expenses,rate}=get();return {format:1,patches,added,deleted,done,expenses,rate};
+  const {patches,added,deleted,done,expenses,rate,details}=get();
+  return details&&Object.keys(details).length?{format:1,patches,added,deleted,done,expenses,rate,details}:{format:1,patches,added,deleted,done,expenses,rate};
  }
  function receive(r){
   if(!r.data)return;

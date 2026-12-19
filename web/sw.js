@@ -1,22 +1,57 @@
 const cacheKey='tokyo-v2-20261219-a';
-const files=['./','./index.html','./style.css','./itinerary.js','./state.js','./ui.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png'];
+const mediaCacheKey='tokyo-media-v1';
+const maxMediaEntries=80;
+const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./state.js','./ui.js','./gallery.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png'];
+const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
+
+async function trimCache(name,limit){
+ const cache=await caches.open(name);
+ const keys=await cache.keys();
+ while(keys.length>limit){await cache.delete(keys.shift())}
+}
+
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(cacheKey);
  await Promise.all(files.map(async path=>{
- const r=await fetch(path,{cache:'reload'});
- if(!r.ok||r.redirected||(path==='./'&&!(await r.clone().text()).includes('id="dayTabs"')))throw Error('offline');
- await cache.put(path,r);
+  const r=await fetch(path,{cache:'reload'});
+  if(!r.ok||r.redirected||(path==='./'&&!(await r.clone().text()).includes('id="dayTabs"')))throw Error('offline');
+  await cache.put(path,r);
  }));await self.skipWaiting();
 })()));
-self.addEventListener('activate',ev=>ev.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('tokyo-v2-')&&k!==cacheKey)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('tokyo-v2-')&&k!==cacheKey)await caches.delete(k);
+ await self.clients.claim();
+})()));
 self.addEventListener('fetch',ev=>{
- const u=new URL(ev.request.url);
- if(u.origin!==location.origin||ev.request.method!=='GET'||!files.includes('.'+u.pathname))return;
- ev.respondWith((async()=>{
- const cache=await caches.open(cacheKey);
- if(ev.request.mode==='navigate'){
- try{const res=await fetch(ev.request);if(res.ok)return res}catch{}
+ const req=ev.request;
+ if(req.method!=='GET')return;
+ const u=new URL(req.url);
+ const isOwnMedia=u.origin===location.origin&&/^\/api\/media\/[a-f0-9-]{36}$/.test(u.pathname);
+ const isExtImg=externalImageHosts.has(u.hostname)&&(req.destination==='image'||/\.(jpe?g|png|webp)$/i.test(u.pathname));
+ if(isOwnMedia||isExtImg){
+  ev.respondWith((async()=>{
+   const cache=await caches.open(mediaCacheKey);
+   const cached=await cache.match(req);
+   if(cached)return cached;
+   try{
+    const res=await fetch(req);
+    if(res&&(res.ok||res.type==='opaque')){
+     await cache.put(req,res.clone());
+     trimCache(mediaCacheKey,maxMediaEntries).catch(()=>{});
+    }
+    return res;
+   }catch{
+    return cached||new Response('',{status:504});
+   }
+  })());
+  return;
  }
- return (await cache.match(u.pathname))||fetch(ev.request);
+ if(u.origin!==location.origin||!files.includes('.'+u.pathname))return;
+ ev.respondWith((async()=>{
+  const cache=await caches.open(cacheKey);
+  if(req.mode==='navigate'){
+   try{const res=await fetch(req);if(res.ok)return res}catch{}
+  }
+  return (await cache.match(u.pathname))||fetch(req);
  })());
 });

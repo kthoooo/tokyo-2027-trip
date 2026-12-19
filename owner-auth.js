@@ -36,6 +36,10 @@ function ownerForm(message='',status=200){
 }
 const cookieHeader=(value,maxAge)=>ownerCookie+'='+value+'; Path=/; Max-Age='+maxAge+'; Secure; HttpOnly; SameSite=Strict';
 const ownerRedirect=(cookie)=>new Response(null,{status:303,headers:{Location:'/', 'Cache-Control':'no-store, private','Set-Cookie':cookie}});
+function sameOriginRequest(req,u){
+ const origin=req.headers.get('origin'),fetchSite=req.headers.get('sec-fetch-site');
+ return origin===u.origin||((!origin||origin==='null')&&fetchSite==='same-origin');
+}
 async function ownerLogin(req,env,u){
  const secret=ownerSecret(env);
  if(!secret)return ownerPage('<p>서버에 관리자 키가 설정되지 않았습니다. Cloudflare Worker의 OWNER_KEY 비밀 값을 설정해 주세요.</p>',503);
@@ -43,9 +47,7 @@ async function ownerLogin(req,env,u){
   if(await verifyOwner(req,env))return ownerPage('<p>관리자로 로그인되어 있습니다.</p><form method="post" action="/owner-login"><input type="hidden" name="op" value="logout"><button>로그아웃</button></form>');
   return ownerForm();
  }
- const origin=req.headers.get('origin'),fetchSite=req.headers.get('sec-fetch-site');
- const sameOrigin=origin===u.origin||((!origin||origin==='null')&&fetchSite==='same-origin');
- if(req.method!=='POST'||!sameOrigin)return ownerPage('<p>허용되지 않는 요청입니다.</p>',403);
+ if(req.method!=='POST'||!sameOriginRequest(req,u))return ownerPage('<p>허용되지 않는 요청입니다.</p>',403);
  if(!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')||Number(req.headers.get('content-length')||0)>1024)return ownerForm('요청 형식을 확인하세요.',400);
  const raw=await req.text();
  if(raw.length>1024)return ownerForm('요청이 너무 깁니다.',400);
