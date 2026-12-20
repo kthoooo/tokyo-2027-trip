@@ -253,7 +253,18 @@ export const BASE_DETAILS = {
       {'jp': '刺身・生ビールオプション', 'ko': '사시미·생맥주 추가 옵션은 예약 상세에서 가격 확인', 'price': '확인 필요', 'rec': false}
     ],
     photos: [
-      cc('p-d1-13-1', 'exterior', './media/f534e4b67659.webp', '우오타미(魚民) 체인 간판 디자인 참고 (닛포리점은 야스나가빌딩 5F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg', true)
+      cc('p-d1-13-1', 'exterior', './media/f534e4b67659.webp', '우오타미(魚民) 체인 간판 디자인 참고 (닛포리점은 야스나가빌딩 5F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Uotami_Kamiigusa_minamiguchi_ekimae_branch_2017-12-06.jpg', true),
+      { id: 'p-d1-13-m1', kind: 'menu', url: './media/menu-uotami-en1.webp', caption: '연회 코스·음료 무한리필 추가 옵션 공식 메뉴판 (1/2 · 2026-09 기준, 확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 디지털 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=en&store=871021', menuItems: [{ jp: '飲み放題付', ko: '기본 음료 무한리필 추가', price: '+¥1,500' }, { jp: 'プレミアム飲み放題付', ko: '프리미엄(생맥주 등) 음료 무한리필 추가', price: '+¥2,000' }, { jp: 'ソフトドリンク飲み放題付', ko: '소프트드링크 무한리필 추가', price: '+¥600' }, { jp: 'お得コース (全8品)', ko: '오토쿠 코스 (모츠나베·사시미 4종 포함)', price: '¥2,500' }, { jp: '満足コース (全8品)', ko: '만족 코스 (해산물 조개 전골·사시미 5종)', price: '¥3,000' }, { jp: '贅沢コース (全8品)', ko: '호화 코스 (오미규 샤부샤부·사시미 6종)', price: '¥4,000' }] },
+      { id: 'p-d1-13-m2', kind: 'menu', url: './media/menu-uotami-en2.webp', caption: '음료 무한리필 항목표 · 2차 코스(1,000엔) 공식 메뉴판 (2/2 · 2026-09 기준, 확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 디지털 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=en&store=871021', menuItems: [{ jp: '二次会コース (全4品)', ko: '2차 코스 (요리 4품)', price: '¥1,000' }, { jp: 'プレミアム飲み放題', ko: '생맥주(이치방시보리) 등 업그레이드', price: '+¥500' }] },
+      { id: 'p-d1-13-m3', kind: 'menu', url: './media/menu-uotami-gm1.webp', caption: '그랜드 메뉴 — 사시미·초밥 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m4', kind: 'menu', url: './media/menu-uotami-gm2.webp', caption: '그랜드 메뉴 — 안주·말고기·샐러드 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m5', kind: 'menu', url: './media/menu-uotami-gm3.webp', caption: '그랜드 메뉴 — 해산물·고기구이·꼬치(야키토리) (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m6', kind: 'menu', url: './media/menu-uotami-gm4.webp', caption: '그랜드 메뉴 — 모츠나베·스테이크·치즈·피자 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m7', kind: 'menu', url: './media/menu-uotami-gm5.webp', caption: '그랜드 메뉴 — 일품요리·튀김 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m8', kind: 'menu', url: './media/menu-uotami-gm6.webp', caption: '그랜드 메뉴 — 밥·면·디저트 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m9', kind: 'menu', url: './media/menu-uotami-gm8.webp', caption: '그랜드 메뉴 — 맥주·하이볼 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m10', kind: 'menu', url: './media/menu-uotami-gm9.webp', caption: '그랜드 메뉴 — 사워·와인·칵테일 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 2026-09 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=gm&store=871021' },
+      { id: 'p-d1-13-m11', kind: 'menu', url: './media/menu-uotami-re1.webp', caption: '2026년 12월 겨울 시즌 추천 메뉴판 (확인 2026-12-20)', source: '우오타미 닛포리 동쪽 출구역앞점(871021) 공식 추천 메뉴', sourceUrl: 'https://monteroza.net/menu/index.html?type=re&store=871021' }
     ]
   },
   'd1-14': {
@@ -478,7 +489,9 @@ export const BASE_DETAILS = {
       { jp: '宇治抹茶パフェ', ko: '말차 아이스크림·경단·젤리가 층을 이룬 파르페', price: '약 ¥1,350~1,500', rec: false }
     ],
     photos: [
-      cc('p-d2-11-1', 'exterior', './media/c1bb368c25da.webp', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', true)
+      cc('p-d2-11-1', 'exterior', './media/c1bb368c25da.webp', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', true),
+      { id: 'p-d2-11-m1', kind: 'menu', url: './media/menu-maccha-jp.webp', caption: '말차하우스 하라주쿠점 공식 메뉴판 — 일본어판 (확인 2026-12-20)', source: 'MACCHA HOUSE 抹茶館 WITH HARAJUKU 공식 PDF', sourceUrl: 'https://maccha-house.com/cr1339/wp-content/uploads/sites/15/2024/04/cffbe7d5c52b97f29f5c867e0ea10cf7.pdf', menuItems: [{ jp: '宇治抹茶ティラミス', ko: '우지말차 티라미수 (음료 세트 ¥1,380)', price: '¥950' }, { jp: '抹茶いちごティラミス', ko: '말차 딸기 티라미수 (음료 세트 ¥1,380)', price: '¥950' }, { jp: '抹茶ラテ（温/冷）', ko: '말차 라떼 (추천/진하게/특진)', price: '¥750/700/800' }, { jp: '抹茶黒蜜ラテ', ko: '말차 흑밀 라떼', price: '¥850/800/900' }, { jp: '抹茶館パフェ', ko: '말차관 파르페', price: '¥1,650' }] },
+      { id: 'p-d2-11-m2', kind: 'menu', url: './media/menu-maccha-en.webp', caption: '말차하우스 하라주쿠점 공식 메뉴판 — 영어판 (확인 2026-12-20)', source: 'MACCHA HOUSE 抹茶館 WITH HARAJUKU 공식 PDF', sourceUrl: 'https://maccha-house.com/cr1339/wp-content/uploads/sites/15/2024/04/cffbe7d5c52b97f29f5c867e0ea10cf7.pdf' }
     ]
   },
   'd2-12': {
@@ -540,7 +553,9 @@ export const BASE_DETAILS = {
       { jp: 'ビッくらポン！プラス', ko: '빅쿠라폰 당첨 확률 업 옵션 (주문 전 터치패널에서 선택 가능)', price: '접시당 +¥10', rec: false }
     ],
     photos: [
-      cc('p-d2-14-1', 'exterior', './media/1428afc3646c.webp', '쿠라스시 브랜드 간판 참고 (시부야 에키마에점은 제1칸긴 공동빌딩 7층)', 'Mr.ちゅらさん', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kura_Sushi_Shinsekai-Tsutenkaku.jpg', true)
+      cc('p-d2-14-1', 'exterior', './media/1428afc3646c.webp', '쿠라스시 브랜드 간판 참고 (시부야 에키마에점은 제1칸긴 공동빌딩 7층)', 'Mr.ちゅらさん', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kura_Sushi_Shinsekai-Tsutenkaku.jpg', true),
+      { id: 'p-d2-14-m1', kind: 'menu', url: './media/menu-kura-grand.webp', caption: '도심형 1접시 145엔~ 정규 스시 전체 메뉴판 (시부야 에키마에점 해당 단가표 · 확인 2026-12-20)', source: '쿠라스시 공식 도심형 145엔 동일본 PDF', sourceUrl: 'https://www.kurasushi.co.jp/store/pdf/menu_city_145_E.pdf', menuItems: [{ jp: '基本皿（まぐろ・えび・いか 等）', ko: '기본 접시 (숙성 참치·새우·오징어 등)', price: '¥145' }, { jp: '160円〜310円皿', ko: '방어·연어·성게·이쿠라 등 상급 접시', price: '¥160~310' }] },
+      { id: 'p-d2-14-m2', kind: 'menu', url: './media/menu-kura-fair.webp', caption: '2026년 12월 한정 게(かに) 페어 메뉴판 (방문 시점엔 다른 페어 운영 가능 · 확인 2026-12-20)', source: '쿠라스시 공식 도심형 145엔 동일본 PDF', sourceUrl: 'https://www.kurasushi.co.jp/store/pdf/menu_city_145_E.pdf' }
     ]
   },
   'd2-15': {
@@ -754,6 +769,13 @@ export const BASE_DETAILS = {
       { jp: '和牛特上カルビ', ko: '마블링 와규 특상 갈비 단품', price: '약 ¥1,380~1,680', rec: false },
       { jp: '名物 カルビクッパ', ko: '식사 마무리용 명물 매콤 갈비국밥', price: '¥880', rec: true },
       { jp: 'ライス / キムチ盛合せ', ko: '공기밥 / 김치 모둠', price: '약 ¥300~680', rec: false }
+    ],
+    photos: [
+      { id: 'p-d3-08-m1', kind: 'menu', url: './media/menu-ichibantei-mori.webp', caption: '공식 메뉴판 — 엄선 와규 7단 모둠 (600g 7,980엔 / 500g 7,480엔)·3종 모둠 (2026-04 PDF, 확인 2026-12-20)', source: '후카가와 이치반테이 공식 메뉴 PDF', sourceUrl: 'https://ichibantei.com/wp/wp-content/uploads/2026/04/336911fed8998942e29eb6f8d62ab8a4.pdf', cover: true, menuItems: [{ jp: '厳選和牛七段盛り合わせ (600g/4枚)', ko: '엄선 와규 7단 모둠 600g (4장 컷)', price: '¥7,980' }, { jp: '厳選和牛七段盛り合わせ (500g/3枚)', ko: '엄선 와규 7단 모둠 500g (3장 컷)', price: '¥7,480' }, { jp: '和牛特上三種盛り合わせ (M/L)', ko: '와규 특상 3종 모둠 (2~3인 / 4~5인)', price: '¥5,280 / ¥7,280' }, { jp: '和牛上肉三種盛り合わせ (M/L)', ko: '와규 상등 3종 모둠 (2~3인 / 4~5인)', price: '¥3,480 / ¥4,680' }] },
+      { id: 'p-d3-08-m2', kind: 'menu', url: './media/menu-ichibantei-meat.webp', caption: '공식 메뉴판 — 갈비·로스·규탄·하라미 단품 (2026-04 PDF, 확인 2026-12-20)', source: '후카가와 이치반테이 공식 메뉴 PDF', sourceUrl: 'https://ichibantei.com/wp/wp-content/uploads/2026/04/fa4755c072d2fad5f55f8b427696f417.pdf' },
+      { id: 'p-d3-08-m3', kind: 'menu', url: './media/menu-ichibantei-horumon.webp', caption: '공식 메뉴판 — 호르몬·김치·샐러드·야채구이 (2026-04 PDF, 확인 2026-12-20)', source: '후카가와 이치반테이 공식 메뉴 PDF', sourceUrl: 'https://ichibantei.com/wp/wp-content/uploads/2026/04/fa4755c072d2fad5f55f8b427696f417.pdf' },
+      { id: 'p-d3-08-m4', kind: 'menu', url: './media/menu-ichibantei-set.webp', caption: '공식 메뉴판 — 1인 야키니쿠 세트·키즈 메뉴 (2026-04 PDF, 확인 2026-12-20)', source: '후카가와 이치반테이 공식 메뉴 PDF', sourceUrl: 'https://ichibantei.com/wp/wp-content/uploads/2026/04/fa4755c072d2fad5f55f8b427696f417.pdf' },
+      { id: 'p-d3-08-m5', kind: 'menu', url: './media/menu-ichibantei-side.webp', caption: '공식 메뉴판 — 육초밥·밥·국밥·냉면·디저트 (2026-04 PDF, 확인 2026-12-20)', source: '후카가와 이치반테이 공식 메뉴 PDF', sourceUrl: 'https://ichibantei.com/wp/wp-content/uploads/2026/04/fa4755c072d2fad5f55f8b427696f417.pdf' }
     ]
   },
   'd3-09': {
@@ -939,7 +961,11 @@ export const BASE_DETAILS = {
       { jp: 'カフェラテ', ko: '카페라떼 (HOT / ICE)', price: '약 ¥520~600', rec: false }
     ],
     photos: [
-      cc('p-d4-07-1', 'exterior', './media/f4986584bd8e.webp', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg', true)
+      cc('p-d4-07-1', 'exterior', './media/f4986584bd8e.webp', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg', true),
+      { id: 'p-d4-07-m1', kind: 'menu', url: './media/menu-eggbaby-dessert.webp', caption: '공식 디저트 메뉴판 (2026-10-21 개정 · 푸딩 550엔, 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6', menuItems: [{ jp: 'Egg Baby Pudding', ko: '에그베이비 푸딩 (14:00 한정)', price: '¥550' }, { jp: 'Fried egg no-bake cheese cake', ko: '달걀 프라이 치즈케이크', price: '¥600' }, { jp: 'Moss Tiramisu', ko: '모스 티라미수', price: '¥650' }, { jp: 'Creme Brulee French Toast', ko: '크렘 브륄레 프렌치 토스트 (14:00~)', price: '¥880' }] },
+      { id: 'p-d4-07-m2', kind: 'menu', url: './media/menu-eggbaby-drink.webp', caption: '공식 드링크 메뉴판 (2026-10-20 개정 · 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6', menuItems: [{ jp: 'COFFEE / AMERICANO', ko: '커피 / 아메리카노', price: '¥420' }, { jp: 'CAFE LATTE', ko: '카페라떼 (HOT/ICE)', price: '¥520' }, { jp: 'MATCHA TEA LATTE', ko: '말차 라떼', price: '¥550' }] },
+      { id: 'p-d4-07-m3', kind: 'menu', url: './media/menu-eggbaby-lunch.webp', caption: '공식 런치 메뉴판 (2026-06-14 개정 · 10:00~14:00, 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6' },
+      { id: 'p-d4-07-m4', kind: 'menu', url: './media/menu-eggbaby-dinner.webp', caption: '공식 디너 메뉴판 (2026-10-21 개정 · 14:00~22:00, 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6' }
     ]
   },
   'd4-08': {
