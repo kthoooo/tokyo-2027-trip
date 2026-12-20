@@ -110,6 +110,7 @@ async function api(req,env,u){
     if(Array.isArray(x.data?.passes)&&x.data.passes.length)out.passes=n.passes;
     if(n.disney&&Object.keys(n.disney).length)out.disney=n.disney;
     if(n.joypolis&&Object.keys(n.joypolis).length)out.joypolis=n.joypolis;
+    if(n.shopping&&Object.keys(n.shopping).length)out.shopping=n.shopping;
     if(n.prepaid&&Object.keys(n.prepaid).length)out.prepaid=n.prepaid;
     payload=JSON.stringify(out);
    }

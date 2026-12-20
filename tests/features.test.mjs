@@ -9,6 +9,8 @@ import {BASE_DETAILS} from '../web/details-data.js';
 import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,isPrepaid,mixedSegmentBreakdown,parseYenEstimate,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
 import {DISNEY_PORTS,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from '../web/disney-data.js';
 import {JOYPOLIS_FLOORS,JOYPOLIS_ATTRACTIONS} from '../web/joypolis-data.js';
+import {SHOPPING_CATEGORIES,SHOPPING_ITEMS} from '../web/shopping-data.js';
+import {resolveShoppingList,shoppingTotals,syncShoppingExpense} from '../web/shopping.js';
 import {menuPron} from '../web/phrases.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
@@ -403,4 +405,88 @@ test('fixed Skyliner times survive bulk delay',()=>{
   assert.ok(locked(before));
   assert.equal(current(delay(s,day,id,-5).out).find(e=>e.id===id).time,before.time);
  }
+});
+
+test('shopping catalog, totals, edits, duplicate-free expense sync, and server sync',async()=>{
+ assert.deepEqual(SHOPPING_CATEGORIES,['전체','말차','킷캣','포키','초콜릿','젤리','라멘']);
+ assert.equal(SHOPPING_ITEMS.length,24);
+ assert.equal(new Set(SHOPPING_ITEMS.map(x=>x.id)).size,24);
+ for(const it of SHOPPING_ITEMS){
+  assert.ok(it.name&&it.jp&&it.estPrice>0&&SHOPPING_CATEGORIES.includes(it.cat),'invalid item: '+it.id);
+  if(it.photoUrl){
+   assert.ok(fs.existsSync('web/'+it.photoUrl.replace(/^\.\//,'')),'missing shopping photo file: '+it.photoUrl);
+   assert.ok(it.photoSource&&it.photoSourceUrl,'missing shopping photo source: '+it.id);
+  }
+  if(it.limited.includes('지역 한정')){
+   assert.ok(it.stockNote.includes('재고 미확인'),'regional item missing stock uncertainty note: '+it.id);
+  }
+ }
+ // Old backups without shopping normalize cleanly
+ const normOld=normalize({format:1,patches:{},added:[],deleted:[],done:{},expenses:[],rate:830});
+ assert.deepEqual(normOld.shopping,{});
+
+ // Initial total calculation (24 items, qty 1 each)
+ const baseState=empty();
+ const initList=resolveShoppingList(baseState);
+ assert.equal(initList.length,24);
+ const initTotals=shoppingTotals(initList);
+ assert.equal(initTotals.totalCount,24);
+ assert.equal(initTotals.boughtCount,0);
+ assert.equal(initTotals.boughtActualTotal,0);
+ assert.equal(initTotals.estTotal,11780);
+
+ // Toggle bought, qty change, actual price, custom add, base edit, delete
+ baseState.shopping={
+  entries:{
+   'shop-05':{bought:true,qty:2,estPrice:450,actualPrice:420},
+   'shop-23':{bought:true,qty:1,estPrice:200,actualPrice:null}
+  },
+  edits:{
+   'shop-01':{name:'피스타치오 말차 수정',jp:'明治 ピスタチオ抹茶',cat:'말차',estPrice:700,desc:'수정 설명',limited:'상시',stockNote:''}
+  },
+  deleted:['shop-02'],
+  custom:[{id:'shop-c-1',name:'추가 간식',jp:'テスト菓子',cat:'젤리',estPrice:300,desc:'직접 추가',limited:'직접 추가',stockNote:''}]
+ };
+ const norm=normalize(baseState);
+ const resolved=resolveShoppingList(norm);
+ assert.equal(resolved.length,24);
+ assert.ok(!resolved.some(x=>x.id==='shop-02'));
+ assert.equal(resolved.find(x=>x.id==='shop-01').name,'피스타치오 말차 수정');
+ assert.equal(resolved.find(x=>x.id==='shop-01').estPrice,700);
+ assert.equal(resolved.find(x=>x.id==='shop-c-1').isCustom,true);
+ const tot=shoppingTotals(resolved);
+ assert.equal(tot.boughtCount,2);
+ assert.equal(tot.boughtActualTotal,420*2+200);
+ assert.equal(tot.boughtEstTotal,450*2+200);
+
+ // Duplicate-proof expense sync: add -> update in place -> remove
+ const r1=syncShoppingExpense(norm);
+ assert.equal(r1.action,'added');
+ assert.equal(r1.next.expenses.filter(x=>x.ref==='shopping').length,1);
+ assert.equal(r1.next.expenses.find(x=>x.ref==='shopping').yen,1040);
+ assert.equal(r1.next.expenses.find(x=>x.ref==='shopping').day,2);
+
+ const updatedState={...r1.next,shopping:{...r1.next.shopping,entries:{...r1.next.shopping.entries,'shop-05':{bought:true,qty:3,estPrice:450,actualPrice:400}}}};
+ const r2=syncShoppingExpense(updatedState);
+ assert.equal(r2.action,'updated');
+ assert.equal(r2.next.expenses.filter(x=>x.ref==='shopping').length,1);
+ assert.equal(r2.next.expenses.find(x=>x.ref==='shopping').yen,1400);
+
+ const clearedState={...r2.next,shopping:{...r2.next.shopping,entries:{}}};
+ const r3=syncShoppingExpense(clearedState);
+ assert.equal(r3.action,'removed');
+ assert.equal(r3.next.expenses.filter(x=>x.ref==='shopping').length,0);
+
+ // Server sync preserves shopping state and expense.ref
+ const cookie=await loginCookie();
+ const cur=await (await call(cookie)).json();
+ const syncData=r2.next;
+ const startRes=await call(cookie,{op:'start',revision:cur.revision,data:syncData});
+ assert.equal(startRes.status,200);
+ const {share}=await startRes.json();
+ const shared=await (await call(null,null,share)).json();
+ assert.equal(shared.data.shopping.entries['shop-05'].qty,3);
+ assert.equal(shared.data.shopping.custom[0].name,'추가 간식');
+ assert.equal(shared.data.shopping.deleted[0],'shop-02');
+ assert.equal(shared.data.expenses.find(x=>x.ref==='shopping').yen,1400);
 });

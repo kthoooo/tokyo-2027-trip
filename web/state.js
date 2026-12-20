@@ -144,7 +144,7 @@ export const DEFAULT_PASSES = () => [
   {id:'sub24-1',name:'도쿄 지하철 24시간권 #1',kind:'subway24',hours:24,startedAt:'',note:'2일차 첫 메트로 개찰구 투입 시각 입력'},
   {id:'sub24-2',name:'도쿄 지하철 24시간권 #2',kind:'subway24',hours:24,startedAt:'',note:'필요 시 개시 (3일차는 메트로 탑승이 적어 IC카드 결제와 비교)'}
 ];
-export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}, joypolis:{}, prepaid:{}});
+export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}, joypolis:{}, shopping:{}, prepaid:{}});
 // Skyliner round-trip tickets are planned as pre-purchased (prep checklist · 왕복권); users can override per item.
 export const DEFAULT_PREPAID = new Set(['d1-05','d4-11']);
 export const isPrepaid = (s,id) => s?.prepaid && Object.hasOwn(s.prepaid,id) ? !!s.prepaid[id] : DEFAULT_PREPAID.has(id);
@@ -267,6 +267,7 @@ export function normalize(s){
   if(Array.isArray(s.passes)&&s.passes.length)a.passes=s.passes.slice(0,20).map(cleanPass);
   if(s.disney!==undefined)a.disney=cleanDisney(s.disney);
   if(s.joypolis!==undefined)a.joypolis=cleanDisney(s.joypolis);
+  if(s.shopping!==undefined)a.shopping=cleanShopping(s.shopping);
   a.prepaid=boolRecords(s.prepaid);
   a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;
@@ -415,9 +416,71 @@ export function delay(s,day,id,n){
  const conflicts=clashes(current(out).filter(e=>e.day===day)).filter(pair=>pair.some(x=>changes.some(([e])=>e.id===x.id)));
  return {out,changes,conflicts};
 }
+export function cleanShoppingItem(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const name=typeof v.name==='string'?v.name.trim().slice(0,80):'';
+  if(!name)return null;
+  const cat=['말차','킷캣','포키','초콜릿','젤리','라멘'].includes(v.cat)?v.cat:'초콜릿';
+  const estPrice=Number.isFinite(+v.estPrice)&&+v.estPrice>=0&&+v.estPrice<=1000000?Math.round(+v.estPrice):0;
+  return {
+    id:typeof v.id==='string'&&/^[\w-]{1,40}$/.test(v.id)?v.id:'',
+    name,
+    jp:typeof v.jp==='string'?v.jp.trim().slice(0,100):'',
+    cat,
+    estPrice,
+    desc:typeof v.desc==='string'?v.desc.trim().slice(0,220):'',
+    limited:typeof v.limited==='string'?v.limited.trim().slice(0,40):'',
+    stockNote:typeof v.stockNote==='string'?v.stockNote.trim().slice(0,80):''
+  };
+}
+export function cleanShopping(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+  const out={};
+  if(raw.entries&&typeof raw.entries==='object'&&!Array.isArray(raw.entries)){
+    const entries={};
+    for(const [k,v] of Object.entries(raw.entries).slice(0,300)){
+      if(!/^[\w-]{1,40}$/.test(k)||k==='__proto__'||!v||typeof v!=='object')continue;
+      const e={};
+      if(typeof v.bought==='boolean')e.bought=v.bought;
+      if(Number.isInteger(v.qty)&&v.qty>=1&&v.qty<=99)e.qty=v.qty;
+      if(v.estPrice!==undefined&&v.estPrice!==null&&Number.isFinite(+v.estPrice)&&+v.estPrice>=0&&+v.estPrice<=1000000)e.estPrice=Math.round(+v.estPrice);
+      if(v.actualPrice!==undefined&&v.actualPrice!==null&&v.actualPrice!==''&&Number.isFinite(+v.actualPrice)&&+v.actualPrice>=0&&+v.actualPrice<=1000000)e.actualPrice=Math.round(+v.actualPrice);
+      else if(v.actualPrice===null)e.actualPrice=null;
+      if(Object.keys(e).length)entries[k]=e;
+    }
+    if(Object.keys(entries).length)out.entries=entries;
+  }
+  if(Array.isArray(raw.custom)){
+    const custom=[];
+    const seen=new Set();
+    for(const c of raw.custom.slice(0,150)){
+      const item=cleanShoppingItem(c);
+      if(!item||!item.id||!/^shop-c-[\w-]{1,32}$/.test(item.id)||seen.has(item.id))continue;
+      seen.add(item.id);
+      custom.push(item);
+    }
+    if(custom.length)out.custom=custom;
+  }
+  if(Array.isArray(raw.deleted)){
+    const del=[...new Set(raw.deleted.filter(id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id)))].slice(0,200);
+    if(del.length)out.deleted=del;
+  }
+  if(raw.edits&&typeof raw.edits==='object'&&!Array.isArray(raw.edits)){
+    const edits={};
+    for(const [k,v] of Object.entries(raw.edits).slice(0,200)){
+      if(!/^[\w-]{1,40}$/.test(k)||k==='__proto__')continue;
+      const item=cleanShoppingItem({...v,id:k});
+      if(item){delete item.id;edits[k]=item;}
+    }
+    if(Object.keys(edits).length)out.edits=edits;
+  }
+  return out;
+}
 export function expense(x){
- if(!x||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||![1,2,3,4].includes(x.day)||![0,1].includes(x.payer)||!['both','a','b'].includes(x.for)||!Number.isSafeInteger(x.yen)||x.yen<1||x.yen>99999999)throw Error('경비의 항목과 금액을 확인하세요.');
- return {title:x.title,day:x.day,payer:x.payer,for:x.for,yen:x.yen};
+  if(!x||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||![1,2,3,4].includes(x.day)||![0,1].includes(x.payer)||!['both','a','b'].includes(x.for)||!Number.isSafeInteger(x.yen)||x.yen<1||x.yen>99999999)throw Error('경비의 항목과 금액을 확인하세요.');
+  const out={title:x.title,day:x.day,payer:x.payer,for:x.for,yen:x.yen};
+  if(typeof x.ref==='string'&&/^[\w:-]{1,40}$/.test(x.ref))out.ref=x.ref;
+  return out;
 }
 export function ledger(xs){
  let total=0,paid=0,share=0;const days=[0,0,0,0];

@@ -8,6 +8,7 @@ import {openDetailSheet,detailSummary,getDetail,getBaseDetail,createDetailEditor
 import {deleteMedia} from './gallery.js';
 import {openVaultPanel} from './vault.js';
 import {openDisneyDashboard,openJoypolisDashboard,openPassPanel} from './features.js';
+import {openShoppingPanel} from './shopping.js';
 
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
 const items=()=>effectiveItems(state).filter(e=>e.day===state.tab);
@@ -188,6 +189,7 @@ function openDetail(e){
   onOpenVault:itemId=>openVaultPanel(effectiveItems(state),{filterItemId:itemId}),
   onOpenDisney:()=>openDisneyDashboard(state,save,{viewer,sim}),
   onOpenJoypolis:()=>openJoypolisDashboard(state,save,{viewer,sim}),
+  onOpenShopping:()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)}),
   onOpenPasses:()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null})
  });
 }
@@ -285,6 +287,11 @@ function eventCard(e,focus,overlap){
  if(e.id==='d1-09'&&!edit){
   const quick=el('div','event-edit-actions');
   quick.append(btn('조이폴리스 보드 열기','edit-pill',ev=>{ev.stopPropagation();openJoypolisDashboard(state,save,{viewer,sim})}));
+  body.append(quick);
+ }
+ if(e.id==='d2-17'&&!edit){
+  const quick=el('div','event-edit-actions');
+  quick.append(btn('쇼핑 리스트 보기','edit-pill',ev=>{ev.stopPropagation();openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)})}));
   body.append(quick);
  }
  if(edit&&!viewer){
@@ -564,6 +571,7 @@ theme(read('dark',matchMedia('(prefers-color-scheme: dark)').matches));
 $('theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');write('dark',d);theme(d)};
 $('forecast').onclick=showWeather;
 $('expenses').onclick=()=>money(state,save,viewer);
+if($('shoppingNav'))$('shoppingNav').onclick=()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)});
 
 function tools(){
  const menu=$('toolsDialog'),controls=$('toolActions');
@@ -572,6 +580,7 @@ function tools(){
  add('예약 · 티켓 보관함',()=>openVaultPanel(effectiveItems(state)));
  add('디즈니씨 전용 보드',()=>openDisneyDashboard(state,save,{viewer,sim}));
  add('조이폴리스 전용 보드',()=>openJoypolisDashboard(state,save,{viewer,sim}));
+ add('쇼핑 리스트 (돈키호테)',()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)}));
  add('교통패스 유효시간',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null}));
  add(sim?'실시간 체험 종료':'실시간 모드 체험',()=>{if(sim){sim=null;simDelay=0;render()}else startSimulation(state.tab,12*60+15)});
  add('예약 확인 현황',()=>go('reservations'));
@@ -590,7 +599,7 @@ function tools(){
  $('lastSaved').textContent=(at&&!viewer?'최근 기기 저장 '+local(at).replace('T',' ')+' · ':'')+'iPhone Safari 공유 메뉴에서 홈 화면에 추가해 네이티브 앱처럼 사용할 수 있습니다.';
  $('settingsMessage').textContent='';
  for(const x of document.querySelectorAll('.settings-row'))x.hidden=!!viewer;
- setMobileNav(4);
+ setMobileNav(5);
  menu.showModal();
 }
 $('toolsButton').onclick=tools;
@@ -603,14 +612,15 @@ $('importFile').onchange=async()=>{
   const next=normalize(data);if(confirm('일정, 경비와 체크를 백업 내용으로 교체할까요? 공유 중이면 동행자에게도 반영됩니다.')){save(next);$('toolsDialog').close()}
  }catch(e){$('settingsMessage').textContent=e.message}finally{$('importFile').value=''}
 };
-$('resetButton').onclick=()=>{if(confirm('일정과 체크 상태를 초기화할까요? 공유 중이면 동행자에게도 반영됩니다.')){filter='all';save({...empty(),expenses:state.expenses,rate:state.rate});$('toolsDialog').close()}};
+$('resetButton').onclick=()=>{if(confirm('일정과 체크 상태를 초기화할까요? 공유 중이면 동행자에게도 반영됩니다.')){filter='all';save({...empty(),expenses:state.expenses,rate:state.rate,shopping:state.shopping||{}});$('toolsDialog').close()}};
 
-// 5-Tab Fixed Mobile Navigation: 홈 / 일정 / 지도 / 경비 / 더보기
+// 6-Tab Fixed Mobile Navigation: 홈 / 일정 / 지도 / 쇼핑 / 경비 / 더보기
 const nav=document.querySelector('.mobile-nav');
 const navIcons=[
  'M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z',
  'M4 5.5h16v14.5H4Z M4 10h16 M8 3.5v4 M16 3.5v4 M8.5 14h2 M13.5 14h2',
  'M9 4L3.5 6.5v13L9 17l6 2.5 5.5-2.5v-13L15 6.5 9 4Z M9 4v13 M15 6.5v13',
+ 'M6 7h12l1 13H5L6 7Z M9 7V6a3 3 0 0 1 6 0v1',
  'M3.5 7h17v12.5h-17Z M3.5 10.5h17 M15.5 14.5h2.5',
  'M5 12h.01 M12 12h.01 M19 12h.01'
 ];
@@ -621,12 +631,13 @@ function setMobileNav(idx){
   n.setAttribute('aria-current',j===idx?'page':'false');
  });
 }
-['홈','일정','지도','경비','더보기'].forEach((t,i)=>{
+['홈','일정','지도','쇼핑','경비','더보기'].forEach((t,i)=>{
  const b=btn('',i===0?'selected':'',()=>{
   if(i===0){setMobileNav(0);window.scrollTo({top:0,behavior:'smooth'})}
   else if(i===1){setMobileNav(1);go('plan')}
   else if(i===2){setMobileNav(2);openMapForDay(state.tab)}
-  else if(i===3){setMobileNav(3);$('expenses').click()}
+  else if(i===3){setMobileNav(3);openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)})}
+  else if(i===4){setMobileNav(4);$('expenses').click()}
   else tools();
  });
  if(i===0)b.setAttribute('aria-current','page');
