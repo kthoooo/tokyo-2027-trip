@@ -16,10 +16,35 @@ export const JOYPOLIS_TYPES = ['스릴형','슈팅형','호러형','체험형','
 const OFFICIAL_LIST = 'https://tokyo-joypolis.com/attraction/';
 const OFFICIAL_CAL = 'https://tokyo-joypolis.com/calendar/';
 
-const REF_ATRIUM = {
-  photoUrl:'./media/jp-atrium.webp',
-  photoSource:'시설 참고 사진 (개별 기구 사진 미확보 · 조이폴리스 관내 아트리움) · Flickr · IQRemix (CC BY-SA 2.0)',
-  photoSourceUrl:'https://www.flickr.com/photos/iqremix/17445678343/'
+const PHOTO_PIRATES = {
+  photoUrl:'./media/jp-pirates.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 파이러츠 플런더 체험 장면',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/pirates.html'
+};
+const PHOTO_HOTD = {
+  photoUrl:'./media/jp-hotd.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 하우스 오브 더 데드 4D 시어터',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/hod.html'
+};
+const PHOTO_MISSIONSPARK = {
+  photoUrl:'./media/jp-missionspark.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 미션 스파크 내부 플레이 공간',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/missionspark.html'
+};
+const PHOTO_AOT = {
+  photoUrl:'./media/jp-aot.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 진격의 거인 내부 체험 장면',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/shingeki.html'
+};
+const PHOTO_SADAKO = {
+  photoUrl:'./media/jp-sadako.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 사다코 내부 체험 공간',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/sadako.html'
+};
+const PHOTO_LOLACARLA = {
+  photoUrl:'./media/jp-lolacarla.webp',
+  photoSource:'TOKYO JOYPOLIS 공식 페이지 (사용자 허가 확인) · 로라와 칼라 터치 테이블 체험',
+  photoSourceUrl:'https://tokyo-joypolis.com/attraction/bijomen.html'
 };
 const PHOTO_HALFPIPE = {
   photoUrl:'./media/jp-halfpipe.webp',
@@ -101,7 +126,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'최대 26명이 동시에 대형 스크린을 향해 총을 쏘는 해적 테마 건슈팅.',
     caution:'안고 탑승 불가',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST
+    ...PHOTO_PIRATES,officialUrl:'https://tokyo-joypolis.com/attraction/pirates.html'
   },
   {
     id:'jp-zerolatency',floor:'1F',name:'ZERO LATENCY VR',jp:'ZERO LATENCY VR',
@@ -135,7 +160,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'움직이는 좌석과 바람·진동 효과가 결합된 4D 호러 건슈팅 시어터.',
     caution:'강한 공포·섬광 연출 포함',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST,defaultTarget:true,defaultPriority:4
+    ...PHOTO_HOTD,officialUrl:'https://tokyo-joypolis.com/attraction/hod.html',defaultTarget:true,defaultPriority:4
   },
   {
     id:'jp-stormg',floor:'2F',name:'스톰 G (STORM-G)',jp:'ストーム ジー',
@@ -159,7 +184,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'벽면의 빛나는 패널을 빠르게 눌러 점수를 겨루는 최대 8인 대전 게임.',
     caution:'실내 가벼운 활동형',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST
+    ...PHOTO_MISSIONSPARK,officialUrl:'https://tokyo-joypolis.com/attraction/missionspark.html'
   },
 
   // 3rd Floor (덱스 도쿄 비치 5층)
@@ -185,7 +210,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'관객의 선택에 따라 전개가 달라지는 몰입형 멀티 스토리 어트랙션.',
     caution:'일본어 음성 진행',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST
+    ...PHOTO_AOT,officialUrl:'https://tokyo-joypolis.com/attraction/shingeki.html'
   },
   {
     id:'jp-sadako',floor:'3F',name:'사다코 ~저주 점술의 관~',jp:'貞子 ～呪い占いの館～',
@@ -193,7 +218,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'어두운 밀실 공간에서 공포를 체험하는 사다코 테마 호러 어트랙션.',
     caution:'폐쇄 공간·어둠·놀람 연출 포함',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST
+    ...PHOTO_SADAKO,officialUrl:'https://tokyo-joypolis.com/attraction/sadako.html'
   },
   {
     id:'jp-murderlodge',floor:'3F',name:'머더 롯지 (3D 사운드 호러)',jp:'マーダーロッジ',
@@ -217,7 +242,7 @@ export const JOYPOLIS_ATTRACTIONS = [
     passport:true,closed:false,closedPeriod:'',
     desc:'얼굴 촬영 결과를 토대로 재미있는 캐릭터 진단을 만드는 포토 체험.',
     caution:'일본어 진행 위주',
-    ...REF_ATRIUM,officialUrl:OFFICIAL_LIST
+    ...PHOTO_LOLACARLA,officialUrl:'https://tokyo-joypolis.com/attraction/bijomen.html'
   }
 ];
 
