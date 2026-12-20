@@ -144,7 +144,7 @@ export const DEFAULT_PASSES = () => [
   {id:'sub24-1',name:'도쿄 지하철 24시간권 #1',kind:'subway24',hours:24,startedAt:'',note:'2일차 첫 메트로 개찰구 투입 시각 입력'},
   {id:'sub24-2',name:'도쿄 지하철 24시간권 #2',kind:'subway24',hours:24,startedAt:'',note:'필요 시 개시 (3일차는 메트로 탑승이 적어 IC카드 결제와 비교)'}
 ];
-export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}, prepaid:{}});
+export const empty = () => ({format:1, patches:{}, added:[], deleted:[], done:{}, prep:{}, tab:1, expenses:[], rate:830, details:{}, planB:{}, passes:DEFAULT_PASSES(), disney:{}, joypolis:{}, prepaid:{}});
 // Skyliner round-trip tickets are planned as pre-purchased (prep checklist · 왕복권); users can override per item.
 export const DEFAULT_PREPAID = new Set(['d1-05','d4-11']);
 export const isPrepaid = (s,id) => s?.prepaid && Object.hasOwn(s.prepaid,id) ? !!s.prepaid[id] : DEFAULT_PREPAID.has(id);
@@ -266,6 +266,7 @@ export function normalize(s){
   if(s.planB!==undefined)a.planB=cleanPlanBMap(s.planB);
   if(Array.isArray(s.passes)&&s.passes.length)a.passes=s.passes.slice(0,20).map(cleanPass);
   if(s.disney!==undefined)a.disney=cleanDisney(s.disney);
+  if(s.joypolis!==undefined)a.joypolis=cleanDisney(s.joypolis);
   a.prepaid=boolRecords(s.prepaid);
   a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;

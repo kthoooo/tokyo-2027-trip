@@ -222,7 +222,7 @@ function renderTransitDiagram(d){
 
 let savedScrollY = null;
 
-export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,onEdit=null,onToggleDone=null,onSave=null,onOpenVault=null,onOpenDisney=null,onOpenPasses=null}={}){
+export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,onEdit=null,onToggleDone=null,onSave=null,onOpenVault=null,onOpenDisney=null,onOpenJoypolis=null,onOpenPasses=null}={}){
   const dlg=$('detailDialog');
   if(!dlg)return;
   if(!dlg.open)savedScrollY=window.scrollY;
@@ -295,7 +295,7 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     const done=!!state.done?.[baseItem.id];
     actRow.append(btn(done?'✓ 완료됨':'완료 표시','button '+(done?'button-done':'button-quiet'),()=>{
       onToggleDone(baseItem);
-      openDetailSheet(item,getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenPasses});
+      openDetailSheet(item,getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenJoypolis,onOpenPasses});
     }));
   }
   if(onOpenVault){
@@ -303,6 +303,9 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   }
   if(baseItem.id==='d3-06'&&onOpenDisney){
     actRow.append(btn('디즈니씨 보드','button button-primary',()=>{dlg.close();onOpenDisney()}));
+  }
+  if(baseItem.id==='d1-09'&&onOpenJoypolis){
+    actRow.append(btn('조이폴리스 보드','button button-primary',()=>{dlg.close();onOpenJoypolis()}));
   }
   if(d.kind==='transport'&&onOpenPasses){
     actRow.append(btn('교통패스 관리','button button-quiet',()=>{dlg.close();onOpenPasses()}));
@@ -404,7 +407,7 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
 
   // 3b. Plan B (Alternative Schedule Options)
   if(onSave){
-    const reopen=()=>openDetailSheet(effectiveItem(baseItem,getState().planB),getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenPasses});
+    const reopen=()=>openDetailSheet(effectiveItem(baseItem,getState().planB),getState,{viewer,canEdit,onEdit,onToggleDone,onSave,onOpenVault,onOpenDisney,onOpenJoypolis,onOpenPasses});
     body.append(renderPlanBSection(item,d,state,onSave,{viewer,onReopen:reopen}));
   }
 

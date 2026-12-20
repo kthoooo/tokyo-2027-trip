@@ -7,7 +7,7 @@ import {money,adjust,saveOffline,forecast,showWeather} from './extras.js';
 import {openDetailSheet,detailSummary,getDetail,getBaseDetail,createDetailEditor,collectMediaUrls} from './detail.js';
 import {deleteMedia} from './gallery.js';
 import {openVaultPanel} from './vault.js';
-import {openDisneyDashboard,openPassPanel} from './features.js';
+import {openDisneyDashboard,openJoypolisDashboard,openPassPanel} from './features.js';
 
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
 const items=()=>effectiveItems(state).filter(e=>e.day===state.tab);
@@ -161,6 +161,7 @@ function clocks(all){
  if(navTarget)actions.append(action('다음 길찾기',()=>paths(navTarget)));
  if(focus)actions.append(action('타임라인',()=>jump(focus)));
  if(activeDay===3)actions.append(action('디즈니씨 보드',()=>openDisneyDashboard(state,save,{viewer,sim})));
+ if(activeDay===1)actions.append(action('조이폴리스 보드',()=>openJoypolisDashboard(state,save,{viewer,sim})));
  actions.append(action('교통패스',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+time+':00+09:00'):null})));
  if(!viewer)actions.append(action('시간 일괄 조정',()=>adjust(state,dayList,save)));
  if(now&&!viewer)actions.append(action(state.done[focus.id]?'완료 취소':'완료 표시',()=>toggle(focus)));
@@ -186,6 +187,7 @@ function openDetail(e){
   onSave:next=>save(next),
   onOpenVault:itemId=>openVaultPanel(effectiveItems(state),{filterItemId:itemId}),
   onOpenDisney:()=>openDisneyDashboard(state,save,{viewer,sim}),
+  onOpenJoypolis:()=>openJoypolisDashboard(state,save,{viewer,sim}),
   onOpenPasses:()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null})
  });
 }
@@ -278,6 +280,11 @@ function eventCard(e,focus,overlap){
  if(e.id==='d3-06'&&!edit){
   const quick=el('div','event-edit-actions');
   quick.append(btn('디즈니씨 보드 열기','edit-pill',ev=>{ev.stopPropagation();openDisneyDashboard(state,save,{viewer,sim})}));
+  body.append(quick);
+ }
+ if(e.id==='d1-09'&&!edit){
+  const quick=el('div','event-edit-actions');
+  quick.append(btn('조이폴리스 보드 열기','edit-pill',ev=>{ev.stopPropagation();openJoypolisDashboard(state,save,{viewer,sim})}));
   body.append(quick);
  }
  if(edit&&!viewer){
@@ -564,6 +571,7 @@ function tools(){
  controls.replaceChildren();
  add('예약 · 티켓 보관함',()=>openVaultPanel(effectiveItems(state)));
  add('디즈니씨 전용 보드',()=>openDisneyDashboard(state,save,{viewer,sim}));
+ add('조이폴리스 전용 보드',()=>openJoypolisDashboard(state,save,{viewer,sim}));
  add('교통패스 유효시간',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null}));
  add(sim?'실시간 체험 종료':'실시간 모드 체험',()=>{if(sim){sim=null;simDelay=0;render()}else startSimulation(state.tab,12*60+15)});
  add('예약 확인 현황',()=>go('reservations'));

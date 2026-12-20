@@ -6,7 +6,9 @@ import {
   DEFAULT_PASSES,isPrepaid,mixedSegmentBreakdown,cleanPlanBOption,cleanPass,passWindow,classifyTransitPass,
   current,effectiveItems,startMinutes,range,locked,booked,local,parseYenEstimate
 } from './state.js';
+import {openLightbox} from './gallery.js';
 import {DISNEY_PORTS,DISNEY_TYPES,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from './disney-data.js';
+import {JOYPOLIS_FLOORS,JOYPOLIS_TYPES,JOYPOLIS_ATTRACTIONS,JOYPOLIS_OFFICIAL_CALENDAR} from './joypolis-data.js';
 
 const PRIORITY_LABELS={1:'최우선',2:'2순위',3:'3순위',4:'4순위',5:'여유'};
 const DISNEY_CLOSURES=[
@@ -370,10 +372,13 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
         const img=el('img','disney-thumb');
         img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
         attachSkeleton(img,a.photoUrl);
+        img.tabIndex=0;img.setAttribute('role','button');
+        const zoom=()=>openLightbox([{url:a.photoUrl,caption:a.name,source:a.photoSource,sourceUrl:a.photoSourceUrl,kind:'food'}]);
+        img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};
         top.append(img);
       }else{
         const ph=el('div','disney-thumb-ph');
-        ph.append(el('span','',(PORT_NAME[a.port]||'직접 메모').split(' ')[0]),el('small','',a.type||'메모'));
+        ph.append(el('span','','사진 미등록'),link('사진 검색 ↗','https://www.google.com/search?tbm=isch&q='+encodeURIComponent('東京ディズニーシー '+a.jp),'mini-link'));
         top.append(ph);
       }
 
@@ -411,6 +416,7 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
         });
         actBar.append(tBtn);
       }
+      if(a.photoSourceUrl)actBar.append(link('사진 출처 ↗',a.photoSourceUrl,'mini-link'));
       if(a.officialUrl)actBar.append(link('공식 ↗',a.officialUrl,'mini-link'));
       if(isCustom&&!viewer){
         actBar.append(btn('삭제','mini-link danger',()=>{
@@ -500,6 +506,222 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
 }
 
 /* --------------------------------------------------------------------------
+   DAY 1: TOKYO JOYPOLIS DEDICATED BOARD (reuses DisneySea board components)
+   -------------------------------------------------------------------------- */
+const JP_FLOOR_NAME = Object.fromEntries(JOYPOLIS_FLOORS);
+let jpUi={tab:'all',floor:'all',type:'all',q:''};
+
+function readJoypolisEntry(tracker,attr){
+  if(tracker[attr.id])return tracker[attr.id];
+  return {
+    priority:attr.defaultPriority??3,
+    done:false,
+    closed:!!attr.closed,
+    waitMin:null,
+    passType:'',
+    passTime:'',
+    target:!!attr.defaultTarget&&!attr.closed,
+    removed:false
+  };
+}
+
+export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
+  const body=panel('도쿄 조이폴리스 보드');
+  const tracker=state.joypolis||{};
+
+  const nowStr=local();
+  const isDay1Now=(sim&&sim.day===1)||(nowStr.slice(0,10)==='2027-01-25');
+  const minute=sim&&sim.day===1?sim.minute:startMinutes(nowStr.slice(-5));
+
+  const allRows=JOYPOLIS_ATTRACTIONS.map(a=>{
+    const saved=readJoypolisEntry(tracker,a);
+    return {
+      key:a.id,a,
+      data:{
+        priority:saved.priority??(a.defaultPriority??3),
+        done:!!saved.done,
+        closed:!!a.closed,
+        waitMin:saved.waitMin??null,
+        passType:saved.passType||'',
+        passTime:saved.passTime||'',
+        target:a.closed?false:!!saved.target
+      }
+    };
+  });
+
+  const targetRows=allRows.filter(r=>!r.data.closed&&r.data.target);
+  const doneRows=allRows.filter(r=>r.data.done);
+  const closedRows=allRows.filter(r=>r.data.closed);
+  const doneGoals=targetRows.filter(r=>r.data.done).length;
+  const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
+
+  // Exit checkpoint for 19:00 Isshin Shinbashi reservation
+  const alertBox=el('div','disney-alert'+(isDay1Now&&minute>=18*60+10?' is-urgent':''));
+  if(isDay1Now&&minute>=18*60+20){
+    alertBox.append(el('strong','','⚠ 지금 즉시 신바시로 이동하세요'),el('p','','19:00 잇신 신바시 예약 시각에 늦을 위험이 있습니다. 오다이바카이힌코엔역 유리카모메 탑승 여유 확보!'));
+  }else if(isDay1Now&&minute>=18*60){
+    alertBox.append(el('strong','','18:20 퇴장 준비 알림'),el('p','','19:00 잇신 신바시 예약을 위해 곧 소지품을 정리하고 퇴장하세요.'));
+  }else{
+    alertBox.append(
+      el('strong','','퇴장 · 저녁 예약 체크포인트'),
+      el('p','','14:40 입장 → 18:15 퇴장 준비 → 18:20 출발 → 19:00 잇신 신바시 예약')
+    );
+  }
+  body.append(alertBox);
+
+  const summary=el('div','disney-summary');
+  const progHead=el('div','disney-prog-head');
+  progHead.append(el('strong','',`나의 목표 달성 ${doneGoals} / ${targetRows.length} (${pct}%)`),link('공식 캘린더 ↗',JOYPOLIS_OFFICIAL_CALENDAR,'button button-primary'));
+  const bar=el('div','progress-track');
+  const fill=el('div','progress-fill');fill.style.width=pct+'%';bar.append(fill);
+  summary.append(progHead,bar,el('small','dialog-desc','2027.01.25 기준 장기 운휴 공지 없음(당일 점검 가능). 예상 대기시간은 현장에서 직접 기록하세요.'));
+  body.append(summary);
+
+  const rerender=()=>openJoypolisDashboard(state,save,{viewer,sim});
+  const mutate=(key,patch)=>{
+    if(viewer)return;
+    const next=structuredClone(state);
+    if(!next.joypolis)next.joypolis={};
+    const row=allRows.find(r=>r.key===key);
+    const prev=row?.data||{priority:3,done:false,closed:false,waitMin:null,passType:'',passTime:'',target:true};
+    next.joypolis[key]={...prev,...patch};
+    save(next);
+    openJoypolisDashboard(next,save,{viewer,sim});
+  };
+
+  // Tabs
+  const tabBar=el('div','ds-tabs');
+  for(const [k,lbl] of [
+    ['all',`전체 ${allRows.length}`],
+    ['target',`목표 ${targetRows.length}`],
+    ['done',`완료 ${doneRows.length}`],
+    ['closed',`운휴 ${closedRows.length}`]
+  ]){
+    tabBar.append(btn(lbl,'filter'+(jpUi.tab===k?' active':''),()=>{jpUi.tab=k;rerender()}));
+  }
+  body.append(tabBar);
+
+  // Search + Floor (1F/2F/3F) & Type filter
+  const filterWrap=el('div','ds-filters');
+  const qIn=el('input','ds-search');
+  qIn.type='search';qIn.placeholder='한국어 · 일본어 어트랙션 검색';qIn.value=jpUi.q;
+  qIn.setAttribute('aria-label','조이폴리스 어트랙션 검색');
+  qIn.oninput=()=>{jpUi.q=qIn.value;renderList()};
+
+  const selRow=el('div','ds-select-row');
+  const floorSel=el('select');
+  floorSel.add(new Option('전체 층 (1F·2F·3F)','all'));
+  for(const [fk,fl] of JOYPOLIS_FLOORS)floorSel.add(new Option(fl,fk));
+  floorSel.value=jpUi.floor;
+  floorSel.onchange=()=>{jpUi.floor=floorSel.value;renderList()};
+
+  const typeSel=el('select');
+  typeSel.add(new Option('전체 유형','all'));
+  for(const t of JOYPOLIS_TYPES)typeSel.add(new Option(t,t));
+  typeSel.value=jpUi.type;
+  typeSel.onchange=()=>{jpUi.type=typeSel.value;renderList()};
+
+  selRow.append(floorSel,typeSel);
+  filterWrap.append(qIn,selRow);
+  body.append(filterWrap);
+
+  const listHost=el('div','disney-list');
+  body.append(listHost);
+
+  function renderList(){
+    listHost.replaceChildren();
+    const q=jpUi.q.trim().toLowerCase();
+    let shown=jpUi.tab==='target'?targetRows:jpUi.tab==='done'?doneRows:jpUi.tab==='closed'?closedRows:allRows;
+    if(jpUi.floor!=='all')shown=shown.filter(r=>r.a.floor===jpUi.floor);
+    if(jpUi.type!=='all')shown=shown.filter(r=>r.a.type===jpUi.type);
+    if(q)shown=shown.filter(r=>(r.a.name+' '+r.a.jp+' '+r.a.floor).toLowerCase().includes(q));
+
+    shown=[...shown].sort((x,y)=>{
+      if(jpUi.tab==='target')return x.data.priority-y.data.priority;
+      return (Number(y.data.target)-Number(x.data.target))||(x.data.priority-y.data.priority);
+    });
+
+    if(!shown.length){
+      listHost.append(el('div','empty',jpUi.tab==='closed'?'현재 확인된 장기 운휴 어트랙션이 없습니다.':jpUi.tab==='target'?'아직 선택한 탑승 목표가 없습니다.':'조건에 맞는 어트랙션이 없습니다.'));
+      return;
+    }
+
+    for(const {key,a,data} of shown){
+      const card=el('article','disney-card'+(data.done?' is-done':'')+(data.target?' is-targeted':''));
+      const top=el('div','disney-card-top');
+      if(a.photoUrl){
+        const img=el('img','disney-thumb');
+        img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
+        attachSkeleton(img,a.photoUrl);
+        img.tabIndex=0;img.setAttribute('role','button');
+        const zoom=()=>openLightbox([{url:a.photoUrl,caption:`${a.name} (${a.floor})`,source:a.photoSource,sourceUrl:a.photoSourceUrl,kind:'attraction'}]);
+        img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};
+        top.append(img);
+      }
+
+      const info=el('div','disney-info');
+      const titleRow=el('div','disney-titlerow');
+      if(data.target)titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
+      titleRow.append(el('strong','',a.name));
+      info.append(titleRow);
+      if(a.jp)info.append(el('div','attr-jp',a.jp));
+      if(a.desc)info.append(el('p','attr-desc',a.desc));
+
+      const chips=el('div','ds-chips');
+      chips.append(el('span','ds-chip',JP_FLOOR_NAME[a.floor]||a.floor));
+      chips.append(el('span','ds-chip',a.type));
+      chips.append(el('span','ds-chip','스릴 '+a.thrill));
+      if(a.duration)chips.append(el('span','ds-chip',a.duration));
+      if(a.height)chips.append(el('span','ds-chip',a.height));
+      chips.append(el('span','ds-chip '+(a.passport?'ok':'accent'),a.passport?'패스포트 가능':'별도 유료'));
+      info.append(chips);
+      if(a.caution)info.append(el('div','ds-closed-msg',a.caution));
+      top.append(info);
+      card.append(top);
+
+      const actBar=el('div','ds-card-actions');
+      if(!viewer){
+        actBar.append(btn(data.target?'✓ 목표 등록됨':'＋ 목표 추가','button '+(data.target?'button-done':'button-primary'),()=>mutate(key,{target:!data.target})));
+      }
+      actBar.append(link('공식 ↗',a.officialUrl,'mini-link'));
+      card.append(actBar);
+
+      if(data.target||data.done){
+        const ctrls=el('div','disney-ctrls');
+        const checks=el('div','disney-checks');
+        const doneLbl=el('label','rec-check');
+        const doneCb=el('input');doneCb.type='checkbox';doneCb.checked=data.done;doneCb.disabled=!!viewer;
+        doneCb.onchange=()=>mutate(key,{done:doneCb.checked});
+        doneLbl.append(doneCb,'탑승 완료');
+        checks.append(doneLbl);
+
+        const priSel=el('select');priSel.disabled=!!viewer;
+        for(const [v,lbl] of Object.entries(PRIORITY_LABELS))priSel.add(new Option('우선순위: '+lbl,v));
+        priSel.value=String(data.priority);
+        priSel.onchange=()=>mutate(key,{priority:Number(priSel.value)});
+
+        const waitIn=el('input');waitIn.type='number';waitIn.min='0';waitIn.max='300';waitIn.inputMode='numeric';
+        waitIn.placeholder='대기(분)';waitIn.disabled=!!viewer;
+        waitIn.value=data.waitMin??'';
+        waitIn.onchange=()=>mutate(key,{waitMin:waitIn.value===''?null:Math.max(0,Math.min(300,Math.round(Number(waitIn.value))))});
+
+        ctrls.append(checks,priSel,waitIn);
+        card.append(ctrls);
+      }
+      listHost.append(card);
+    }
+  }
+  renderList();
+
+  const srcFooter=el('div','detail-source');
+  srcFooter.append(
+    link('공식 어트랙션 안내 ↗','https://tokyo-joypolis.com/attraction/','source-link'),
+    link('공식 캘린더 · 운휴 안내 ↗',JOYPOLIS_OFFICIAL_CALENDAR,'source-link')
+  );
+  body.append(srcFooter);
+}
+
+/* --------------------------------------------------------------------------
    FEATURE #6: TRANSIT PASS VALIDITY & EXTRA FARE MANAGER
    -------------------------------------------------------------------------- */
 function fmtRemaining(min){
@@ -570,7 +792,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
   }
 
   // Coverage Audit across all transit items (strictly separates prepaid tickets vs on-site spend)
-  const allItems=effectiveItems(state).filter(e=>e.category==='transport');
+  const allItems=effectiveItems(state).filter(e=>e.category==='transport'||['d1-12','d2-18'].includes(e.id));
   const activeSubways=passes.filter(p=>p.kind==='subway24'&&p.startedAt).map(p=>passWindow(p,nowMs));
   let extraSubwayYen=0,onSiteSeparateYen=0,prepaidYen=0;
 
@@ -588,7 +810,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
   const table=el('div','pass-audit-list');
 
   for(const e of allItems){
-    const d=BASE_DETAILS[e.id]||{};
+    const d=e.id==='d1-12'?{line:'JR 야마노테선 (신바시 → 닛포리)',price:'약 ¥200 (추정, 택시 제외)'}:BASE_DETAILS[e.id]||{};
     const info=classifyTransitPass(d);
     if(info.type==='none')continue;
     const dayDate=TRIP.days[e.day-1].date;
@@ -598,7 +820,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
     const paidBefore=isPrepaid(state,e.id);
     const coveredByPass=activeSubways.some(w=>w.startMs<=rideMs&&rideMs<w.endMs);
     if(info.type==='subway24'){
-      if(activeSubways.length===0){stateLabel='패스 개시 후 확인';stateCls='neutral'}
+      if(activeSubways.length===0){stateLabel='패스 개시 전 · 미확정';stateCls='neutral'}
       else if(coveredByPass){stateLabel='패스 적용 ✅';stateCls='ok'}
       else{stateLabel=`만료·미포함 (추가 약 ¥${info.fallbackYen||200})`;stateCls='warn';extraSubwayYen+=(info.fallbackYen||200)}
     }else if(info.type==='partial'){
@@ -649,7 +871,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
   const onSiteTotal=extraSubwayYen+onSiteSeparateYen;
   const summaryBar=el('div','total compact-total');
   summaryBar.append(
-    el('small','','현장 추가 교통비 예상 (1인 기준 · 사전 구매 승차권 제외)'),
+    el('small','','현장 추가 교통비 예상 (1인 기준 · 미개시 패스 구간 및 사전 구매권 제외)'),
     el('h2','',`¥${onSiteTotal.toLocaleString('ko-KR')}`),
     el('p','',`현장 별도 노선(JR·유리카모메·리조트라인 등) 약 ¥${onSiteSeparateYen.toLocaleString('ko-KR')} / 지하철 패스 만료분 약 ¥${extraSubwayYen.toLocaleString('ko-KR')} · 사전 구매 제외분(스카이라이너 등) 약 ¥${prepaidYen.toLocaleString('ko-KR')}`)
   );

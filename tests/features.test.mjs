@@ -8,6 +8,7 @@ import {BASE} from '../web/itinerary.js';
 import {BASE_DETAILS} from '../web/details-data.js';
 import {empty,normalize,cleanDetail,mergeDetail,setDetail,effectiveItem,isPrepaid,mixedSegmentBreakdown,parseYenEstimate,passWindow,classifyTransitPass,checkDelayConflicts,range,delay,live,ledger,local,daysTo,current,update,pending,clashes,locked} from '../web/state.js';
 import {DISNEY_PORTS,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from '../web/disney-data.js';
+import {JOYPOLIS_FLOORS,JOYPOLIS_ATTRACTIONS} from '../web/joypolis-data.js';
 import {menuPron} from '../web/phrases.js';
 import {stops} from '../web/maps.js';
 test('all schedules parse, old backups retain edits',()=>{
@@ -381,6 +382,18 @@ test('server sync preserves planB, passes, disney, and prepaid flags',async()=>{
  assert.equal(got.data.passes[0].startedAt,'2027-01-26T07:20');
  assert.equal(got.data.disney['dsc-s'].name,'레이징 스피리츠');
  assert.equal(got.data.prepaid['d1-05'],false);
+});
+test('Joypolis board catalog and state normalize cleanly',()=>{
+ assert.equal(JOYPOLIS_FLOORS.length,3);
+ assert.equal(JOYPOLIS_ATTRACTIONS.length,17);
+ for(const a of JOYPOLIS_ATTRACTIONS){
+  assert.ok(['1F','2F','3F'].includes(a.floor));
+  assert.ok(a.name&&a.jp&&a.type&&a.photoUrl&&a.officialUrl);
+ }
+ assert.equal(JOYPOLIS_ATTRACTIONS.find(a=>a.id==='jp-zerolatency').passport,false);
+ const norm=normalize({...empty(),joypolis:{'jp-halfpipe':{priority:1,done:true,closed:false,waitMin:35,passType:'',passTime:'',target:true,removed:false}}});
+ assert.equal(norm.joypolis['jp-halfpipe'].done,true);
+ assert.equal(norm.joypolis['jp-halfpipe'].waitMin,35);
 });
 
 test('fixed Skyliner times survive bulk delay',()=>{
