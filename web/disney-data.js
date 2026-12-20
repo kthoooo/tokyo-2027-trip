@@ -46,7 +46,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 5분',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'등불 축제로 향하는 보트를 타고 라푼젤의 명장면을 감상하는 로맨틱 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/rapunzel.webp',photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0) · 판타지 스프링스 라푼젤의 숲/타워',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Fantasy_Springs_-_Rapunzel%E2%80%99s_Forest.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/256/'
   },
   {
@@ -126,7 +126,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'관람형',thrill:'없음',audience:'전 연령 (일본어 진행)',duration:'약 15분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'S.S. 콜럼비아호 안에서 바다거북 크러쉬와 실시간 대화하는 시어터.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/turtletalk.webp',photoSource:'Flickr · Keiichi Inoue (CC BY-NC-SA 2.0 · 비상업 개인용) · S.S. 콜럼비아호 내부',photoSourceUrl:'https://www.flickr.com/photos/dreamagicjp/5202111044/',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/246/'
   },
   {
@@ -190,7 +190,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'관람형',thrill:'없음',audience:'전 연령 (일본어 진행)',duration:'약 23분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'3D 영상과 실제 마술 공연이 결합된 지니의 라이브 시어터.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/caravan.webp',photoSource:'주변 구역 참고 사진 (아라비안 코스트) · Wikimedia Commons · othree (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea_(52853566495).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/226/'
   },
   {
@@ -198,7 +198,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'없음',audience:'전 연령',duration:'약 2분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'지니와 낙타 등을 탈 수 있는 2층 구조 회전목마.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/caravan.webp',photoSource:'Wikimedia Commons · othree (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea_(52853566495).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/236/'
   },
   {
@@ -232,7 +232,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'없음',audience:'전 연령',duration:'약 1분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해파리 조개에 타고 실내 천장을 부드럽게 오르내리는 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/mermaidtheater.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Exterior_20130607.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/239/'
   },
   {
@@ -240,7 +240,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'복어 풍선에 매달려 원형으로 회전하는 실내 패밀리 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/flounder.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Flounder%27s_Flying_Fish_Coaster.JPG',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/240/'
   },
   {
@@ -248,7 +248,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해초 컵을 타고 빙글빙글 회전하는 실내 티컵형 라이드.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'./disney/scuttle.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Scuttle%27s_Scooters,_Tokyo_DisneySea_(5886741575).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/241/'
   },
   {
@@ -256,7 +256,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'없음',audience:'전 연령',duration:'자유 관람',
     dpa:false,pp:false,singleRider:false,closed:true,closedPeriod:'2027.01.05–02.15 정기 점검',
     desc:'동굴과 침몰선 등을 탐험하는 실내 어린이 플레이 구역.',
-    photoUrl:'',photoSource:'',photoSourceUrl:'',
+    photoUrl:'https://live.staticflickr.com/102/313624148_52ee94526d_z.jpg',photoSource:'Flickr · sfgamchick (CC BY-NC-ND 2.0 · 원본 무수정 · 비상업 개인용)',photoSourceUrl:'https://www.flickr.com/photos/sfgamchick/313624148/',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/202/'
   },
   {
