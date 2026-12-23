@@ -133,7 +133,7 @@ html.v3-intro-done .cine-bg-img {
   max-width: 1320px !important;
   width: 100% !important;
   margin: 0 auto !important;
-  padding: 0 clamp(28px, 6vw, 84px) clamp(190px, 26vh, 290px) !important;
+  padding: 0 clamp(28px, 6vw, 84px) clamp(240px, 31vh, 340px) !important;
   transform: translate3d(0, calc(var(--hero-p, 0) * -8vh), 0) !important;
 }
 :root:not(.dark) .cine-fg .cine-eyebrow {
@@ -171,11 +171,16 @@ html.v3-intro-done .cine-bg-img {
 :root:not(.dark) .cine-scroll-cue {
   color: #1A2230 !important;
   text-shadow: none !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  bottom: max(22px, env(safe-area-inset-bottom) + 18px) !important;
   z-index: 5 !important;
+}
+@media (min-width: 761px) {
+  :root:not(.dark) .cine-scroll-cue,
+  :root.dark .cine-scroll-cue {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    bottom: max(22px, env(safe-area-inset-bottom) + 18px) !important;
+  }
 }
 :root:not(.dark) .topbar.is-over-hero {
   background: linear-gradient(to bottom, rgba(250, 249, 246, 0.72) 0%, rgba(250, 249, 246, 0.16) 68%, rgba(250, 249, 246, 0) 100%) !important;
@@ -214,10 +219,6 @@ html.v3-intro-done .cine-bg-img {
 :root.dark .cine-scroll-cue {
   color: rgba(247, 245, 240, 0.88) !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  bottom: max(22px, env(safe-area-inset-bottom) + 18px) !important;
   z-index: 5 !important;
 }
 
