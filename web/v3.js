@@ -8,6 +8,7 @@ import {JOYPOLIS_ATTRACTIONS} from './joypolis-data.js';
 import {SHOPPING_ITEMS} from './shopping-data.js';
 import {ledger} from './state.js';
 import {$,element as el,btn,panel,p} from './ui.js';
+import {resolveHeroCover} from './v5.js';
 
 export const V3_CHAPTERS = [
   {
@@ -108,6 +109,7 @@ export function shouldSkipIntro({isTraveling=false}={}){
   if(typeof window==='undefined')return true;
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return true;
   if(location.hash&&location.hash!=='#home')return true;
+  if(location.search&&location.search.includes('event='))return true;
   if(window.scrollY>8)return true;
   if(isTraveling)return true;
   if(safeSessionGet(INTRO_SESSION_KEY)==='1')return true;
@@ -137,28 +139,67 @@ export function playCinematicIntro({force=false,isTraveling=false}={}){
   introTimer=setTimeout(finishIntroNow,1350);
 }
 
-// Smooth 1.4s dual-layer crossfade between time-band covers (never flashes black!)
-export function updateHeroCover(_minute,{isSim=false}={}){
-  const isDark=typeof document!=='undefined'&&document.documentElement.classList.contains('dark');
+// V5.0: Time-band Tokyo cover in 'system' (auto) mode; forced Day/Night on manual light/dark.
+// Loads only the active cover image needed for the current screen, falling back to ./tokyo-cover.jpg.
+export function updateHeroCover(minute,{isSim=false,themeMode='system'}={}){
   const isPortrait=typeof window!=='undefined'&&window.innerWidth<=760&&window.innerHeight>window.innerWidth;
+  const cover=resolveHeroCover(themeMode,minute);
   const imgDay=$('coverImgDay'),imgNight=$('coverImgNight');
   const lbl=$('coverDaypartLabel'),cred=$('coverCreditLink');
-  if(imgDay)imgDay.style.objectPosition=isPortrait?'50% 24%':'50% 34%';
-  if(imgNight)imgNight.style.objectPosition=isPortrait?'50% 24%':'50% 44%';
+  const activeIsDark=typeof document!=='undefined'&&document.documentElement.classList.contains('dark');
+  const useDarkLayer=themeMode==='system'?cover.isDark:activeIsDark;
+
+  const applySrc=(img,c)=>{
+    if(!img||!c)return;
+    const pic=img.closest('picture');
+    const srcEl=pic?.querySelector('source');
+    const wanted=isPortrait?c.mobile:c.desktop;
+    if(srcEl){
+      const nextSet=isPortrait?(c.mobileSrcset||c.mobile):(c.desktopSrcset||'');
+      if(nextSet){if(srcEl.srcset!==nextSet)srcEl.srcset=nextSet;}
+      else{srcEl.srcset=c.mobile;}
+    }
+    if(c.desktopSrcset){
+      if(img.dataset.v5Key!==c.key){
+        img.srcset=c.desktopSrcset;
+        img.src=wanted;
+        img.dataset.v5Key=c.key;
+      }
+    }else if(img.dataset.v5Key!==c.key){
+      img.removeAttribute('srcset');
+      img.src=wanted;
+      img.dataset.v5Key=c.key;
+    }
+    img.onerror=()=>{
+      img.onerror=null;
+      img.removeAttribute('srcset');
+      if(srcEl)srcEl.srcset=c.fallback||'./tokyo-cover.jpg';
+      img.src=c.fallback||'./tokyo-cover.jpg';
+    };
+    img.style.objectPosition=isPortrait?c.posMobile:c.posDesktop;
+  };
+
+  if(useDarkLayer)applySrc(imgNight,cover);
+  else applySrc(imgDay,cover);
+
+  // Sync visual crossfade strictly to active V5.0 cover polarity in auto mode
+  if(typeof document!=='undefined')document.documentElement.dataset.v5Cover=useDarkLayer?'night':'day';
+  const picDay=imgDay?.closest('picture'),picNight=imgNight?.closest('picture');
+  if(picDay&&picNight){
+    picDay.style.opacity=useDarkLayer?'0':'1';
+    picDay.style.zIndex=useDarkLayer?'1':'2';
+    picNight.style.opacity=useDarkLayer?'1':'0';
+    picNight.style.zIndex=useDarkLayer?'2':'1';
+  }
   if(lbl){
     lbl.hidden=!isSim;
-    lbl.textContent=isSim?'실시간 체험 중':(isDark?'도쿄 야경':'맑은 도쿄');
+    lbl.textContent=isSim?`실시간 체험 · ${cover.label}`:cover.label;
   }
   if(cred){
-    if(isDark){
-      cred.textContent='David Kernan · Tokyo Tower Night (CC BY 4.0)';
-      cred.href='https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg';
-    }else{
-      cred.textContent='Daniel L. Lu (dllu) · Tokyo Tower (CC BY-SA 4.0)';
-      cred.href='https://commons.wikimedia.org/wiki/File:Tokyo_Tower_as_seen_from_Mori_Tower.jpg';
-    }
+    cred.textContent=cover.credit;
+    cred.href=cover.creditUrl;
   }
-  return isDark?V3_COVERS.night:V3_COVERS.day;
+  return cover;
 }
 
 // Dynamic Day Accent Theme (DAY 1..4)
@@ -173,8 +214,11 @@ export function applyDayTheme(dayId){
 }
 
 // Scroll-driven Hero Transition (0..1 progress) + Transparent Topbar + Floating Pill Nav Auto-Hide
+let cinematicScrollBound = false;
 export function initCinematicScroll(){
   if(typeof window==='undefined')return;
+  if(cinematicScrollBound)return;
+  cinematicScrollBound=true;
   let ticking=false,lastY=window.scrollY;
   const mobileNav=document.querySelector('.mobile-nav');
   const topbar=document.querySelector('.topbar');

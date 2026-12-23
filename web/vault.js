@@ -1,5 +1,5 @@
 // Feature #3: Local-Only Reservation & Ticket Vault (IndexedDB — NEVER sent to server)
-import {$,element as el,btn,action,panel,appHost,copy,p,say} from './ui.js';
+import {$,element as el,btn,action,link,panel,appHost,copy,p,say} from './ui.js';
 import {TRIP} from './itinerary.js';
 import {openLightbox} from './gallery.js';
 
@@ -205,10 +205,20 @@ function previewAttachment(att,allImages){
   if(lb)lb.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u.url))},{once:true});
 }
 
+const TICKET_GUIDES=[
+  {id:'d1-04',cat:'flight',title:'출국 항공권 · 제주항공',status:'구매 완료',guide:'인천 T1 출국장 수속 · 여권과 모바일/종이 탑승권 지참 (보조배터리 기내 휴대)',purchaseUrl:''},
+  {id:'d4-13',cat:'flight',title:'귀국 항공권 · 에어부산',status:'구매 완료',guide:'나리타 T1 출발(20:00) · 위탁 수하물 체크인 마감 19:10 · 인천 T2 도착(22:30)',purchaseUrl:''},
+  {id:'d1-05',cat:'skyliner',title:'클룩 스카이라이너',status:'사전 구매 완료',guide:'실제 바우처 조건에 따라 공항 제2빌딩역(T2 B1F) 또는 닛포리역 카운터·전용 발매기에서 발권합니다. 예정 열차(22호/67호)는 확정 좌석과 다를 수 있으며, 교환·좌석 조건은 바우처 원문을 우선 확인하세요.',purchaseUrl:'https://www.keisei.co.jp/keisei/tetudou/skyliner/jp/traffic/skyliner_timetable.php',purchaseLabel:'게이세이 공식 안내 ↗'},
+  {id:'d1-12',cat:'hotel',title:'란도르 레지던스 도쿄 그랜드',status:'예약 완료',guide:'비대면 체크인(15:00~) · 사전 이메일로 발송된 현관·객실 보안코드를 확인하세요.',purchaseUrl:'https://www.randor.asia/tokyo-grand',purchaseLabel:'숙소 공식 ↗'},
+  {id:'d2-04',cat:'other',title:'팀랩 보더리스 (아자부다이힐스)',status:'예약 완료',guide:'01.26 09:30 · 가든 플라자 B B1F 입구에서 QR 티켓 스캔 입장 (원본 구매 앱/메일 우선 확인)',purchaseUrl:'https://www.teamlab.art/jp/e/tokyo/',purchaseLabel:'팀랩 공식 ↗'},
+  {id:'d3-06',cat:'disney',title:'도쿄 디즈니씨 1일권',status:'구매 완료',guide:'도쿄 디즈니 리조트 공식 앱에 티켓을 등록해 입장·DPA 확인에 사용하세요.',purchaseUrl:'https://www.tokyodisneyresort.jp/kr/tdr/app/',purchaseLabel:'공식 앱 안내 ↗'},
+  {id:'d1-09',cat:'joypolis',title:'도쿄 조이폴리스 패스포트',status:'구매 완료',guide:'덱스 도쿄 비치 3층 게이트에서 바우처 확인 후 패스포트 교환·입장.',purchaseUrl:'https://tokyo-joypolis.com/floor/',purchaseLabel:'공식 대기시간·지도 ↗'}
+];
+
 export async function openVaultPanel(items,{filterItemId=null,filterCategory='all',onChanged=null}={}){
   const body=appHost('vault','예약 · 티켓 보관함');
   const privacy=el('div','vault-privacy');
-  privacy.append(el('strong','','이 기기 전용 보관'),el('span','','예약번호·QR코드·PDF는 서버나 동행 공유에 절대 전송되지 않으며 오프라인에서도 바로 열립니다.'));
+  privacy.append(el('strong','','이 기기 전용 보관'),el('span','','개인 바우처·예약번호·QR·PDF는 이 기기 브라우저 저장소(IndexedDB)에만 보관되며 서버·공유·캐시에 전송되지 않습니다. 브라우저 데이터 삭제 시 유실될 수 있으니 원본 앱/구매처 링크를 함께 확인하세요.'));
   body.append(privacy);
 
   let vouchers=[];
@@ -250,26 +260,20 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
         el('div','v47-vault-guide-head','주요 예약 증빙 슬롯'),
         el('p','dialog-desc','항목을 누르면 해당 일정이 자동 연결된 등록 창이 열립니다. 모든 파일은 이 기기(IndexedDB)에만 보관됩니다.')
       );
-      const slotDefs=[
-        ['d1-04','flight','출국 항공권','제주항공 · 01.25 08:25 ICN → NRT'],
-        ['d4-13','flight','귀국 항공권','에어부산 · 01.28 20:00 NRT → ICN'],
-        ['d1-05','transport','스카이라이너 승차권','나리타 공항 → 닛포리'],
-        ['d1-12','hotel','란도르 숙소 바우처','3박 체크인 · 출입 코드'],
-        ['d2-04','attraction','팀랩 보더리스','01.26 09:30 예약 완료'],
-        ['d3-06','attraction','도쿄 디즈니씨 입장권','01.27 종일 방문'],
-        ['d1-09','attraction','도쿄 조이폴리스','01.25 14:40 패스포트']
-      ];
       const slotGrid=el('div','v47-vault-slots');
-      for(const [id,cat,title,sub] of slotDefs){
-        const linked=items.find(x=>x.id===id)||null;
-        const slot=btn('','v47-vault-slot',()=>openEditor(null,linked||{id,title,category:cat}));
-        slot.append(
-          el('span','v47-slot-cat',catLabel(cat)),
-          el('strong','v47-slot-title',title),
-          el('small','v47-slot-sub',sub),
-          el('span','v47-slot-cta','＋ 증빙 등록')
+      for(const tg of TICKET_GUIDES){
+        const linked=items.find(x=>x.id===tg.id)||null;
+        const card=el('article','v47-vault-slot v5-ticket-guide-card');
+        card.append(
+          el('span','v47-slot-cat',`${catLabel(tg.cat)} · ${tg.status}`),
+          el('strong','v47-slot-title',tg.title),
+          el('small','v47-slot-sub',tg.guide)
         );
-        slotGrid.append(slot);
+        const foot=el('div','v5-ticket-guide-acts');
+        foot.append(btn('＋ 바우처 등록','button button-primary',()=>openEditor(null,linked||{id:tg.id,title:tg.title,category:tg.cat})));
+        if(tg.purchaseUrl)foot.append(link(tg.purchaseLabel||'공식 확인 ↗',tg.purchaseUrl,'mini-link'));
+        card.append(foot);
+        slotGrid.append(card);
       }
       guideWrap.append(slotGrid);
       body.append(guideWrap);
@@ -296,7 +300,9 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
     if(linkIt)info.append(el('small','vault-linked',`DAY ${linkIt.day} · ${linkIt.time} · ${linkIt.title}`));
     top.append(info);
     const editBtns=el('div','vault-card-actions');
-    editBtns.append(btn('수정','mini-link',()=>openEditor(v,null)));
+    const tg=TICKET_GUIDES.find(x=>x.id===v.itemId);
+    if(tg?.purchaseUrl)editBtns.append(link('구매처 ↗',tg.purchaseUrl,'mini-link'));
+    editBtns.append(btn('수정·교체','mini-link',()=>openEditor(v,null)));
     top.append(editBtns);
     card.append(top);
 
@@ -377,6 +383,17 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
       rec.attachments.forEach((a,i)=>{
         const r=el('div','vault-edit-att-row');
         r.append(el('span','',`${a.mime==='application/pdf'?'PDF':'이미지'} · ${a.name} (${Math.max(1,Math.round((a.blob?.size||0)/1024))}KB)`));
+        r.append(btn('교체','mini-link',()=>{
+          const rep=el('input');rep.type='file';rep.accept='image/*,application/pdf';
+          rep.onchange=()=>{
+            const f=rep.files?.[0];if(!f)return;
+            if(f.size>MAX_FILE_BYTES){say('8MB 이하 파일만 보관할 수 있습니다.');return}
+            if(!f.type.startsWith('image/')&&f.type!=='application/pdf'){say('이미지 또는 PDF만 첨부 가능합니다.');return}
+            rec.attachments[i]={id:'at-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),name:f.name,mime:f.type,blob:f};
+            drawAtts();
+          };
+          rep.click();
+        }));
         r.append(btn('삭제','mini-link danger',()=>{rec.attachments.splice(i,1);drawAtts()}));
         attList.append(r);
       });

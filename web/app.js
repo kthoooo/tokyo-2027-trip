@@ -5,13 +5,15 @@ import {viewer,cachedView,sharing} from './sync.js';
 import {mapPanel,stops} from './maps.js';
 import {money,adjust,saveOffline,forecast,showWeather} from './extras.js';
 import {openDetailSheet,detailSummary,getDetail,getBaseDetail,createDetailEditor,collectMediaUrls} from './detail.js';
-import {deleteMedia} from './gallery.js';
+import {deleteMedia,openLightbox} from './gallery.js';
 import {openVaultPanel} from './vault.js';
 import {openDisneyDashboard,openJoypolisDashboard,openPassPanel} from './features.js';
 import {openShoppingPanel} from './shopping.js';
 import {SHOPPING_ITEMS} from './shopping-data.js';
 import {readPrefs,writePrefs,readSession,writeSession,resolveDark,tokyoDaypart,DAYPART_META,contextPrimaryAction,dDayDisplay,searchAll} from './v2.js';
 import {V3_CHAPTERS,playCinematicIntro,updateHeroCover,applyDayTheme,initCinematicScroll,observeReveals,runThemeTransition,openJourneyEnding} from './v3.js';
+import {EXPANDED_TRANSIT_IDS,computeNextDestination,transitElapsedMinutes,nextDepartureCountdown,googlePlaceSearchUrl,transitEndpoints} from './v5.js';
+import {openPushSettings} from './push-ui.js';
 
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
 const items=()=>effectiveItems(state).filter(e=>e.day===state.tab);
@@ -42,12 +44,15 @@ function store(shared=true){
  if(shared)sync()
 }
 function save(next,remember=true){
- if(viewer)return;
- if(remember){history.push(state);if(history.length>25)history.shift()}
- state=next;store();if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
-render();
-playCinematicIntro({isTraveling:!!tripDay()});
-initCinematicScroll();
+ const opts=typeof remember==='object'&&remember!==null?remember:{remember:!!remember};
+ const doRemember=opts.remember!==false;
+ const skipFullSync=!!opts.skipFullSync;
+ if(viewer&&!skipFullSync)return;
+ if(!viewer&&doRemember){history.push(state);if(history.length>25)history.shift()}
+ state=next;store(!skipFullSync);if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+ render();
+ playCinematicIntro({isTraveling:!!tripDay()});
+ initCinematicScroll();
 }
 function undo(){
  if(history.length){save(history.pop(),false);say('이전 상태로 되돌렸습니다.')}
@@ -85,8 +90,54 @@ function clocks(all){
  $('clock').textContent=local().slice(-5);
  $('daysLeft').textContent=dd.value;
  $('daysLabel').textContent=dd.label;
- // V3: 4-band distinct Tokyo cover with 1.4s dual-layer crossfade
- updateHeroCover(minute,{isSim:!!sim});
+ // V5.0: 4-band Tokyo time photography in auto ('system') mode; manual light/dark override
+ updateHeroCover(minute,{isSim:!!sim,themeMode:prefs.themeMode});
+
+ // V5.0: Home Hero single Liquid Glass Next Destination card (during trip / sim only)
+ const heroNextEl=$('heroNextCard'),cueBtn=$('scrollExploreBtn'),cueLbl=$('scrollExploreLabel');
+ const activeDate=sim?TRIP.days[sim.day-1].date:today();
+ const nextDest=computeNextDestination(all,activeDate,minute);
+ if(heroNextEl&&cueBtn){
+  if(nextDest.phase==='during'){
+   cueBtn.hidden=true;
+   heroNextEl.hidden=false;
+   heroNextEl.replaceChildren();
+   const leftBox=el('div','v5-hn-copy');
+   if(nextDest.dayEnded){
+    leftBox.append(
+     el('span','v5-hn-kicker','오늘 일정 종료'),
+     el('strong','v5-hn-title',nextDest.isLastDay?'도쿄 여행을 마쳤습니다':'다음 날 일정을 확인하세요')
+    );
+    const actBtn=btn(nextDest.isLastDay?'여정 보기':'다음 날 일정 보기','v5-hn-cta',ev=>{
+     ev.stopPropagation();
+     if(nextDest.isLastDay)openJourneyEnding(state,all);
+     else setDay(nextDest.nextDay,true);
+    });
+    heroNextEl.append(leftBox,actBtn);
+    heroNextEl.onclick=()=>nextDest.isLastDay?openJourneyEnding(state,all):setDay(nextDest.nextDay,true);
+   }else if(nextDest.target){
+    leftBox.append(
+     el('span','v5-hn-kicker','다음 목적지'),
+     el('strong','v5-hn-title',nextDest.target.title)
+    );
+    if(nextDest.travelText)leftBox.append(el('span','v5-hn-sub',nextDest.travelText));
+    const q=nextDest.mapQuery||nextDest.target.map||nextDest.target.title;
+    const goMap=el('a','v5-hn-cta','길찾기');
+    goMap.href=googlePlaceSearchUrl(q);goMap.target='_blank';goMap.rel='noopener noreferrer';
+    goMap.onclick=ev=>ev.stopPropagation();
+    heroNextEl.append(leftBox,goMap);
+    heroNextEl.onclick=ev=>{if(ev.target.closest('a,button'))return;openDetail(nextDest.target)};
+   }
+  }else{
+   heroNextEl.hidden=true;
+   cueBtn.hidden=false;
+   if(cueLbl)cueLbl.textContent=nextDest.phase==='after'?'여정 보기':'여정 살펴보기';
+   cueBtn.onclick=()=>nextDest.phase==='after'?openJourneyEnding(state,all):go('journeySummary');
+  }
+ }
+ const heroRect=$('cineHero')?.getBoundingClientRect();
+ const heroCardVisible=!!heroNextEl&&!heroNextEl.hidden&&!!heroRect&&heroRect.bottom>window.innerHeight*0.45;
+ document.documentElement.classList.toggle('v5-hero-card-on-screen',heroCardVisible);
  const pill=$('topTripPill');
  if(pill)pill.textContent=`${dd.value} · DAY ${state.tab} ${TRIP.days[state.tab-1].label}`;
  const majorAll=all.filter(e=>e.category!=='transport');
@@ -115,10 +166,7 @@ function clocks(all){
  // Header kicker + Simulation badge
  const topRow=el('div','live-top-row');
  topRow.append(el('div','live-kicker',(sim?'시뮬레이션 · ':'')+'DAY '+activeDay+' · 도쿄 '+time+' · '+(now?'진행 중':next?'다음 일정':'일정 종료')));
- if(sim)topRow.append(btn('체험 종료','mini-link',()=>{sim=null;simDelay=0;showDone=false;if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
-render();
-playCinematicIntro({isTraveling:!!tripDay()});
-initCinematicScroll();window.scrollTo({top:0,behavior:'smooth'})}));
+ if(sim)topRow.append(btn('체험 종료','mini-link',()=>{sim=null;simDelay=0;showDone=false;render();window.scrollTo({top:0,behavior:'smooth'})}));
  holder.append(topRow);
 
  if(sim){
@@ -288,7 +336,7 @@ function openDetail(e){
   onOpenVault:itemId=>openVaultPanel(effectiveItems(state),{filterItemId:itemId}),
   onOpenDisney:()=>openDisneyDashboard(state,save,{viewer,sim}),
   onOpenJoypolis:()=>openJoypolisDashboard(state,save,{viewer,sim}),
-  onOpenShopping:()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)}),
+  onOpenShopping:()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync}),
   onOpenPasses:()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null})
  });
 }
@@ -381,8 +429,12 @@ function eventCard(e,focus,overlap){
  // Slim Editorial Transit Row (unless in edit mode or custom photo added)
  if(!isMajor&&!customPhotos){
   // V4.7: Signature transit pass styling for flights & Skyliner
- const isSigTransit=e.id==='d1-04'||e.id==='d1-05'||e.id==='d4-11'||e.id==='d4-13';
- const row=el('article','timeline-row transit-item'+(isSigTransit?' is-signature-transit':'')+(done?' completed':'')+(focus?' current':''));
+  const isSigTransit=e.id==='d1-04'||e.id==='d1-05'||e.id==='d4-11'||e.id==='d4-13';
+  const isExpanded=EXPANDED_TRANSIT_IDS.has(e.id)||(prefs.density==='detail')||edit;
+  const activeDate=sim?TRIP.days[sim.day-1].date:today();
+  const activeMin=sim?sim.minute:startMinutes(local().slice(-5));
+  const elapsedInfo=transitElapsedMinutes(e,activeDate,activeMin);
+  const row=el('article','timeline-row transit-item'+(isSigTransit?' is-signature-transit':'')+(isExpanded?' is-v5-expanded':' is-v5-compact')+(done?' completed':'')+(focus?' current':''));
   row.id='event-'+e.id;
   const startT=e.time.split(/[–~-]/)[0];
   const when=el('div','time transit-time',startT);
@@ -400,26 +452,40 @@ function eventCard(e,focus,overlap){
   titleLine.append(el('span','transit-title',e.title));
   if(e._planB)titleLine.append(el('span','planb-badge','플랜 B'));
   const passCls=classifyTransitPass(getDetail(state,e._original||e));
-  if(passCls.type==='subway24')titleLine.append(el('span','pass-inline ok','24시간권'));
-  else if(passCls.type==='separate')titleLine.append(el('span','pass-inline sep','별도 결제'));
-  else if(passCls.type==='partial')titleLine.append(el('span','pass-inline warn','일부 패스'));
-  if(booked(e)||pending(e))titleLine.append(statusDot(e));
+  if(isExpanded){
+   if(passCls.type==='subway24')titleLine.append(el('span','pass-inline ok','24시간권'));
+   else if(passCls.type==='separate')titleLine.append(el('span','pass-inline sep','별도 결제'));
+   else if(passCls.type==='partial')titleLine.append(el('span','pass-inline warn','일부 패스'));
+   if(booked(e)||pending(e))titleLine.append(statusDot(e));
+  }
+  if(elapsedInfo&&!done&&elapsedInfo.elapsedMin>0)titleLine.append(el('span','v5-elapsed-chip',elapsedInfo.label));
   if(overlap)titleLine.append(el('span','status-inline pending','시간 겹침'));
   textWrap.append(titleLine);
   const dTr=getDetail(state,e._original||e);
-  const facts=transitFactsFor(e,dTr,passCls,state.passes);
-  if(facts.line)textWrap.append(el('div','transit-line-name',facts.line));
-  if(facts.odLabel)textWrap.append(el('div','transit-route-od',facts.odLabel));
-  if(facts.rows.length){
-   const kvList=el('dl','transit-meta-rows');
-   for(const [k,v,tone] of facts.rows){
-    const rowEl=el('div','transit-meta-row'+(tone?' '+tone:''));
-    rowEl.append(el('dt','',k),el('dd','',v));
-    kvList.append(rowEl);
+  if(isExpanded){
+   const facts=transitFactsFor(e,dTr,passCls,state.passes);
+   if(facts.line)textWrap.append(el('div','transit-line-name',facts.line));
+   if(facts.odLabel)textWrap.append(el('div','transit-route-od',facts.odLabel));
+   if(facts.rows.length){
+    const kvList=el('dl','transit-meta-rows');
+    for(const [k,v,tone] of facts.rows){
+     const rowEl=el('div','transit-meta-row'+(tone?' '+tone:''));
+     rowEl.append(el('dt','',k),el('dd','',v));
+     kvList.append(rowEl);
+    }
+    textWrap.append(kvList);
    }
-   textWrap.append(kvList);
+   if(e.id==='d3-07'&&dTr.transfer)textWrap.append(el('p','v5-full-transfer',dTr.transfer));
+   if(facts.extraNote)textWrap.append(el('span','transit-sub',facts.extraNote));
+  }else{
+   // V5.0 Basic mode regular transit: ONLY departure station, arrival station, duration
+   const ep=transitEndpoints(e,dTr);
+   const parts=[];
+   if(ep.from&&ep.to)parts.push(`${ep.from} → ${ep.to}`);
+   else if(e.title)parts.push(e.title);
+   if(ep.duration)parts.push(ep.duration);
+   textWrap.append(el('div','v5-transit-minimal',parts.join(' · ')));
   }
-  if(facts.extraNote)textWrap.append(el('span','transit-sub',facts.extraNote));
 
   const right=el('div','transit-right');
   if(edit&&!viewer){
@@ -440,7 +506,11 @@ function eventCard(e,focus,overlap){
  }
 
  // Major Stop Editorial Entry (Food, Cafe, Activity, Shopping, Hotel, Rest)
- const row=el('article','timeline-row major'+(done?' completed':'')+(focus?' current':''));
+ const activeDayForPast=sim?sim.day:tripDay();
+ const activeMinForPast=sim?sim.minute:startMinutes(local().slice(-5));
+ const isPastItem=(activeDayForPast===e.day)&&((()=>{const [,b]=range(e.time);return (b??startMinutes(e.time)+1)<=activeMinForPast})());
+ const isBasic=(prefs.density||'normal')==='normal'&&!edit;
+ const row=el('article','timeline-row major'+(isBasic?' is-v5-basic':'')+(isPastItem?' is-past':'')+(done?' completed':'')+(focus?' current':''));
  row.id='event-'+e.id;
 
  const [startT,endT]=e.time.split(/[–~-]/);
@@ -452,55 +522,65 @@ function eventCard(e,focus,overlap){
  card.tabIndex=0;
  card.setAttribute('role','button');
  card.setAttribute('aria-label',e.title+' 상세 가이드 보기');
- card.addEventListener('click',ev=>{if(ev.target.closest('button,a,input,summary'))return;openDetail(e)});
+ card.addEventListener('click',ev=>{if(ev.target.closest('button,a,input,summary,.card-thumb'))return;openDetail(e)});
  card.addEventListener('keydown',ev=>{if(ev.target!==card)return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openDetail(e)}});
 
  const meta=el('div','event-meta');
  meta.append(el('span','mob-card-time',e.time));
- meta.append(el('span','category',catLabel));
- if(e._planB)meta.append(el('span','planb-badge','플랜 B'));
- if(focus)meta.append(el('span','status-inline current-tag','진행 중'));
- const st=statusDot(e);
- if(st)meta.append(st);
- if(overlap)meta.append(el('span','status-inline pending','시간 겹침'));
+ if(!isBasic){
+  meta.append(el('span','category',catLabel));
+  if(e._planB)meta.append(el('span','planb-badge','플랜 B'));
+  if(focus)meta.append(el('span','status-inline current-tag','진행 중'));
+  const st=statusDot(e);
+  if(st)meta.append(st);
+  if(overlap)meta.append(el('span','status-inline pending','시간 겹침'));
+ }
 
  const body=el('div','event-copy');
  body.append(meta,el('h3','',e.title));
- // V4.7: Enrich terse stub notes (e.g. "해산물 덮밥.") with concise verified summary line without mutating item.note
+ // V5.0 Basic mode: strictly 4 elements (time, place name, small photo, Google Maps '길찾기')
  const dInfo=getDetail(state,e._original||e);
- const rawNote=(e.note||'').trim();
- const isStubNote=rawNote.length>0&&rawNote.length<=12&&rawNote.endsWith('.');
- const displayNote=isStubNote&&dInfo.summary?dInfo.summary.split(/[.。]/)[0].trim():rawNote;
- if(displayNote)body.append(el('p','',displayNote));
- if(e.id==='d3-06'&&!edit){
-  const quick=el('div','event-edit-actions');
-  quick.append(btn('디즈니씨 보드 열기','edit-pill',ev=>{ev.stopPropagation();openDisneyDashboard(state,save,{viewer,sim})}));
-  body.append(quick);
- }
- if(e.id==='d1-09'&&!edit){
-  const quick=el('div','event-edit-actions');
-  quick.append(btn('조이폴리스 보드 열기','edit-pill',ev=>{ev.stopPropagation();openJoypolisDashboard(state,save,{viewer,sim})}));
-  body.append(quick);
- }
- if(e.id==='d2-17'&&!edit){
-  const quick=el('div','event-edit-actions');
-  quick.append(btn('쇼핑 리스트 보기','edit-pill',ev=>{ev.stopPropagation();openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)})}));
-  body.append(quick);
- }
- if(edit&&!viewer){
-  const editBar=el('div','event-edit-actions');
-  const orig=e._original||e;
-  editBar.append(
-   btn('기본 편집','edit-pill',ev=>{ev.stopPropagation();form(orig,'basic')}),
-   btn('상세 · 메뉴','edit-pill',ev=>{ev.stopPropagation();form(orig,'detail')}),
-   btn('사진 ('+info.photoCount+')','edit-pill',ev=>{ev.stopPropagation();form(orig,'photos')})
-  );
-  body.append(editBar);
- }
- // F27: Extra details shown only in 'detail' density mode
- const extraBits=[dInfo.price,dInfo.hours,dInfo.passInfo].filter(Boolean);
- if(extraBits.length){
-  body.append(el('div','event-detail-extra',extraBits.join(' · ')));
+ if(!isBasic){
+  const rawNote=(e.note||'').trim();
+  const isStubNote=rawNote.length>0&&rawNote.length<=12&&rawNote.endsWith('.');
+  const displayNote=isStubNote&&dInfo.summary?dInfo.summary.split(/[.。]/)[0].trim():rawNote;
+  if(displayNote)body.append(el('p','',displayNote));
+  if(e.id==='d3-06'&&!edit){
+   const quick=el('div','event-edit-actions');
+   quick.append(btn('디즈니씨 보드 열기','edit-pill',ev=>{ev.stopPropagation();openDisneyDashboard(state,save,{viewer,sim})}));
+   body.append(quick);
+  }
+  if(e.id==='d1-09'&&!edit){
+   const quick=el('div','event-edit-actions');
+   quick.append(btn('조이폴리스 보드 열기','edit-pill',ev=>{ev.stopPropagation();openJoypolisDashboard(state,save,{viewer,sim})}));
+   body.append(quick);
+  }
+  if(e.id==='d2-17'&&!edit){
+   const quick=el('div','event-edit-actions');
+   quick.append(btn('쇼핑 리스트 보기','edit-pill',ev=>{ev.stopPropagation();openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync})}));
+   body.append(quick);
+  }
+  if(edit&&!viewer){
+   const editBar=el('div','event-edit-actions');
+   const orig=e._original||e;
+   editBar.append(
+    btn('기본 편집','edit-pill',ev=>{ev.stopPropagation();form(orig,'basic')}),
+    btn('상세 · 메뉴','edit-pill',ev=>{ev.stopPropagation();form(orig,'detail')}),
+    btn('사진 ('+info.photoCount+')','edit-pill',ev=>{ev.stopPropagation();form(orig,'photos')})
+   );
+   body.append(editBar);
+  }
+  const extraBits=[dInfo.price,dInfo.hours,dInfo.passInfo].filter(Boolean);
+  if(extraBits.length){
+   body.append(el('div','event-detail-extra',extraBits.join(' · ')));
+  }
+ }else if(e.map||e.title){
+  const mapBtn=el('a','v5-card-dir-btn','길찾기');
+  mapBtn.href=googlePlaceSearchUrl(e.map||e.title);
+  mapBtn.target='_blank';mapBtn.rel='noopener noreferrer';
+  mapBtn.setAttribute('aria-label',e.title+' Google 지도 열기');
+  mapBtn.addEventListener('click',ev=>ev.stopPropagation());
+  body.append(mapBtn);
  }
 
  const rightSide=el('div','event-aside');
@@ -509,8 +589,13 @@ function eventCard(e,focus,overlap){
   const framing=cardPhotoFraming(e);
   const thumb=el('img','card-thumb '+framing.cropClass);
   thumb.src=thumbUrl(thumbPhoto.url,640);
-  thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
+  thumb.alt=e.title;thumb.loading='lazy';thumb.decoding='async';
   thumb.style.objectPosition=framing.objectPosition;
+  thumb.style.cursor='zoom-in';
+  thumb.addEventListener('click',ev=>{
+   ev.stopPropagation();
+   openLightbox([{url:thumbPhoto.url,caption:e.title,source:thumbPhoto.source||'',sourceUrl:thumbPhoto.sourceUrl||''}],0);
+  });
   attachSkeleton(thumb,thumbPhoto.url);
   rightSide.append(thumb);
  }
@@ -666,6 +751,10 @@ function render(animateTimeline=false){
  const pFill=el('div','v43-day-bar-fill');pFill.style.width=pctDay+'%';
  pBar.append(pFill);
  summary.replaceChildren(headWrap,pBar,route);
+ const depCd=nextDepartureCountdown(xs,sim?TRIP.days[sim.day-1].date:today(),minute);
+ if(depCd){
+  summary.append(el('div','v5-next-dep-pill',`${depCd.label} · ${depCd.item.title}`));
+ }
  if(anchors.length)summary.append(el('p','day-anchors','확정 예약 · '+anchors.join('  /  ')));
 
  const pendingDay=xs.filter(pending);
@@ -702,7 +791,8 @@ function render(animateTimeline=false){
   timeline.append(eventCard(e,now?.e.id===e.id,bad.has(e.id)));
  }
  const jBtn=$('jumpNowBtn');
- if(jBtn)jBtn.hidden=!(liveMode&&nowMarkerPlaced&&manualScrolled);
+ const onHeroCard=document.documentElement.classList.contains('v5-hero-card-on-screen');
+ if(jBtn)jBtn.hidden=!(liveMode&&nowMarkerPlaced&&manualScrolled&&!onHeroCard);
  if(!list.length)timeline.append(el('div','empty',filter==='pending'?'이 날짜에는 확인이 필요한 미확정 예약이 없습니다.':'표시할 일정이 없습니다.'));
 
  const waitingAll=all.filter(pending).sort((a,b)=>(a.open||'9').localeCompare(b.open||'9')),confirmed=all.filter(booked);
@@ -840,7 +930,7 @@ function applyThemeMode(mode){
  $('theme').setAttribute('aria-pressed',dark);
  $('theme').setAttribute('aria-label',`화면 테마 전환 (현재: ${mode==='system'?'시스템':mode==='dark'?'다크':'라이트'})`);
  document.querySelector('meta[name=theme-color]').content=dark?'#0B1320':'#FAF9F6';
- updateHeroCover(0,{isSim:!!sim});
+ updateHeroCover(sim?sim.minute:startMinutes(local().slice(-5)),{isSim:!!sim,themeMode:prefs.themeMode});
  document.querySelectorAll('.theme-mode-btn').forEach(b=>{
   b.classList.toggle('active',b.dataset.themeMode===prefs.themeMode);
   b.setAttribute('aria-pressed',String(b.dataset.themeMode===prefs.themeMode));
@@ -877,19 +967,21 @@ initCinematicScroll();
 });
 $('forecast').onclick=showWeather;
 $('expenses').onclick=()=>money(state,save,viewer);
-if($('shoppingNav'))$('shoppingNav').onclick=()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)});
+if($('shoppingNav'))$('shoppingNav').onclick=()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync});
 
 function tools(){
  const menu=$('toolsDialog'),controls=$('toolActions');
  function add(t,fn){controls.append(action(t,()=>{menu.close();fn()}))}
  controls.replaceChildren();
+ add('쇼핑 리스트 (동행 체크)',()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync}));
+ add('경비 및 정산',()=>money(state,save,viewer));
+ add('중요 이동 알림 (푸시)',()=>openPushSettings(effectiveItems(state)));
  add('통합 검색 (Ctrl+K)',openCommandPalette);
  add('인트로 다시 감상',()=>playCinematicIntro({force:true}));
  add('여행 엔딩 기록 보기',()=>openJourneyEnding(state,effectiveItems(state)));
  add('예약 · 티켓 보관함',()=>openVaultPanel(effectiveItems(state)));
  add('디즈니씨 전용 보드',()=>openDisneyDashboard(state,save,{viewer,sim}));
  add('조이폴리스 전용 보드',()=>openJoypolisDashboard(state,save,{viewer,sim}));
- add('쇼핑 리스트 (돈키호테)',()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)}));
  add('교통패스 유효시간',()=>openPassPanel(state,save,{viewer,simMs:sim?Date.parse(TRIP.days[sim.day-1].date+'T'+fmt(sim.minute)+':00+09:00'):null}));
  add(sim?'실시간 체험 종료':'실시간 모드 체험',()=>{if(sim){sim=null;simDelay=0;render()}else startSimulation(state.tab,12*60+15)});
  add('예약 확인 현황',()=>go('reservations'));
@@ -919,7 +1011,7 @@ async function updateOfflineDiagnostics(){
  if(swFail){tEl.textContent='오프라인 준비 실패';dEl.textContent='서비스 워커 등록에 실패했습니다. 다시 준비를 눌러주세요.';return}
  if(!('caches' in window)){tEl.textContent='오프라인 캐시 미지원';dEl.textContent='이 브라우저에서는 오프라인 저장 상태를 확인할 수 없습니다.';return}
  try{
-  const keys=(await caches.keys()).filter(k=>k.startsWith('tokyo-v2-'));
+  const keys=(await caches.keys()).filter(k=>k.startsWith('tokyo-v2-')||k.startsWith('tokyo-v4-')||k.startsWith('tokyo-v5-'));
   let count=0;
   for(const k of keys){const c=await caches.open(k);count+=(await c.keys()).length}
   const at=read('offlineReadyAt');
@@ -962,13 +1054,13 @@ $('importFile').onchange=async()=>{
 };
 $('resetButton').onclick=()=>{if(confirm('일정과 체크 상태를 초기화할까요? 공유 중이면 동행자에게도 반영됩니다.')){filter='all';save({...empty(),expenses:state.expenses,rate:state.rate,shopping:state.shopping||{}});$('toolsDialog').close()}};
 
-// F03: 5-Tab Fixed Mobile Navigation: 홈 / 일정 / 지도 / 경비 / 더보기
+// V5.0: 5-Tab Fixed Mobile Navigation: 홈 / 일정 / 지도 / 티켓 / 더보기
 const nav=document.querySelector('.mobile-nav');
 const navIcons=[
  'M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z',
  'M4 5.5h16v14.5H4Z M4 10h16 M8 3.5v4 M16 3.5v4 M8.5 14h2 M13.5 14h2',
  'M9 4L3.5 6.5v13L9 17l6 2.5 5.5-2.5v-13L15 6.5 9 4Z M9 4v13 M15 6.5v13',
- 'M3.5 7h17v12.5h-17Z M3.5 10.5h17 M15.5 14.5h2.5',
+ 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z M15 6v12',
  'M5 12h.01 M12 12h.01 M19 12h.01'
 ];
 function setMobileNav(idx){
@@ -978,12 +1070,12 @@ function setMobileNav(idx){
   n.setAttribute('aria-current',j===idx?'page':'false');
  });
 }
-['홈','일정','지도','경비','더보기'].forEach((t,i)=>{
+['홈','일정','지도','티켓','더보기'].forEach((t,i)=>{
  const b=btn('',i===0?'selected':'',()=>{
   if(i===0){setMobileNav(0);history.replaceState?.(null,'','#home');window.scrollTo({top:0,behavior:'smooth'})}
   else if(i===1){setMobileNav(1);history.replaceState?.(null,'','#plan');go('plan')}
   else if(i===2){setMobileNav(2);openMapForDay(state.tab)}
-  else if(i===3){setMobileNav(3);$('expenses').click()}
+  else if(i===3){setMobileNav(3);openVaultPanel(effectiveItems(state))}
   else tools();
  });
  if(i===0)b.setAttribute('aria-current','page');
@@ -1013,7 +1105,7 @@ function openCommandPalette(){
  const quickCmds=[
   ...TRIP.days.map(d=>({type:'cmd',title:`DAY ${d.id} · ${d.label} (${d.title})`,meta:'일차 이동',run:()=>setDay(d.id,true)})),
   {type:'cmd',title:'동선 지도 열기',meta:'지도',run:()=>openMapForDay(state.tab)},
-  {type:'cmd',title:'쇼핑 리스트 (돈키호테)',meta:'쇼핑',run:()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)})},
+  {type:'cmd',title:'쇼핑 리스트 (돈키호테)',meta:'쇼핑',run:()=>openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync})},
   {type:'cmd',title:'경비 및 예산',meta:'경비',run:()=>money(state,save,viewer)},
   {type:'cmd',title:'예약 · 티켓 보관함',meta:'보관함',run:()=>openVaultPanel(effectiveItems(state))},
   {type:'cmd',title:'교통패스 유효시간',meta:'교통',run:()=>openPassPanel(state,save,{viewer})},
@@ -1038,7 +1130,7 @@ function openCommandPalette(){
    openDetail(it.item);
    if(prevFilter!=='all')say('검색 결과를 보여주기 위해 필터를 잠시 해제했습니다.');
   }else if(it.type==='shopping'){
-   openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)});
+   openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync});
   }
  };
  const drawList=()=>{
@@ -1110,7 +1202,7 @@ const openAppByKey=k=>{
  if(k==='disney')openDisneyDashboard(state,save,{viewer,sim});
  else if(k==='joypolis')openJoypolisDashboard(state,save,{viewer,sim});
  else if(k==='expenses')money(state,save,viewer);
- else if(k==='shopping')openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)});
+ else if(k==='shopping')openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer),getSyncInfo:()=>sync});
  else if(k==='vault')openVaultPanel(effectiveItems(state));
 };
 setAppSwitchHandler(openAppByKey);
@@ -1129,22 +1221,33 @@ const applyHash=()=>{
 window.addEventListener('hashchange',applyHash);
 window.addEventListener('popstate',applyHash);
 
-// Update Home vs Plan active state & collapsing topbar on scroll when no modal is open
-let scrollTick=false;
+// Update Home vs Plan active state & V5.0 scroll-hide topbar (Day tabs remain sticky!)
+let scrollTick=false,lastScrollY=window.scrollY;
 window.addEventListener('scroll',()=>{
  if(scrollTick||document.querySelector('dialog[open]'))return;
  scrollTick=true;
  requestAnimationFrame(()=>{
   scrollTick=false;
+  const y=window.scrollY;
+  const dy=y-lastScrollY;
   const topbar=document.querySelector('.topbar');
-  if(topbar)topbar.classList.toggle('is-scrolled',window.scrollY>120);
+  if(topbar){
+   topbar.classList.toggle('is-scrolled',y>120);
+   if(y>140&&dy>8)topbar.classList.add('v5-topbar-hidden');
+   else if(dy<-6||y<80)topbar.classList.remove('v5-topbar-hidden');
+  }
+  lastScrollY=y;
   const planTop=$('plan')?.getBoundingClientRect().top??999;
   if(activeNav<2)setMobileNav(planTop<=180?1:0);
+  const heroRect=$('cineHero')?.getBoundingClientRect();
+  const hNext=$('heroNextCard');
+  const onHeroCard=!!hNext&&!hNext.hidden&&!!heroRect&&heroRect.bottom>window.innerHeight*0.45;
+  document.documentElement.classList.toggle('v5-hero-card-on-screen',onHeroCard);
   // F28: Track manual scroll away from '현재' marker
   const nl=document.querySelector('.v2-now-line');
   if(nl){
    const r=nl.getBoundingClientRect();
-   manualScrolled=r.top<-80||r.bottom>window.innerHeight+80;
+   manualScrolled=!onHeroCard&&(r.top<-80||r.bottom>window.innerHeight+80);
    const jb=$('jumpNowBtn');
    if(jb)jb.hidden=!manualScrolled;
   }
@@ -1175,10 +1278,7 @@ sync=sharing(()=>state,data=>{
 });
 function refresh(){
  if(stamp.slice(0,10)!==today()){state.tab=tripDay()||state.tab;showPast=false}
- if(stamp!==local())if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
-render();
-playCinematicIntro({isTraveling:!!tripDay()});
-initCinematicScroll();
+ if(stamp!==local())render();
 }
 setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
 forecast();setInterval(()=>{if(!document.hidden)forecast()},1800000);
@@ -1190,4 +1290,14 @@ function connectivity(){
 }
 $('offline').onclick=tools;connectivity();addEventListener('online',()=>{connectivity();forecast()});addEventListener('offline',connectivity);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{ready=true;swFail=false;write('offlineReadyAt',Date.now());connectivity()}).catch(()=>{swFail=true;connectivity()});
-if(location.hash)setTimeout(applyHash,80);
+// V5.0: Handle notification click & deep-link query (?day=X&event=Y#plan) without jumping unexpectedly
+const bootParams=new URLSearchParams(location.search);
+const bootEventId=bootParams.get('event');
+const bootDay=Number(bootParams.get('day'));
+if(bootEventId){
+ setTimeout(()=>{
+  if([1,2,3,4].includes(bootDay)){state.tab=bootDay;filter='all';showPast=true;render(false);}
+  const target=effectiveItems(state).find(x=>x.id===bootEventId);
+  if(target){go('event-'+target.id);openDetail(target);}
+ },120);
+}else if(location.hash)setTimeout(applyHash,80);

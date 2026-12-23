@@ -287,7 +287,7 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const hBar=el('div','progress-track v47-bh-bar');
   const hFill=el('div','progress-fill');hFill.style.width=pct+'%';hBar.append(hFill);
   hStat.append(hBar);
-  hRight.append(hStat,link('공식 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary v47-bh-btn'));
+  hRight.append(hStat,link('공식 앱 안내 ↗','https://www.tokyodisneyresort.jp/kr/tdr/app/','button button-primary v47-bh-btn'));
   hBody.append(hLeft,hRight);
   hero.append(hImg,hBody);
   body.append(hero);
@@ -580,7 +580,7 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
   const jpBar=el('div','progress-track v47-bh-bar');
   const jpFill=el('div','progress-fill');jpFill.style.width=pct+'%';jpBar.append(jpFill);
   jpStat.append(jpBar);
-  jpRight.append(jpStat,link('공식 캘린더 ↗',JOYPOLIS_OFFICIAL_CALENDAR,'button button-primary v47-bh-btn'));
+  jpRight.append(jpStat,link('공식 대기시간·지도 ↗','https://tokyo-joypolis.com/floor/','button button-primary v47-bh-btn'));
   jpBody.append(jpLeft,jpRight);
   jpHero.append(jpImg,jpBody);
   body.append(jpHero);

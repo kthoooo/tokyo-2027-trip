@@ -43,7 +43,7 @@ export function mapPanel(items,day,onPickDay=null){
  const list=el('div','stoplist');
  side.append(list,leg);
  const xlon=x=>(x.lon+180)/360,ylat=x=>(1-Math.asinh(Math.tan(x.lat*Math.PI/180))/Math.PI)/2;
- let zoom=11,cx=.89,cy=.39,selected=0,hoverIdx=-1,syncing=false;
+ let zoom=11,cx=.89,cy=.39,selected=0,hoverIdx=-1,syncing=false,userPos=null,locStatus='';
  function fit(region=false){
   if(!geo.length)return;
   const group=region?geo.filter(x=>x.lon>138&&x.lon<140):geo;if(!group.length)return;const xs=group.map(xlon),ys=group.map(ylat);
@@ -79,6 +79,17 @@ export function mapPanel(items,day,onPickDay=null){
    }
    mark.style.left=px+'px';mark.style.top=py+'px';mark.title=x.name;mark.setAttribute('aria-label',(i+1)+' '+x.name);map.append(mark);
   });
+  // Local-only live user GPS dot (NEVER uploaded or shared with companions!)
+  if(userPos){
+   const [ux,uy]=pos(userPos);
+   if(ux>=-16&&uy>=-16&&ux<=map.clientWidth+16&&uy<=map.clientHeight+16){
+    const me=el('div','v5-user-gps-dot');
+    me.setAttribute('aria-label','내 현재 위치 (이 기기에서만 표시)');
+    me.title='내 위치 (공유 안 됨)';
+    me.style.left=ux+'px';me.style.top=uy+'px';
+    map.append(me);
+   }
+  }
   map.append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright','attrib'));
  }
  function select(i,focus){
@@ -103,12 +114,27 @@ export function mapPanel(items,day,onPickDay=null){
   sb.onmouseleave=sb.onblur=()=>{hoverIdx=-1;map.querySelectorAll('.pin.hovered').forEach(pin=>pin.classList.remove('hovered'))};
   list.append(sb);
  });
- tools.append(btn('도쿄 중심','mini-link',()=>{fit(true);draw()}),btn('전체 보기','mini-link',()=>{fit();draw()}),...['−','+'].map((s,i)=>btn(s,'mini-link',()=>{zoom=Math.min(17,Math.max(1,zoom+(i?1:-1)));draw()})));
+ const locNote=el('p','dialog-desc v5-gps-note','내 위치는 허용 시 이 기기 지도에만 표시되며 동행과 공유되지 않습니다.');
+ const requestMyLocation=()=>{
+  if(!navigator.geolocation){locNote.textContent='이 브라우저는 위치 확인을 지원하지 않습니다. 동선과 장소 목록은 계속 이용할 수 있습니다.';return}
+  locNote.textContent='현재 위치를 확인하는 중…';
+  navigator.geolocation.getCurrentPosition(posObj=>{
+   userPos={lat:posObj.coords.latitude,lon:posObj.coords.longitude};
+   locStatus='ok';
+   cx=xlon(userPos);cy=ylat(userPos);zoom=Math.max(zoom,13);
+   locNote.textContent='현재 위치가 파란 점으로 표시됩니다 (이 기기 전용 · 공유 안 됨).';
+   draw();
+  },()=>{
+   locStatus='denied';
+   locNote.textContent='위치 접근이 거부되었거나 지연되었습니다. 동선과 장소 목록은 그대로 이용할 수 있습니다.';
+  },{enableHighAccuracy:false,timeout:7000,maximumAge:30000});
+ };
+ tools.append(btn('내 위치','mini-link',requestMyLocation),btn('도쿄 중심','mini-link',()=>{fit(true);draw()}),btn('전체 보기','mini-link',()=>{fit();draw()}),...['−','+'].map((s,i)=>btn(s,'mini-link',()=>{zoom=Math.min(17,Math.max(1,zoom+(i?1:-1)));draw()})));
  let drag;
  map.onpointerdown=e=>{if(!e.target.closest('button,a')){drag=[e.clientX,e.clientY];map.setPointerCapture(e.pointerId)}};
  map.onpointerup=e=>{if(drag){cx-=(e.clientX-drag[0])/(256*2**zoom);cy-=(e.clientY-drag[1])/(256*2**zoom);drag=null;draw()}};
  map.onpointercancel=()=>drag=null;
- b.append(p('번호는 방문 순서입니다. 점선은 권역의 개략적 직선 연결이며 실제 도보·대중교통 경로는 구간별 길찾기에서 확인하세요. 좌표가 없는 장소는 목록에만 표시됩니다.'));
+ b.append(locNote,p('번호는 방문 순서입니다. 점선은 권역의 개략적 직선 연결이며 실제 도보·대중교통 경로는 구간별 길찾기에서 확인하세요. 좌표가 없는 장소는 목록에만 표시됩니다.'));
  if(!pts.length)leg.append(p('지도 검색어나 좌표를 입력한 일정이 없습니다.'));
  fit();fit(true);select(Math.max(0,pts.indexOf(geo.find(x=>x.lon>138&&x.lon<140)||geo[0])),false)
 }

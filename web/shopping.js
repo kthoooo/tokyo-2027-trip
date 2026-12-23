@@ -3,6 +3,7 @@ import {SHOPPING_CATEGORIES,SHOPPING_ITEMS} from './shopping-data.js';
 import {cleanShopping,expense} from './state.js';
 import {openLightbox} from './gallery.js';
 import {readPrefs,writePrefs} from './v2.js';
+import {mergeShoppingChecks} from './v5.js';
 
 const yen=n=>'¥'+Math.round(n).toLocaleString('ko-KR');
 const krw=(n,rate)=>rate>0?'약 '+Math.round(n*rate/100).toLocaleString('ko-KR')+'원':'';
@@ -96,13 +97,63 @@ export function syncShoppingExpense(state){
   return {next:{...state,expenses:nextExp},action:'added',prevYen:0,yen:record.yen,count:bought.length};
 }
 
-export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpenses=null}={}){
+export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpenses=null,getSyncInfo=null}={}){
   const getState=typeof stateOrGetter==='function'?stateOrGetter:()=>stateOrGetter;
   let activeCat='전체';
   let query='';
   let unboughtOnly=false;
   let viewMode=readPrefs().storeMode?'grid':'list';
   let storeMode=!!readPrefs().storeMode;
+  let syncStatus=''; // '' | 'syncing' | 'synced' | 'error'
+  let failedCheck=null; // { itemId, bought }
+  let pollTimer=null;
+
+  const isLinked=()=>!!getSyncInfo?.()?.isLinked?.();
+  const viewHdr=()=>getSyncInfo?.()?.headers?.()||{};
+
+  async function pullChecks({silent=true}={}){
+    if(!isLinked())return;
+    try{
+      const r=await fetch('/api/shopping-checks',{cache:'no-store',headers:viewHdr()});
+      if(!r.ok)throw Error(String(r.status));
+      const data=await r.json();
+      const s=getState();
+      const mergedEntries=mergeShoppingChecks(s.shopping?.entries,data.checks);
+      if(JSON.stringify(mergedEntries)!==JSON.stringify(s.shopping?.entries||{})){
+        save({...s,shopping:cleanShopping({...(s.shopping||{}),entries:mergedEntries})},{skipFullSync:true});
+      }
+      if(!failedCheck)syncStatus='synced';
+      if(!silent&&$('appView')?.dataset?.app==='shopping')render();
+    }catch{
+      if(!silent){syncStatus='error';if($('appView')?.dataset?.app==='shopping')render();}
+    }
+  }
+
+  async function pushSingleCheck(itemId,bought){
+    if(!isLinked())return;
+    syncStatus='syncing';
+    failedCheck=null;
+    try{
+      const r=await fetch('/api/shopping-checks',{
+        method:'POST',
+        cache:'no-store',
+        headers:{'Content-Type':'application/json',...viewHdr()},
+        body:JSON.stringify({itemId,bought})
+      });
+      if(!r.ok)throw Error(String(r.status));
+      const data=await r.json();
+      const s=getState();
+      const mergedEntries=mergeShoppingChecks(s.shopping?.entries,data.checks);
+      save({...s,shopping:cleanShopping({...(s.shopping||{}),entries:mergedEntries})},{skipFullSync:true});
+      syncStatus='synced';
+      failedCheck=null;
+    }catch{
+      syncStatus='error';
+      failedCheck={itemId,bought};
+      say('동기화 대기 중 · 재시도할 수 있습니다.');
+    }
+    if($('appView')?.dataset?.app==='shopping')render();
+  }
 
   function patchShopping(mutator){
     const s=getState();
@@ -232,6 +283,26 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
     if(existingShopExp){
       sum.append(el('div','shop-exp-status',`경비 연동됨 · ${existingShopExp.title} (${yen(existingShopExp.yen)}) · 재반영 시 중복 없이 갱신`));
     }
+    if(isLinked()){
+      const sRow=el('div','v5-shop-sync-bar'+(syncStatus==='error'?' is-error':''));
+      const txt=syncStatus==='error'?'미동기화 · 체크 상태가 이 기기에만 저장되었습니다.'
+        :syncStatus==='syncing'?'동행 쇼핑 체크 동기화 중…'
+        :'동행 쇼핑 체크 실시간 연결됨 (상품별 병합 · 바우처 분리)';
+      sRow.append(el('span','',txt));
+      if(syncStatus==='error'){
+        sRow.append(btn('재시도','mini-link',()=>{
+          if(failedCheck)pushSingleCheck(failedCheck.itemId,failedCheck.bought);
+          else pullChecks({silent:false});
+        }));
+      }else{
+        sRow.append(btn('새로고침','mini-link',()=>pullChecks({silent:false})));
+      }
+      sum.append(sRow);
+    }else{
+      const localRow=el('div','v5-shop-sync-bar is-local');
+      localRow.append(el('span','','동행 미연결 · 이 기기에만 저장됨 (공유 링크 연결 시 상품별 체크 병합)'));
+      sum.append(localRow);
+    }
     const sumBtns=el('div','shop-sum-actions');
     if(!viewer){
       sumBtns.append(action('＋ 상품 추가',()=>renderForm(null),true));
@@ -354,13 +425,16 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
         const chk=el('input');
         chk.type='checkbox';
         chk.checked=it.bought;
-        chk.disabled=!!viewer;
+        // Linked companions can collaboratively toggle ONLY shopping checkboxes!
+        chk.disabled=!!viewer&&!isLinked();
         chk.setAttribute('aria-label',`${it.name} 구매 완료`);
         chk.onchange=()=>{
+          const nextBought=chk.checked;
           patchShopping(cur=>{
             if(!cur.entries[it.id])cur.entries[it.id]={qty:it.qty};
-            cur.entries[it.id].bought=chk.checked;
+            cur.entries[it.id].bought=nextBought;
           });
+          if(isLinked())pushSingleCheck(it.id,nextBought);
           render();
         };
         chkWrap.append(chk);
@@ -502,4 +576,11 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
   }
 
   render();
+  if(isLinked()){
+    pullChecks({silent:false});
+    pollTimer=setInterval(()=>{
+      if($('appView')?.dataset?.app!=='shopping'||$('appView')?.hidden){clearInterval(pollTimer);pollTimer=null;return}
+      if(!document.hidden&&navigator.onLine)pullChecks({silent:false});
+    },12000);
+  }
 }

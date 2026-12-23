@@ -34,10 +34,10 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-9-20261223';
+      var expected='tokyo-v5-0-20261224';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
-        var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
+        var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0||k.indexOf('tokyo-v5-')===0)&&k!==expected});
         if(!stale.length)return;
         Promise.all(stale.map(function(k){return caches.delete(k)})).then(function(){
           if('serviceWorker' in navigator){
@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="./v47.css">
   <link rel="stylesheet" href="./v48-mobile.css">
   <link rel="stylesheet" href="./v49.css">
+  <link rel="stylesheet" href="./v5.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
@@ -99,11 +100,11 @@
     <div class="cine-bg-stage" aria-hidden="true">
       <picture class="cine-picture cine-layer-day">
         <source media="(max-width: 760px) and (orientation: portrait)" srcset="./media/hero-day-v46-mob-1080.webp 1080w, ./media/hero-day-v46-mob-1440.webp 1440w" sizes="100vw">
-        <img id="coverImgDay" class="cine-bg-img cine-layer-day" src="./media/hero-day-v46-2560.webp" srcset="./media/hero-day-v46-1920.webp 1920w, ./media/hero-day-v46-2560.webp 2560w, ./media/hero-day-v46-3840.webp 3840w, ./media/hero-day-v46-5120.webp 5120w" sizes="100vw" alt="맑은 하늘의 도쿄 주간 스카이라인과 도쿄타워" width="3840" height="2160" fetchpriority="high" decoding="async">
+        <img id="coverImgDay" class="cine-bg-img cine-layer-day" data-v5-key="day" src="./media/hero-day-v46-2560.webp" srcset="./media/hero-day-v46-1920.webp 1920w, ./media/hero-day-v46-2560.webp 2560w, ./media/hero-day-v46-3840.webp 3840w, ./media/hero-day-v46-5120.webp 5120w" sizes="100vw" alt="맑은 하늘의 도쿄 주간 스카이라인과 도쿄타워" width="3840" height="2160" fetchpriority="high" decoding="async">
       </picture>
       <picture class="cine-picture cine-layer-night">
-        <source media="(max-width: 760px) and (orientation: portrait)" srcset="./media/hero-night-v46-mob-1080.webp 1080w, ./media/hero-night-v46-mob-1440.webp 1440w" sizes="100vw">
-        <img id="coverImgNight" class="cine-bg-img cine-layer-night" src="./media/hero-night-v46-2560.webp" srcset="./media/hero-night-v46-1920.webp 1920w, ./media/hero-night-v46-2560.webp 2560w, ./media/hero-night-v46-3840.webp 3840w, ./media/hero-night-v46-5120.webp 5120w" sizes="100vw" alt="도쿄 야경 스카이라인과 조명 켜진 도쿄타워" width="3840" height="2160" decoding="async">
+        <source media="(max-width: 760px) and (orientation: portrait)" sizes="100vw">
+        <img id="coverImgNight" class="cine-bg-img cine-layer-night" alt="도쿄 야경 스카이라인과 조명 켜진 도쿄타워" width="3840" height="2160" loading="lazy" decoding="async">
       </picture>
       <div class="cine-reveal-curtain"></div>
     </div>
@@ -119,9 +120,10 @@
       </div>
     </div>
     <button type="button" class="cine-scroll-cue" id="scrollExploreBtn" aria-label="여정 살펴보기로 이동">
-      <span>여정 살펴보기</span>
+      <span id="scrollExploreLabel">여정 살펴보기</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
+    <div id="heroNextCard" class="v5-hero-next" hidden role="region" aria-label="다음 목적지"></div>
   </section>
 
   <main class="shell" id="home">

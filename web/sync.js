@@ -108,5 +108,9 @@ export function sharing(get,apply){
  $('sync').onclick=open;label();
  const refresh=()=>{if(!document.hidden)tick()};
  setInterval(refresh,20000);addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh);refresh();
- return ()=>{if(!viewer&&meta.id){meta.dirty=true;record();label();clearTimeout(timer);timer=setTimeout(()=>tick(),400)}};
+ const markDirty=()=>{if(!viewer&&meta.id){meta.dirty=true;record();label();clearTimeout(timer);timer=setTimeout(()=>tick(),400)}};
+ markDirty.isLinked=()=>!!(viewer||meta.id);
+ markDirty.getShareId=()=>viewer||meta.id||'';
+ markDirty.headers=()=>viewer?{'X-Trip-View':viewer}:{};
+ return markDirty;
 }

@@ -121,6 +121,6 @@ export function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return 
 export const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 export const directions=(q,mode='transit',origin='')=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode='+mode+(origin?'&origin='+encodeURIComponent(origin):'');
 export function paths(e){
- const b=panel('길찾기');b.append(element('h3','panel-place-title',e.title),p(e.map));
- const g=element('div','toolgrid');g.append(link('대중교통 길찾기',directions(e.map),'button button-primary'),link('도보 길찾기',directions(e.map,'walking'),'button button-quiet'),link('Google 지도 열기',mapUrl(e.map),'button button-quiet'),action('주소·상호 복사',()=>copy(e.map)));b.append(g,p('Google 지도에서 현재 위치를 출발지로 연결합니다.'));
+ const b=panel('길찾기');b.append(element('h3','panel-place-title',e.title),p(e.map||''));
+ const g=element('div','toolgrid');g.append(link('Google 지도에서 열기',mapUrl(e.map||e.title),'button button-primary'),action('주소·상호 복사',()=>copy(e.map||e.title)));b.append(g,p('Google 지도에서 해당 장소를 엽니다. 필요 시 지도 앱에서 이동수단을 직접 선택하세요.'));
 }

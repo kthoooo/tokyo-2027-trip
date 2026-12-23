@@ -13,10 +13,10 @@ test('V4 design system wired into HTML, SW, and build auto-hash',()=>{
   assert.ok(fs.existsSync('web/v4.css'));
   assert.ok(html.includes('href="./v4.css"'));
   assert.ok(sw.includes("'./v4.css'"));
-  assert.ok(sw.includes("const cacheKey='tokyo-v4-"));
-  assert.ok(sw.includes("startsWith('tokyo-v4-')"));
-  assert.ok(html.includes("var expected='tokyo-v4-"));
-  assert.ok(build.includes('/tokyo-v4-[\\w-]+/g'));
+  assert.ok(sw.includes("const cacheKey='tokyo-v5-"));
+  assert.ok(sw.includes("startsWith('tokyo-v5-')"));
+  assert.ok(html.includes("var expected='tokyo-v5-"));
+  assert.ok(build.includes('/tokyo-v[45]-[\\w-]+/g'));
   for(const filler of ['YOUR JOURNEY','>CHAPTERS<','OUTBOUND ·','RETURN ·','BASECAMP ·']){
     assert.ok(!html.includes(filler),'filler kicker left in HTML: '+filler);
   }
@@ -61,8 +61,10 @@ test('V4.2 hotel card uses real Randor suite photo and keeps station photo stric
   assert.ok(html.includes('id="coverImgDay"')&&html.includes('id="coverImgNight"'));
   assert.ok(html.includes('<picture class="cine-picture cine-layer-day">'));
   assert.ok(html.includes('(max-width: 760px) and (orientation: portrait)'));
-  assert.ok(html.includes('hero-day-v46-3840.webp 3840w')&&html.includes('hero-night-v46-3840.webp 3840w'));
-  assert.ok(html.includes('hero-day-v46-mob-1440.webp 1440w')&&html.includes('hero-night-v46-mob-1440.webp 1440w'));
+  assert.ok(html.includes('hero-day-v46-3840.webp 3840w'));
+  assert.ok(html.includes('hero-day-v46-mob-1440.webp 1440w'));
+  const v5src=fs.readFileSync('web/v5.js','utf8');
+  assert.ok(v5src.includes('hero-night-v46-3840.webp 3840w')&&v5src.includes('hero-night-v46-mob-1440.webp 1440w'));
 });
 
 test('V4.4 real official food photos (Aona, Ichiyoshi, Minokin) and distinct Mermaid Lagoon WebPs',()=>{
