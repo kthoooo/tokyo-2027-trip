@@ -211,7 +211,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.randor.asia/tokyo-grand',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d1-12-1', 'station', './media/afed07619797.webp', '숙소 최단 JR역인 우구이스다니역 북쪽 개찰구(도보 약 7~8분)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', true)
+      cc('p-d1-12-1', 'station', './media/afed07619797.webp', '[주변 역 접근 안내 · 숙소 사진 아님] 숙소 최단 JR 우구이스다니역 북쪽 개찰구 (도보 약 7~8분)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', false)
     ]
   },
   'd1-13': {

@@ -1,0 +1,77 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {V3_CHAPTERS} from '../web/v3.js';
+import {BASE_DETAILS} from '../web/details-data.js';
+import {foodModesFor} from '../web/phrases.js';
+
+test('V4 design system wired into HTML, SW, and build auto-hash',()=>{
+  const html=fs.readFileSync('web/index.html','utf8');
+  const sw=fs.readFileSync('web/sw.js','utf8');
+  const build=fs.readFileSync('build.mjs','utf8');
+  assert.ok(fs.existsSync('web/v4.css'));
+  assert.ok(html.includes('href="./v4.css"'));
+  assert.ok(sw.includes("'./v4.css'"));
+  assert.ok(sw.includes("const cacheKey='tokyo-v4-"));
+  assert.ok(sw.includes("startsWith('tokyo-v4-')"));
+  assert.ok(html.includes("var expected='tokyo-v4-"));
+  assert.ok(build.includes('/tokyo-v4-[\\w-]+/g'));
+  for(const filler of ['YOUR JOURNEY','>CHAPTERS<','OUTBOUND ·','RETURN ·','BASECAMP ·']){
+    assert.ok(!html.includes(filler),'filler kicker left in HTML: '+filler);
+  }
+});
+
+test('V4 hotel card is honestly imageless and Uguisudani station is demoted from cover',()=>{
+  const html=fs.readFileSync('web/index.html','utf8');
+  assert.ok(html.includes('v3-hotel-card hotel-strip is-imageless'));
+  assert.ok(html.includes('실제 숙소 사진 미등록'));
+  assert.ok(!html.includes('afed07619797.webp'));
+  const hotel=BASE_DETAILS['d1-12'];
+  assert.ok(hotel&&Array.isArray(hotel.photos));
+  const stPhoto=hotel.photos.find(p=>p.id==='p-d1-12-1');
+  assert.ok(stPhoto);
+  assert.equal(stPhoto.cover,false);
+  assert.ok(stPhoto.caption.includes('숙소 사진 아님'));
+});
+
+test('V4 chapter photography uses verified Odaiba sunset and Akihabara Electric Town',()=>{
+  assert.equal(V3_CHAPTERS[0].photo,'./media/ch-day1-odaiba.webp');
+  assert.equal(V3_CHAPTERS[1].photo,'./media/96b60de65e07.webp');
+  assert.equal(V3_CHAPTERS[2].photo,'./media/b0ec1323fbf7.webp');
+  assert.equal(V3_CHAPTERS[3].photo,'./media/ch-day4-akihabara.webp');
+  for(const ch of V3_CHAPTERS){
+    const p='web/'+ch.photo.replace(/^\.\//,'');
+    const st=fs.statSync(p);
+    assert.ok(st.size>10000,'chapter photo unexpectedly small: '+p);
+  }
+});
+
+test('V4 clean day switch (no ViewTransition overlap) and full-workspace sheets',()=>{
+  const app=fs.readFileSync('web/app.js','utf8');
+  const setDayBlock=app.slice(app.indexOf('function setDay('),app.indexOf('function clocks('));
+  assert.ok(!setDayBlock.includes('withTransition('),'setDay must not use overlapping ViewTransition');
+  const features=fs.readFileSync('web/features.js','utf8');
+  const extras=fs.readFileSync('web/extras.js','utf8');
+  const shopping=fs.readFileSync('web/shopping.js','utf8');
+  const ui=fs.readFileSync('web/ui.js','utf8');
+  assert.equal((features.match(/is-workspace-sheet/g)||[]).length,2);
+  assert.ok(extras.includes("classList.add('is-workspace-sheet')"));
+  assert.ok(shopping.includes("'is-workspace-sheet'"));
+  assert.ok(ui.includes("is-workspace-sheet"));
+});
+
+test('V4 restaurant phrase modes exclude AYCE from ramen and flat-price izakaya',()=>{
+  const ramen=foodModesFor({id:'d1-07',title:'라멘 바리오 신바시 본점',category:'food',status:'현장'},BASE_DETAILS['d1-07']);
+  assert.ok(ramen.has('ramen'));
+  assert.ok(!ramen.has('ayce'));
+  assert.ok(!ramen.has('reserved'));
+
+  const tori=foodModesFor({id:'d1-16',title:'토리키조쿠 닛포리점',category:'food',status:'현장 방문'},BASE_DETAILS['d1-16']);
+  assert.ok(tori.has('izakaya'));
+  assert.ok(!tori.has('ayce'));
+  assert.ok(!tori.has('reserved'));
+
+  const uotami=foodModesFor({id:'d1-13',title:'우오타미 닛포리 동쪽 출구역앞점',category:'food',status:'예약 권장'},BASE_DETAILS['d1-13']);
+  assert.ok(uotami.has('ayce'));
+  assert.ok(uotami.has('izakaya'));
+});

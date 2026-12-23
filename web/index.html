@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FAF8F4">
+  <meta name="theme-color" content="#F8F7F4">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="2027년 1월 25–28일 도쿄 여행 저널. 일정, 장소 가이드, 길찾기, 예약과 경비를 한 곳에서.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -24,7 +24,7 @@
         var dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark',dark);
         var tc=document.querySelector('meta[name=theme-color]');
-        if(tc)tc.content=dark?'#090A0D':'#F8F8F6';
+        if(tc)tc.content=dark?'#0A0D12':'#F8F7F4';
         // V3 first-paint deep black navy when fresh session cinematic intro will run
         var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var seen=false;try{seen=sessionStorage.getItem('tokyo-v3-intro-seen')==='1'}catch(e){}
@@ -34,10 +34,10 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v3-20261223-c';
+      var expected='tokyo-v4-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
-        var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0)&&k!==expected});
+        var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
         if(!stale.length)return;
         Promise.all(stale.map(function(k){return caches.delete(k)})).then(function(){
           if('serviceWorker' in navigator){
@@ -53,6 +53,7 @@
   </script>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./v3.css">
+  <link rel="stylesheet" href="./v4.css">
 </head>
 <body>
   <header class="topbar">
@@ -99,8 +100,6 @@
       <p class="cine-sub">겨울의 기록</p>
       <div class="cine-dates">
         <span>2027.01.25 — 01.28</span>
-        <span aria-hidden="true">·</span>
-        <span>3박 4일</span>
         <span class="cine-dday-pill"><strong id="daysLeft">4일</strong> <span id="daysLabel">출발까지</span></span>
       </div>
     </div>
@@ -118,7 +117,6 @@
       <div class="v3-journey" id="journeySummary" data-reveal>
         <div class="v3-journey-head">
           <div>
-            <span class="v3-kicker" id="journeyKicker">YOUR JOURNEY</span>
             <h2 class="v3-journey-title" id="journeyHeading">도쿄에서의&#10;네 번의 하루.</h2>
           </div>
           <div class="v3-journey-meta">
@@ -130,7 +128,7 @@
           <div class="v3-metric">
             <span>여행 기간</span>
             <strong>3박 4일</strong>
-            <small>2027.01.25 — 01.28</small>
+            <small>월 – 목</small>
           </div>
           <div class="v3-metric">
             <span>주요 방문 장소</span>
@@ -153,7 +151,7 @@
       <div class="v3-travel-cards" aria-label="항공편 및 숙소 정보">
         <button type="button" class="v3-pass" id="flightOutCard" data-reveal>
           <div class="v3-pass-top">
-            <span>OUTBOUND · 출국편</span>
+            <span>출국편</span>
             <span class="v3-pass-airline" id="flightOutAirline">제주항공</span>
           </div>
           <div class="v3-pass-route">
@@ -175,7 +173,7 @@
 
         <button type="button" class="v3-pass" id="flightInCard" data-reveal>
           <div class="v3-pass-top">
-            <span>RETURN · 귀국편</span>
+            <span>귀국편</span>
             <span class="v3-pass-airline" id="flightInAirline">에어부산</span>
           </div>
           <div class="v3-pass-route">
@@ -195,13 +193,12 @@
           </div>
         </button>
 
-        <div class="v3-hotel-card hotel-strip" data-reveal>
-          <img class="v3-hotel-bg" src="./media/afed07619797.webp" alt="우구이스다니역 인근 숙소 접근 구역" loading="lazy" decoding="async">
-          <div class="v3-hotel-scrim" aria-hidden="true"></div>
+        <div class="v3-hotel-card hotel-strip is-imageless" data-reveal>
           <div class="v3-hotel-body">
-            <span>BASECAMP · 3 NIGHTS · CHECK-IN 15:00</span>
+            <span>숙소 · 3박 · 체크인 15:00</span>
             <strong id="hotelName">란도르 레지던스 도쿄 그랜드</strong>
             <small>히가시닛포리 · 주방·세탁기 완비 · 체크아웃 10:00</small>
+            <span class="v3-hotel-photo-note">실제 숙소 사진 미등록 · 공식/직접 촬영 사진 등록 가능</span>
             <div class="v3-hotel-actions">
               <button type="button" class="v3-hotel-btn" id="hotelOpenBtn">숙소 상세 가이드</button>
               <a id="hotelMapLink" class="v3-hotel-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Randor+Residence+Tokyo+Grand" target="_blank" rel="noopener noreferrer">지도 ↗</a>
@@ -213,7 +210,6 @@
       <div class="v3-chapters-sec" data-reveal>
         <div class="v3-chapters-head">
           <div>
-            <span class="v3-kicker">CHAPTERS</span>
             <h2>네 개의 하루</h2>
           </div>
         </div>

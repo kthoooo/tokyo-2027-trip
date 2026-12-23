@@ -38,7 +38,7 @@ function getToast(){
 }
 export function panel(t,html=''){
  const toast=$('toast');if(toast&&$('panel').contains(toast))document.body.append(toast);
- $('panel').classList.remove('is-map-split');
+ $('panel').classList.remove('is-map-split','is-workspace-sheet');
  $('panelTitle').textContent=t;const box=$('panelBody');box.innerHTML=html;
  if(!$('panel').open)$('panel').showModal();
  $('panel').scrollTop=0;return box;

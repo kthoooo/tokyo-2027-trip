@@ -1,0 +1,451 @@
+/* ==========================================================================
+   TOKYO 2027 — V4 PREMIUM EXPERIENCE DESIGN SYSTEM
+   Warm Ivory · Midnight Navy · Charcoal · Restrained Tokyo Vermilion
+   Solves all 13 V3 flaws: unobstructed hero tower, vivid natural photo,
+   seamless dissolve, high-contrast sticky header, zero-overlap day swap,
+   imageless architectural hotel card, full-workspace boards, editorial rhythm.
+   ========================================================================== */
+
+:root {
+  --bg: #F8F7F4;
+  --bg-elev: rgba(248, 247, 244, 0.94);
+  --paper: #FFFFFF;
+  --subtle: #F1EFE9;
+  --subtle-hover: #E7E4DC;
+  --ink: #1C1C1E;
+  --ink-2: #3A3A3E;
+  --muted: #636368;
+  --muted-2: #727277;
+  --line: rgba(28, 28, 30, 0.08);
+  --line-strong: rgba(28, 28, 30, 0.16);
+  --accent: #C73E37;
+  --accent-text: #A82E28;
+  --accent-soft: rgba(199, 62, 55, 0.09);
+  --ok: #2D6A4F;
+  --ok-bg: #EBF4EF;
+  --amber: #8A5A12;
+  --amber-bg: #FAF1DE;
+  --visit: #2E4D6B;
+  --visit-bg: #ECF1F6;
+  --shadow-soft: 0 2px 12px rgba(15, 18, 24, 0.04);
+  --shadow-float: 0 12px 32px rgba(15, 18, 24, 0.12);
+}
+
+:root.dark {
+  --bg: #0A0D12;
+  --bg-elev: rgba(10, 13, 18, 0.94);
+  --paper: #12161E;
+  --subtle: #1A202B;
+  --subtle-hover: #232B39;
+  --ink: #F2F1ED;
+  --ink-2: #D1D3D8;
+  --muted: #9BA1AD;
+  --muted-2: #868C98;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #E85D54;
+  --accent-text: #F47A72;
+  --accent-soft: rgba(232, 93, 84, 0.15);
+  --ok: #7EC7A0;
+  --ok-bg: rgba(45, 106, 79, 0.22);
+  --amber: #F0C475;
+  --amber-bg: rgba(138, 90, 18, 0.22);
+  --visit: #9BC2E6;
+  --visit-bg: rgba(46, 77, 107, 0.24);
+  --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.48);
+}
+
+/* ==========================================================================
+   1. HIGH-CONTRAST HEADER (Crisp over photo AND crisp over scrolled body!)
+   ========================================================================== */
+.topbar {
+  background: var(--bg-elev) !important;
+  border-bottom: 1px solid var(--line-strong) !important;
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.04);
+  color: var(--ink) !important;
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+.topbar .brand-word,
+.topbar .desktop-nav :is(a, button),
+.topbar .icon-btn,
+.topbar .top-meta-btn {
+  color: var(--ink) !important;
+  font-weight: 500;
+}
+.topbar.is-over-hero {
+  background: linear-gradient(to bottom, rgba(10, 13, 18, 0.68) 0%, rgba(10, 13, 18, 0.26) 72%, rgba(10, 13, 18, 0) 100%) !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.topbar.is-over-hero .brand-word,
+.topbar.is-over-hero .desktop-nav :is(a, button),
+.topbar.is-over-hero .icon-btn,
+.topbar.is-over-hero .top-meta-btn {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.topbar.is-over-hero .top-meta-btn,
+.topbar.is-over-hero .icon-btn {
+  background: rgba(10, 13, 18, 0.38) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  text-shadow: none;
+}
+.topbar.is-scrolled .desktop-nav :is(a, button),
+.topbar.is-scrolled .brand-word {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+}
+.topbar.is-scrolled .top-meta-btn,
+.topbar.is-scrolled .icon-btn {
+  background: var(--subtle) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+/* ==========================================================================
+   2. VIVID, UNOBSTRUCTED FULLSCREEN HERO (Tokyo Tower Clear on Right-Center!)
+   ========================================================================== */
+.cine-hero {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  background: #0A0D12;
+  min-height: 100svh;
+  height: 100svh;
+}
+/* Clean, natural photo — NO muddy global grey/dark wash! */
+.cine-scrim {
+  background:
+    linear-gradient(to right, rgba(10, 13, 18, 0.56) 0%, rgba(10, 13, 18, 0.20) 42%, rgba(10, 13, 18, 0.04) 70%),
+    linear-gradient(to top, rgba(10, 13, 18, 0.62) 0%, rgba(10, 13, 18, 0.14) 38%, rgba(10, 13, 18, 0.22) 100%) !important;
+}
+@media (max-width: 760px) {
+  .cine-scrim {
+    background:
+      linear-gradient(to top, rgba(10, 13, 18, 0.72) 0%, rgba(10, 13, 18, 0.16) 48%, rgba(10, 13, 18, 0.24) 100%) !important;
+  }
+}
+/* Seamless, color-matched bottom edge dissolve into Warm Ivory / Midnight Navy */
+.cine-bottom-fade {
+  height: clamp(84px, 14vh, 148px) !important;
+  bottom: -1px !important;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 28%, transparent) 42%,
+    color-mix(in srgb, var(--bg) 78%, transparent) 78%,
+    var(--bg) 100%
+  ) !important;
+  opacity: 1 !important;
+}
+/* Asymmetric editorial foreground: lower-left keeps Tokyo Tower 100% unobstructed! */
+.cine-fg {
+  text-align: left !important;
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(24px, 6vw, 72px) clamp(92px, 14vh, 132px) !important;
+}
+.cine-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 10px;
+}
+.cine-title {
+  font-size: clamp(4rem, 13vw, 8.75rem) !important;
+  font-weight: 700 !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.04em !important;
+  color: #FFFFFF;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.30) !important;
+}
+.cine-sub {
+  margin: 12px 0 0 !important;
+  font-size: clamp(1rem, 2.2vw, 1.375rem) !important;
+  font-weight: 400 !important;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+.cine-dates {
+  justify-content: flex-start !important;
+  margin-top: 12px !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.90);
+}
+.cine-dday-pill {
+  background: rgba(10, 13, 18, 0.48) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+.cine-scroll-cue {
+  left: auto !important;
+  right: clamp(20px, 5vw, 64px) !important;
+  transform: none !important;
+  bottom: max(28px, env(safe-area-inset-bottom) + 18px) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .cine-fg {
+    padding: 0 24px max(108px, env(safe-area-inset-bottom) + 96px) !important;
+  }
+  .cine-scroll-cue {
+    left: 24px !important;
+    right: auto !important;
+    bottom: max(22px, env(safe-area-inset-bottom) + 14px) !important;
+    flex-direction: row !important;
+    padding: 8px 0 !important;
+  }
+}
+
+/* Faster, crisp 1.45s intro choreography */
+html.v3-intro-playing .cine-bg-img.is-visible {
+  animation-duration: 950ms !important;
+  animation-delay: 240ms !important;
+}
+html.v3-intro-playing .cine-reveal-curtain {
+  animation-duration: 950ms !important;
+  animation-delay: 260ms !important;
+}
+html.v3-intro-playing .cine-sub { animation-delay: 720ms !important; }
+html.v3-intro-playing .cine-dates { animation-delay: 820ms !important; }
+html.v3-intro-playing .cine-daypart-chip,
+html.v3-intro-playing .cine-scroll-cue { animation-delay: 980ms !important; }
+html.v3-intro-playing .topbar { animation-delay: 980ms !important; }
+
+/* ==========================================================================
+   3. REFINED SUMMARY, BOARDING PASSES & IMAGELESS ARCHITECTURAL HOTEL CARD
+   ========================================================================== */
+.v3-journey {
+  padding: clamp(44px, 7vw, 72px) 0 clamp(24px, 4vw, 40px) !important;
+  gap: 20px !important;
+}
+.v3-journey-title {
+  font-size: clamp(1.75rem, 4.5vw, 2.75rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+}
+.v3-metrics {
+  padding: 20px 0 !important;
+}
+.v3-metric strong {
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem) !important;
+  font-weight: 600 !important;
+}
+.v3-metric:first-child strong {
+  font-size: clamp(1.5rem, 3vw, 2rem) !important;
+}
+.v3-pass {
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-soft);
+}
+.v3-pass::before, .v3-pass::after { display: none; }
+
+/* Architectural Imageless Hotel Card (NO misattributed train station photo!) */
+.v3-hotel-card.is-imageless,
+.v3-hotel-card.hotel-strip.is-imageless {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: var(--shadow-soft);
+  justify-content: space-between !important;
+  padding: 22px 24px !important;
+}
+.v3-hotel-card.is-imageless .v3-hotel-body {
+  padding: 0 !important;
+  height: 100%;
+  justify-content: space-between;
+}
+.v3-hotel-card.is-imageless .v3-hotel-body span {
+  color: var(--muted) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+}
+.v3-hotel-card.is-imageless .v3-hotel-body strong {
+  color: var(--ink) !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+}
+.v3-hotel-card.is-imageless .v3-hotel-body small {
+  color: var(--muted) !important;
+}
+.v3-hotel-photo-note {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted-2);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--subtle);
+  width: fit-content;
+}
+.v3-hotel-card.is-imageless .v3-hotel-btn {
+  background: var(--subtle) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.v3-hotel-card.is-imageless .v3-hotel-btn:hover {
+  background: var(--subtle-hover) !important;
+}
+
+/* ==========================================================================
+   4. UNIFIED 4-DAY CHAPTER PHOTOGRAPHY (Color-harmonized & Crisp Akihabara!)
+   ========================================================================== */
+.v3-chapter {
+  border-radius: 22px !important;
+}
+.v3-chapter img {
+  filter: saturate(0.88) contrast(1.04) brightness(0.95);
+}
+.v3-chapter-tagline {
+  font-weight: 600 !important;
+}
+.v3-chapter::after {
+  background: linear-gradient(to top, rgba(10, 13, 18, 0.88) 0%, rgba(10, 13, 18, 0.36) 50%, rgba(10, 13, 18, 0.08) 100%) !important;
+}
+
+/* ==========================================================================
+   5. EDITORIAL TIMELINE (Matches Hero Craft, Zero-Overlap Day Switch!)
+   ========================================================================== */
+#timeline.day-swap {
+  animation: v4CleanSwap 190ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes v4CleanSwap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.timeline-row.major .event {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-soft);
+}
+.timeline-row.major .event h3 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.timeline-row.transit-item .transit-bar {
+  background: transparent;
+  border-color: transparent;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 0;
+  padding: 10px 8px;
+}
+.timeline-row.transit-item .transit-bar:hover {
+  background: var(--subtle);
+  border-radius: 10px;
+}
+.card-thumb {
+  border-radius: 12px !important;
+  object-fit: cover;
+}
+/* Slim sticky day switcher inside #plan (distinct from visual chapter overview!) */
+.day-sticky {
+  background: var(--bg-elev) !important;
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   6. DEDICATED FULL-WORKSPACE VIEWS (DisneySea · Joypolis · Budget · Shopping)
+   No longer trapped inside narrow 560px popups!
+   ========================================================================== */
+dialog#panel.is-workspace-sheet {
+  width: min(1180px, 95vw) !important;
+  max-width: 95vw !important;
+  height: min(92dvh, 960px) !important;
+  max-height: 92dvh !important;
+  border-radius: 26px !important;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float);
+}
+dialog#panel.is-workspace-sheet .dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px;
+}
+dialog#panel.is-workspace-sheet #panelBody {
+  padding: 20px 24px 36px;
+}
+@media (min-width: 900px) {
+  dialog#panel.is-workspace-sheet .disney-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  dialog#panel.is-workspace-sheet .shop-list:not(.is-grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  dialog#panel.is-workspace-sheet .shop-list.is-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  dialog#panel.is-workspace-sheet {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+  }
+  dialog#panel.is-workspace-sheet .dialog-head {
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+  }
+  dialog#panel.is-workspace-sheet #panelBody {
+    padding: 14px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Balanced typography & remove visual noise in workspace sheets */
+.v3-board-hero {
+  border-radius: 20px !important;
+  padding: 28px 24px !important;
+}
+
+/* Crisp mobile bottom navigation legibility over photography & chapters */
+.mobile-nav {
+  background: rgba(248, 247, 244, 0.94) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 8px 28px rgba(15, 18, 24, 0.14) !important;
+}
+:root.dark .mobile-nav {
+  background: rgba(14, 18, 25, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+.v3-chapters-sec {
+  padding-bottom: 12px;
+}
+.v3-board-hero strong {
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+.v3-board-hero img {
+  opacity: 0.56 !important;
+}
+/* Calm settlement summary when zero */
+.total small {
+  font-weight: 500;
+  color: var(--muted);
+}
+.total h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}

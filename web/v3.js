@@ -13,25 +13,25 @@ export const V3_CHAPTERS = [
   {
     day: 1, num: '01',
     tagline: '여행의 시작',
-    photo: './media/8683fdfa4a34.webp',
-    photoPos: '50% 45%',
+    photo: './media/ch-day1-odaiba.webp',
+    photoPos: '50% 52%',
     accent: '#D88054',
-    accentText: '#B85F32',
+    accentText: '#A85428',
     accentDark: '#F09A6E'
   },
   {
     day: 2, num: '02',
     tagline: '도쿄의 한가운데',
-    photo: './media/2d076dddc16b.webp',
-    photoPos: '50% 40%',
-    accent: '#D9473F',
-    accentText: '#BD342C',
-    accentDark: '#FF625A'
+    photo: './media/96b60de65e07.webp',
+    photoPos: '50% 50%',
+    accent: '#C73E37',
+    accentText: '#A82E28',
+    accentDark: '#E85D54'
   },
   {
     day: 3, num: '03',
     tagline: '현실을 벗어나는 하루',
-    photo: './disney/soaring.webp',
+    photo: './media/b0ec1323fbf7.webp',
     photoPos: '50% 42%',
     accent: '#3177B8',
     accentText: '#24609A',
@@ -40,7 +40,7 @@ export const V3_CHAPTERS = [
   {
     day: 4, num: '04',
     tagline: '다시, 일상으로',
-    photo: './media/1cfc393aafc2.webp',
+    photo: './media/ch-day4-akihabara.webp',
     photoPos: '50% 48%',
     accent: '#6876AF',
     accentText: '#515E96',
@@ -62,32 +62,32 @@ export const V3_COVERS = {
   sunrise:{
     label:'새벽의 도쿄',
     src:'./media/cover-sunrise.webp',
-    posDesktop:'50% 45%',
-    posMobile:'48% 42%',
+    posDesktop:'62% 48%',
+    posMobile:'60% 46%',
     credit:'Dawn · Wikimedia Commons (CC BY-SA 3.0)',
     creditUrl:'https://commons.wikimedia.org/wiki/File:Dawn_(134990251).jpeg'
   },
   day:{
     label:'낮의 도쿄',
     src:'./tokyo-cover.jpg',
-    posDesktop:'50% 50%',
-    posMobile:'52% 48%',
+    posDesktop:'62% 50%',
+    posMobile:'62% 48%',
     credit:'Cover Photo ANA',
     creditUrl:'https://www.ana.co.jp/ja/ca/japan-travel-planner/recommendation/itinerary7/'
   },
   sunset:{
     label:'석양의 도쿄',
     src:'./media/cover-sunset.webp',
-    posDesktop:'50% 52%',
-    posMobile:'46% 50%',
+    posDesktop:'58% 48%',
+    posMobile:'33% 46%',
     credit:'David Kernan · Wikimedia Commons (CC BY 4.0)',
     creditUrl:'https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg'
   },
   night:{
     label:'밤의 도쿄',
     src:'./media/cover-night.webp',
-    posDesktop:'50% 54%',
-    posMobile:'66% 52%',
+    posDesktop:'68% 52%',
+    posMobile:'62% 48%',
     credit:'David Kernan · Wikimedia Commons (CC BY 4.0)',
     creditUrl:'https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan_(Night).jpg'
   }
@@ -129,8 +129,8 @@ export function playCinematicIntro({force=false,isTraveling=false}={}){
   void document.documentElement.offsetWidth;
   document.documentElement.classList.add('v3-intro-playing');
   if(force)window.scrollTo({top:0,behavior:'auto'});
-  // Auto-settle after 2.05s choreography (never blocks scroll!)
-  introTimer=setTimeout(finishIntroNow,2050);
+  // Auto-settle after 1.5s crisp choreography (never blocks scroll!)
+  introTimer=setTimeout(finishIntroNow,1500);
 }
 
 // Smooth 1.4s dual-layer crossfade between time-band covers (never flashes black!)

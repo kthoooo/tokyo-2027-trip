@@ -229,6 +229,7 @@ function readDisneyEntry(tracker,attr){
 
 export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const body=panel('도쿄 디즈니씨 보드');
+  $('panel').classList.add('is-workspace-sheet');
   const tracker=state.disney||{};
 
   const nowStr=local();
@@ -536,6 +537,7 @@ function readJoypolisEntry(tracker,attr){
 
 export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
   const body=panel('도쿄 조이폴리스 보드');
+  $('panel').classList.add('is-workspace-sheet');
   const tracker=state.joypolis||{};
 
   const nowStr=local();

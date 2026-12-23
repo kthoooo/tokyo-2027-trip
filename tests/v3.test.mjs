@@ -21,7 +21,7 @@ test('V3 4-band Tokyo time photography exact boundaries (05:00 / 08:00 / 16:00 /
 
 test('V3 4-day magazine chapters and dynamic day accent colors exist and match real assets',()=>{
   assert.equal(V3_CHAPTERS.length,4);
-  assert.deepEqual(V3_CHAPTERS.map(c=>c.accent),['#D88054','#D9473F','#3177B8','#6876AF']);
+  assert.deepEqual(V3_CHAPTERS.map(c=>c.accent),['#D88054','#C73E37','#3177B8','#6876AF']);
   for(const ch of V3_CHAPTERS){
     assert.ok(fs.existsSync('web/'+ch.photo.replace(/^\.\//,'')),'missing chapter photo: '+ch.photo);
   }

@@ -3,13 +3,13 @@ import {$,element as el,btn,copy,say} from './ui.js';
 
 const PHRASES = {
   food: [
-    {label:'예약 확인',ko:'예약했습니다. 2명입니다.',jp:'予約しています。2名です。',pron:'요야쿠 시테 이마스. 니메이데스.'},
-    {label:'무한리필 주문',ko:'음식·주류 무한리필 코스 2인분으로 부탁드립니다.',jp:'食べ飲み放題コースを2名分お願いします。',pron:'타베노미호다이 코스오 니메이분 오네가이시마스.'},
-    {label:'생맥주·사시미 추가',ko:'생맥주와 사시미 옵션도 2인분 추가해 주세요.',jp:'生ビールとお刺身のオプションも2名分追加してください。',pron:'나마비루토 오사시미노 오푸숀모 니메이분 츠이카시테 쿠다사이.'},
-    {label:'금연석 요청',ko:'금연석으로 부탁드립니다.',jp:'禁煙席をお願いします。',pron:'킨엔세키오 오네가이시마스.'},
-    {label:'추천 메뉴 문의',ko:'이 가게에서 추천하는 메뉴가 무엇인가요?',jp:'このお店のおすすめメニューは何ですか？',pron:'코노 오미세노 오스스메 메뉴와 난데스카?'},
-    {label:'치즈 제외 요청',ko:'치즈는 빼고 만들어 주세요.',jp:'チーズ抜きでお願いします。',pron:'치즈 누키데 오네가이시마스.'},
-    {label:'계산 요청',ko:'계산 부탁드립니다.',jp:'お会計をお願いします。',pron:'오카이케이오 오네가이시마스.'}
+    {label:'예약 확인',ko:'예약했습니다. 2명입니다.',jp:'予約しています。2名です。',pron:'요야쿠 시테 이마스. 니메이데스.',modes:['reserved']},
+    {label:'무한리필 주문',ko:'음식·주류 무한리필 코스 2인분으로 부탁드립니다.',jp:'食べ飲み放題コースを2名分お願いします。',pron:'타베노미호다이 코스오 니메이분 오네가이시마스.',modes:['ayce']},
+    {label:'생맥주·사시미 추가',ko:'생맥주와 사시미 옵션도 2인분 추가해 주세요.',jp:'生ビールとお刺身のオプションも2名分追加してください。',pron:'나마비루토 오사시미노 오푸숀모 니메이분 츠이카시테 쿠다사이.',modes:['ayce']},
+    {label:'금연석 요청',ko:'금연석으로 부탁드립니다.',jp:'禁煙席をお願いします。',pron:'킨엔세키오 오네가이시마스.',modes:['general','izakaya','ayce','sushi','yakiniku']},
+    {label:'추천 메뉴 문의',ko:'이 가게에서 추천하는 메뉴가 무엇인가요?',jp:'このお店のおすすめメニューは何ですか？',pron:'코노 오미세노 오스스메 메뉴와 난데스카?',modes:['general','ramen','cafe','izakaya','ayce','sushi','yakiniku']},
+    {label:'치즈 제외 요청',ko:'치즈는 빼고 만들어 주세요.',jp:'チーズ抜きでお願いします。',pron:'치즈 누키데 오네가이시마스.',modes:['general','sushi','ayce','cafe']},
+    {label:'계산 요청',ko:'계산 부탁드립니다.',jp:'お会計をお願いします。',pron:'오카이케이오 오네가이시마스.',modes:['general','ramen','cafe','izakaya','ayce','sushi','yakiniku']}
   ],
   transport: [
     {label:'목적지·승강장 문의',ko:'이 열차가 목적지 역에 가나요? 몇 번 승강장인가요?',jp:'この電車は目的の駅に行きますか？何番線ですか？',pron:'코노 덴샤와 모쿠테키노 에키니 이키마스카? 난반센데스카?'},
@@ -137,10 +137,30 @@ export function openPhraseFullscreen(phrase){
   if(!dlg.open)dlg.showModal();
 }
 
+export function foodModesFor(item,detail){
+  const id=item?.id||'';
+  const title=String(item?.title||'');
+  const txt=`${title} ${detail?.summary||''} ${detail?.signature||''}`;
+  const modes=new Set();
+  if(['예약 완료','예약 전','예약 미확인'].includes(item?.status))modes.add('reserved');
+  if(id==='d1-13'||/무한리필|食べ飲み放題/.test(txt)){modes.add('ayce');modes.add('izakaya');}
+  else if(id==='d1-16'||/야키토리|이자카야/.test(txt))modes.add('izakaya');
+  else if(item?.category==='cafe'||/카페|말차|푸딩/.test(txt))modes.add('cafe');
+  else if(/라멘|소바/.test(txt))modes.add('ramen');
+  else if(/스시|쿠라스시|초밥/.test(txt))modes.add('sushi');
+  else if(/와규|야키니쿠|이치반테이/.test(txt))modes.add('yakiniku');
+  else modes.add('general');
+  return modes;
+}
+
 export function renderPhrasesSection(item,detail){
   const baseKey=categoryKeyFor(item.category,detail?.kind);
   const menuItems=detail?.kind==='food'?menuOrderPhrases(detail.menus):[];
-  const list=baseKey?PHRASES[baseKey]:[];
+  let list=baseKey?PHRASES[baseKey]:[];
+  if(baseKey==='food'){
+    const modes=foodModesFor(item,detail);
+    list=list.filter(ph=>!ph.modes||ph.modes.some(m=>modes.has(m)));
+  }
   if(!list.length&&!menuItems.length)return null;
 
   const sec=el('section','guide-section phrase-section');

@@ -65,9 +65,7 @@ function setDay(id,scrollToPlan=false){
    writeSession({anchors});
   }
  }
- withTransition(()=>{
-  state.tab=id;filter='all';showPast=false;store(false);render(changed);
- });
+ state.tab=id;filter='all';showPast=false;store(false);render(changed);
  if(scrollToPlan)go('plan');
  else if(changed){
   const savedAnchor=readSession().anchors?.[id];
