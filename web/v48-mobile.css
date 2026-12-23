@@ -1,0 +1,829 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.8 MOBILE UI/UX COMPLETE REDESIGN (<= 760px ONLY)
+   - Desktop (>= 761px) 100% preserved untouched!
+   - Full-width mobile timeline: removes left time/rail column
+   - Card layout: horizontal time + meta + 44px check on top,
+     title -> wide 16:9 photo -> full-width 2-3 line body underneath
+   - Typography: 16px body, 18-22px titles, 13-14px secondary, lh 1.55, keep-all
+   - Docked slim iOS tab bar with safe-area & guaranteed 44x44px touch targets
+   - Unified mobile polish across Detail, Shopping, Expenses, Map, Disney, Joypolis
+   - Tested widths: 320px, 375px, 390px, 393px, 430px
+   ========================================================================== */
+
+/* Hide mobile-only horizontal time chips on desktop/tablet (> 760px) */
+.mob-card-time {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* ------------------------------------------------------------------------
+     1. GLOBAL MOBILE TYPOGRAPHY & KOREAN LINE-BREAK SAFETY
+     ------------------------------------------------------------------------ */
+  html, body {
+    overflow-x: clip;
+  }
+  body {
+    font-size: 16px;
+    line-height: 1.58;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3, h4, p, li, span, strong, small, label, button, a {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  input, select, textarea {
+    font-size: 16px !important; /* Prevent iOS Safari auto-zoom */
+    line-height: 1.4;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. MOBILE NAVIGATION: COMPACT HEADER, SLIM DAY TABS, DOCKED BOTTOM BAR
+     ------------------------------------------------------------------------ */
+  .topbar {
+    height: auto !important;
+    min-height: 52px;
+    padding-top: env(safe-area-inset-top) !important;
+  }
+  .topbar .top-inner {
+    min-height: 52px !important;
+    padding: 0 12px !important;
+    gap: 6px !important;
+  }
+  .topbar .brand-word {
+    font-size: 13.5px !important;
+    letter-spacing: 0.12em !important;
+    white-space: nowrap;
+  }
+  .topbar .head-actions {
+    gap: 2px !important;
+  }
+  .topbar .icon-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .topbar .top-meta-btn {
+    min-height: 44px !important;
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+  /* Mobile header meta tweaks moved to top-level @media below for older iOS Safari compatibility */
+
+  /* Keep fixed nav from ever overlapping bottom content */
+  main.shell {
+    padding: 0 14px calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+  body.travel main.shell {
+    padding-top: calc(58px + env(safe-area-inset-top)) !important;
+  }
+  .v44-app-body {
+    padding: 16px 14px calc(40px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Slim, docked iOS tab bar (eliminates floating gap & excessive height) */
+  .mobile-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    padding: 4px 4px max(6px, env(safe-area-inset-bottom)) !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--line-strong) !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06) !important;
+    transform: translateY(105%) !important;
+    opacity: 0 !important;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease !important;
+  }
+  .mobile-nav.is-visible {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  .mobile-nav.is-minimized {
+    /* Stay docked & steady on mobile; no distracting shrink jump */
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+  }
+  .mobile-nav button {
+    min-height: 46px !important;
+    padding: 4px 2px !important;
+    gap: 2px !important;
+    border-radius: 10px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .mobile-nav svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  .toast {
+    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    max-width: calc(100vw - 24px);
+    font-size: 14px;
+  }
+  #jumpNowBtn {
+    bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  /* Compact Sticky Day Tabs */
+  .day-sticky {
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    margin-inline: -14px;
+    padding-inline: 10px;
+    z-index: 25;
+  }
+  .day-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+  .day-tab {
+    min-height: 46px !important;
+    padding: 6px 2px !important;
+    gap: 1px !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .day-tab strong {
+    font-size: 13.5px !important;
+    line-height: 1.2;
+  }
+  .day-tab span {
+    font-size: 12px !important;
+    line-height: 1.2;
+  }
+
+  /* Day Summary Banner */
+  .day-summary {
+    padding: 16px !important;
+    border-radius: 16px !important;
+    margin-top: 10px;
+    margin-bottom: 12px !important;
+  }
+  .v43-day-text .day-kicker {
+    font-size: 13px !important;
+  }
+  .v43-day-text h2 {
+    font-size: 20px !important;
+    line-height: 1.3;
+  }
+  .v43-day-stats {
+    font-size: 13.5px !important;
+    line-height: 1.5;
+  }
+  .route {
+    font-size: 13.5px !important;
+    line-height: 1.55;
+  }
+  .day-anchors {
+    font-size: 13.5px !important;
+    line-height: 1.55;
+  }
+
+  /* Filter & Density Bar — clean wrapping, 44px touch targets */
+  .view-switch {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .view-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter,
+  .density-btn,
+  .text-btn,
+  .button,
+  .close-button,
+  .v44-back-btn,
+  .v47-seg-btn,
+  .v47-store-switch {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+  .filter {
+    padding: 0 14px !important;
+  }
+  .density-btn {
+    padding: 0 12px !important;
+  }
+  .close-button {
+    min-width: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. FULL-WIDTH MOBILE TIMELINE (ZERO LEFT TIME COLUMN / RAIL!)
+     ------------------------------------------------------------------------ */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timeline-row,
+  .timeline-row.major,
+  .timeline-row.transit-item {
+    display: block !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    scroll-margin-top: calc(108px + env(safe-area-inset-top)) !important;
+  }
+  .timeline-row > .time,
+  .timeline-row > .marker {
+    display: none !important;
+  }
+
+  /* Horizontal time chip shown inside card header on mobile */
+  .mob-card-time {
+    display: inline-flex !important;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--day-accent-text, var(--accent-text));
+    background: color-mix(in srgb, var(--day-accent, var(--accent)) 11%, transparent);
+    padding: 3px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. MAJOR EVENT CARD: TOP (TIME + META + CHECK) -> TITLE -> WIDE PHOTO -> FULL-WIDTH BODY
+     ------------------------------------------------------------------------ */
+  .timeline-row.major .event {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: start !important;
+    gap: 10px 10px !important;
+    width: 100% !important;
+    padding: 16px !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--paper) !important;
+  }
+  .timeline-row.major .event-copy,
+  .timeline-row.major .event-aside {
+    display: contents !important;
+  }
+  .timeline-row.major .event-meta {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
+  }
+  .timeline-row.major .event-meta .category,
+  .timeline-row.major .event-meta .status-inline,
+  .timeline-row.major .event-meta .planb-badge {
+    font-size: 13px !important;
+    line-height: 1.3;
+  }
+  .timeline-row.major .done-toggle,
+  .timeline-row.major .event-aside > .status-inline {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+  .done-toggle,
+  .done-toggle.small {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .timeline-row.major .event h3 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 2px 0 0 !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .timeline-row.major .event .card-thumb {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    max-height: 220px;
+    border-radius: 14px !important;
+    object-fit: cover !important;
+    display: block;
+    margin: 2px 0;
+  }
+  .timeline-row.major .event-copy > p {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin: 0 !important;
+    font-size: 16px !important;
+    line-height: 1.58 !important;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .timeline.density-detail .timeline-row.major .event-copy > p {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .timeline-row.major .event-edit-actions {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .timeline-row.major .edit-pill {
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+    display: inline-flex;
+    align-items: center;
+  }
+  .timeline-row.major .event-detail-extra {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    padding-top: 10px !important;
+  }
+
+  /* Compact density keeps text crisp & wide while hiding photo/body */
+  .timeline.density-compact .timeline-row.major .event {
+    padding: 12px 14px !important;
+    gap: 6px 10px !important;
+  }
+  .timeline.density-compact .timeline-row.major .event h3 {
+    font-size: 17px !important;
+  }
+  .timeline.density-detail .timeline-row.major .event .card-thumb {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 240px;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. CONCISE FULL-WIDTH TRANSIT CARD
+     ------------------------------------------------------------------------ */
+  .timeline-row.transit-item .transit-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 6px 10px !important;
+    width: 100% !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--line) !important;
+    background: color-mix(in srgb, var(--subtle) 58%, var(--paper)) !important;
+  }
+  .timeline-row.transit-item.is-signature-transit .transit-bar {
+    background: var(--paper) !important;
+    border-color: var(--line-strong) !important;
+    padding: 14px !important;
+  }
+  .timeline-row.transit-item .transit-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .timeline-row.transit-item .transit-titleline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .timeline-row.transit-item .transit-title {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    color: var(--ink);
+  }
+  .timeline-row.transit-item .pass-inline,
+  .timeline-row.transit-item .status-inline,
+  .timeline-row.transit-item .planb-badge {
+    font-size: 13px !important;
+    line-height: 1.25;
+  }
+  .timeline-row.transit-item .transit-sub {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .timeline.density-detail .timeline-row.transit-item .transit-sub {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .timeline-row.transit-item .transit-right {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .timeline-row.transit-item .chevron {
+    font-size: 18px;
+    padding-left: 2px;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. PLACE DETAIL SHEET (#detailDialog) — FULL-WIDTH MOBILE READABILITY
+     ------------------------------------------------------------------------ */
+  dialog#detailDialog .detail-body {
+    padding: 14px 16px calc(32px + env(safe-area-inset-bottom)) !important;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  dialog#detailDialog .detail-title {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+  }
+  dialog#detailDialog .guide-lead,
+  dialog#detailDialog .guide-memo p,
+  dialog#detailDialog .guide-callout p,
+  dialog#detailDialog .attr-desc {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+  dialog#detailDialog .guide-eyebrow,
+  dialog#detailDialog .guide-jp-sub,
+  dialog#detailDialog .facts-row dt,
+  dialog#detailDialog .facts-row dd {
+    font-size: 14px !important;
+    line-height: 1.5;
+  }
+  dialog#detailDialog .facts-row {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+    padding: 12px 0 !important;
+  }
+  dialog#detailDialog .facts-row dt {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  dialog#detailDialog .guide-actions {
+    gap: 8px;
+  }
+  dialog#detailDialog .editorial-menu-qty button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  dialog#detailDialog .attr-card.has-photo {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+  dialog#detailDialog .attr-photo-btn {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. DEDICATED APPS: DISNEYSEA, JOYPOLIS, SHOPPING, EXPENSES, VAULT, MAP
+     ------------------------------------------------------------------------ */
+  /* App view header tabs: 44px scrollable without cutting labels at 320px */
+  .v44-app-bar-inner {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .v44-app-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 2px 0 4px !important;
+    width: 100%;
+  }
+  .v44-app-tab {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+
+  /* DisneySea & Joypolis cards: 16px body, 19px title, 44px controls */
+  .v44-app-view .v47-attr-card .disney-titlerow strong {
+    font-size: 18px !important;
+    line-height: 1.35;
+  }
+  .v44-app-view .v47-attr-card .attr-jp,
+  .v44-app-view .v47-attr-card .v47-attr-meta,
+  .v44-app-view .v47-attr-card .ds-chip,
+  .v44-app-view .v47-attr-card .ds-closed-msg {
+    font-size: 13.5px !important;
+    line-height: 1.45;
+  }
+  .v44-app-view .v47-attr-card .attr-desc {
+    font-size: 15.5px !important;
+    line-height: 1.55 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .v44-app-view .v47-attr-card .ds-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .v44-app-view .v47-attr-card .disney-ctrls select,
+  .v44-app-view .v47-attr-card .disney-ctrls input {
+    min-height: 44px !important;
+  }
+  .v44-app-view .rec-check {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .v44-app-view .rec-check input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Shopping: clean layout rules; 1-col override at top-level @media (max-width: 430px) below */
+  .v44-app-view[data-app="shopping"] .shop-titles h3,
+  .v44-app-view[data-app="shopping"] .shop-name {
+    font-size: 18px !important;
+    line-height: 1.35;
+  }
+  .v44-app-view[data-app="shopping"] .shop-desc,
+  .v44-app-view[data-app="shopping"] .shop-jp {
+    font-size: 14.5px !important;
+    line-height: 1.5;
+  }
+  .v44-app-view[data-app="shopping"] .shop-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .v44-app-view[data-app="shopping"] .shop-controls .shop-search {
+    min-height: 44px;
+    width: 100%;
+  }
+  .v44-app-view[data-app="shopping"] .shop-cats {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .v44-app-view[data-app="shopping"] .shop-cats .filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .v44-app-view[data-app="shopping"] .v44-app-body {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Expenses: crisp full-width cards & 16px labels */
+  .v44-app-view[data-app="expenses"] .v47-exp-card {
+    padding: 18px 16px !important;
+  }
+  .v44-app-view[data-app="expenses"] .v47-exp-card p,
+  .v44-app-view[data-app="expenses"] .maprow {
+    font-size: 15.5px !important;
+    line-height: 1.55;
+  }
+  .v44-app-view[data-app="expenses"] .v2-bar-row {
+    font-size: 14px;
+  }
+  .v44-app-view[data-app="expenses"] input {
+    min-height: 44px;
+  }
+
+  /* Map split dialog: clean vertical stack with roomy map & readable list */
+  dialog#panel.is-map-split {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  dialog#panel.is-map-split .v2-map-split {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 12px;
+  }
+  dialog#panel.is-map-split #mapcanvas {
+    width: 100% !important;
+    height: 46dvh !important;
+    min-height: 250px !important;
+  }
+  dialog#panel.is-map-split .map-daybar {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  dialog#panel.is-map-split .map-daybar .filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  dialog#panel.is-map-split .stoplist {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  dialog#panel.is-map-split .stoplist .filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  dialog#panel.is-map-split .maprow {
+    font-size: 15px !important;
+    line-height: 1.5;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  dialog#panel.is-map-split #maptools .mini-link {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sidebar reservations & checklist readability */
+  .side .booking-title {
+    font-size: 17px !important;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .side .booking-time,
+  .side .opening,
+  .side .prep li {
+    font-size: 14.5px !important;
+    line-height: 1.5;
+  }
+  .side .prep label {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .side .prep input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Home cards & chapters readable at 320px–430px */
+  .v3-journey-title {
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+  }
+  .v3-metric strong {
+    font-size: 20px !important;
+  }
+  .v3-metric span,
+  .v3-metric small {
+    font-size: 13px !important;
+  }
+  .v3-pass-grid strong {
+    font-size: 15px !important;
+  }
+  .v3-pass-grid span,
+  .v3-pass-foot {
+    font-size: 13px !important;
+  }
+  .v3-hotel-card.has-real-photo .v3-hotel-body strong {
+    font-size: 20px !important;
+  }
+  .v3-hotel-card.has-real-photo .v3-hotel-body small {
+    font-size: 13.5px !important;
+    line-height: 1.45;
+  }
+  .v3-hotel-card.has-real-photo .v3-hotel-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  /* Narrow <= 360px overrides placed at top-level @media below */
+
+  /* Dark Mode contrast polish for mobile cards */
+  :root.dark .timeline-row.major .event {
+    background: var(--paper) !important;
+    border-color: rgba(255, 255, 255, 0.11) !important;
+  }
+  :root.dark .timeline-row.transit-item .transit-bar {
+    background: rgba(24, 37, 56, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+  }
+  :root.dark .timeline-row.transit-item.is-signature-transit .transit-bar {
+    background: var(--paper) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+  }
+  :root.dark .mob-card-time {
+    background: color-mix(in srgb, var(--day-accent-dark, var(--accent)) 18%, transparent);
+    color: var(--day-accent-dark, #FF8E85);
+  }
+  :root.dark .mobile-nav {
+    background: rgba(11, 19, 32, 0.96) !important;
+    border-top-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  :root.dark .timeline-row.major .event-copy > p {
+    color: #D9DDE5 !important;
+  }
+  :root.dark .timeline-row.transit-item .transit-sub {
+    color: #B2BAC9 !important;
+  }
+}
+
+/* Top-level narrow-phone rules (100% iOS Safari 15+ compatible) */
+@media (max-width: 430px) {
+  .v44-app-view[data-app="shopping"] .shop-list.is-grid,
+  .v44-app-view[data-app="shopping"] .shop-list:not(.is-grid) {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .v44-app-view[data-app="shopping"] .shop-card {
+    width: 100%;
+  }
+  .v44-app-view[data-app="shopping"] .shop-thumb-wrap {
+    aspect-ratio: 16 / 10;
+    max-height: 200px;
+  }
+}
+
+@media (max-width: 420px) {
+  #forecast {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .chapter-strip#homeDays {
+    grid-template-columns: 1fr !important;
+  }
+  .chapter-strip#homeDays .v3-chapter {
+    aspect-ratio: 16 / 9 !important;
+  }
+  .v3-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 12px !important;
+  }
+}
+
+@media (max-width: 350px) {
+  #sync {
+    font-size: 12px !important;
+    padding: 0 6px !important;
+  }
+}

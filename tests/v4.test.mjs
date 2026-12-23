@@ -173,3 +173,21 @@ test('V4.7 hero purity, detail selector fix, Retina boards, vault slots & segmen
   assert.ok(shopping.includes('v47-segmented')&&shopping.includes('v47-store-switch'));
   assert.ok(extras.includes('v47-exp-grid')&&extras.includes('v47-est-grid'));
 });
+
+test('V4.8 mobile-only full-width timeline, 16px Korean typography, docked nav & iOS Safari flat media queries',()=>{
+  const html=fs.readFileSync('web/index.html','utf8');
+  const sw=fs.readFileSync('web/sw.js','utf8');
+  const app=fs.readFileSync('web/app.js','utf8');
+  const css=fs.readFileSync('web/v48-mobile.css','utf8');
+
+  assert.ok(html.includes('href="./v48-mobile.css"')&&sw.includes("'./v48-mobile.css'"));
+  assert.ok(app.includes("'mob-card-time'"));
+  assert.ok(css.includes('.mob-card-time {\n  display: none;\n}'));
+  assert.ok(css.includes('grid-template-columns: none !important;'));
+  assert.ok(css.includes('word-break: keep-all;'));
+  assert.ok(css.includes('font-size: 16px !important;'));
+  assert.ok(css.includes('-webkit-line-clamp: 3;'));
+  assert.ok(css.includes('min-height: 44px !important;'));
+  assert.ok(css.includes('env(safe-area-inset-bottom)'));
+  assert.equal((css.match(/^\s{2,}@media\b/gm)||[]).length,0,'no nested @media queries inside v48-mobile.css');
+});

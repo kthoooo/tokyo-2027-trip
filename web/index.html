@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-7-20261223';
+      var expected='tokyo-v4-8-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="./v45.css">
   <link rel="stylesheet" href="./v46.css">
   <link rel="stylesheet" href="./v47.css">
+  <link rel="stylesheet" href="./v48-mobile.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>

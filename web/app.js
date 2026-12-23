@@ -323,6 +323,7 @@ function eventCard(e,focus,overlap){
 
   const textWrap=el('div','transit-text');
   const titleLine=el('div','transit-titleline');
+  titleLine.append(el('span','mob-card-time',startT));
   titleLine.append(el('span','transit-title',e.title));
   if(e._planB)titleLine.append(el('span','planb-badge','플랜 B'));
   const passCls=classifyTransitPass(getDetail(state,e._original||e));
@@ -370,6 +371,7 @@ function eventCard(e,focus,overlap){
  card.addEventListener('keydown',ev=>{if(ev.target!==card)return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openDetail(e)}});
 
  const meta=el('div','event-meta');
+ meta.append(el('span','mob-card-time',e.time));
  meta.append(el('span','category',catLabel));
  if(e._planB)meta.append(el('span','planb-badge','플랜 B'));
  if(focus)meta.append(el('span','status-inline current-tag','진행 중'));
@@ -420,7 +422,7 @@ function eventCard(e,focus,overlap){
  const thumbPhoto=e._planB?.photoUrl?{url:e._planB.photoUrl}:info.coverPhoto;
  if(thumbPhoto){
   const thumb=el('img','card-thumb');
-  thumb.src=thumbUrl(thumbPhoto.url,250);
+  thumb.src=thumbUrl(thumbPhoto.url,640);
   thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
   attachSkeleton(thumb,thumbPhoto.url);
   rightSide.append(thumb);
