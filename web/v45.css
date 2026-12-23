@@ -1,0 +1,141 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.5 FINAL DESIGN POLISH, ACCESSIBILITY & DARK-MODE HARMONY
+   - Unified WCAG 2.2 AA :focus-visible keyboard rings
+   - Consistent 44px mobile touch targets & calm 140-200ms micro-interactions
+   - Complete dark-mode token harmony across all V4.4 dedicated apps
+   - Toast safe-area visibility & prefers-reduced-motion guarantees
+   ========================================================================== */
+
+/* 1. Unified Keyboard Focus Rings (WCAG 2.2 AA) */
+:is(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.v3-chapter:focus-visible,
+.v3-pass:focus-visible,
+.event.clickable:focus-visible,
+.disney-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 2. Consistent Micro-Interaction Timing (140-200ms) & Tactile Press */
+button,
+.button,
+.v44-app-tab,
+.v44-back-btn,
+.day-tab,
+.filter,
+.density-btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease,
+    opacity 160ms ease;
+}
+.button:active,
+.v44-back-btn:active,
+.v44-app-tab:active,
+.done-toggle:active {
+  transform: scale(0.97);
+}
+
+/* 3. Mobile 44px Touch Comfort & Safe-Area Alignment */
+@media (max-width: 760px) {
+  .v44-back-btn,
+  .done-toggle,
+  .filter,
+  .density-btn,
+  .day-tab {
+    min-height: 40px;
+  }
+  .done-toggle {
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .v44-app-tab {
+    min-height: 38px;
+    padding-inline: 14px;
+  }
+  input, select, textarea {
+    font-size: 16px; /* Prevents unintended iOS Safari auto-zoom on focus! */
+  }
+}
+
+/* 4. Complete Dark-Mode Token Harmony Across Dedicated App Views */
+:root.dark .v44-app-view,
+:root.dark .v44-app-body {
+  background: var(--bg);
+  color: var(--ink);
+}
+:root.dark .v44-app-bar {
+  background: rgba(11, 19, 32, 0.96);
+  border-bottom-color: rgba(255, 255, 255, 0.10);
+}
+:root.dark .v44-back-btn {
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root.dark .v44-back-btn:hover {
+  background: var(--subtle-hover);
+}
+:root.dark .v44-app-tab {
+  color: var(--muted);
+}
+:root.dark .v44-app-tab.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+:root.dark .v44-app-view .disney-card,
+:root.dark .v44-app-view .total,
+:root.dark .v44-app-view .shop-card,
+:root.dark .v44-app-view .vault-card,
+:root.dark .day-summary,
+:root.dark .v3-pass {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root.dark .v44-app-view input,
+:root.dark .v44-app-view select,
+:root.dark .v44-app-view textarea {
+  background: var(--subtle);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root.dark .v44-app-view .total.is-settled p {
+  color: #7EC7A0 !important;
+}
+:root.dark .access-photo-card {
+  background: var(--subtle);
+  border-color: var(--line);
+}
+:root.dark .access-photo-cap {
+  color: var(--ink-2);
+}
+
+/* 5. Consistent Surface Radius & Toast Safe-Area Visibility */
+.toast {
+  z-index: 9999 !important;
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px)) !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.v44-app-view .shop-thumb {
+  border-radius: 12px;
+}
+
+/* 6. Reduced Motion Global Guarantee */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

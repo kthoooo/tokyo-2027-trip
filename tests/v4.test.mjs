@@ -70,6 +70,7 @@ test('V4.4 real official food photos (Aona, Ichiyoshi, Minokin) and distinct Mer
   assert.equal(new Set(urls).size,3);
   const sw=fs.readFileSync('web/sw.js','utf8');
   assert.ok(sw.includes("'./v44.css'"));
+  assert.ok(sw.includes("'./v45.css'"));
   for(const id of mermaidIds){
     assert.ok(fs.existsSync(`web/disney/${id}.webp`));
     assert.ok(sw.includes(`'${id}'`),'sw.js must precache '+id);
