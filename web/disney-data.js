@@ -182,7 +182,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'없음',audience:'전 연령',duration:'약 10분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'보트를 타고 음악과 함께 신드바드·찬두의 항해를 감상하는 힐링 라이드.',
-    photoUrl:'./disney/sindbad.webp',photoSource:'Wikimedia Commons · ARICAD (CC BY-SA 3.0)',photoSourceUrl:'https://commons.wikimedia.org/w/index.php?curid=2100266',
+    photoUrl:'./disney/sindbad-v49.webp',photoSource:'Wikimedia Commons · Dick Thomas Johnson / Sinbad scene (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Sindbad%27s_Storybook_Voyage_scene.JPG',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/235/'
   },
   {
@@ -275,8 +275,6 @@ export const DISNEY_ATTRACTIONS = [
     dpa:true,pp:false,singleRider:false,closed:true,closedPeriod:'2027.01.08–03.08 정기 점검',
     desc:'프로메테우스 화산 내부 지저 세계를 질주·급강하하는 스릴 라이드.',
     photoUrl:'./disney/center-v47.webp',photoSource:'Wikimedia Commons · Louiemantia (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mt_Prometheus_at_Tokyo_DisneySea.jpg',
-    photoSource:'Wikimedia Commons · Chuck from San Francisco, CA (CC BY-SA 2.0)',
-    photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/223/'
   },
   {

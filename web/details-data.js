@@ -295,7 +295,9 @@ export const BASE_DETAILS = {
       {'jp': 'とり釜飯', 'ko': '닭 솥밥 (조리 약 30분 소요)', 'price': '¥410', 'rec': false}
     ],
     photos: [
-      cc('p-d1-16-1', 'exterior', './media/torikizoku-ref.webp', '토리키조쿠(鳥貴族) 체인 간판 디자인 참고 (히가시쿠루메점 촬영 · 닛포리점은 2F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Torikizoku_Higashikurume_branch_2017-11-15.jpg', true)
+      { id: 'p-d1-16-momo', kind: 'food', url: './media/tori-momo-v49.webp', caption: '토리키조쿠 대표 시그니처 — 모모 키조쿠야키(닭다리 대파꼬치 타레 · 410엔)', source: '토리키조쿠 공식 메뉴 안내', sourceUrl: 'https://torikizoku.co.jp/menu/', isCover: true },
+      cc('p-d1-16-pot', 'food', './media/tori-pot-v49.webp', '토리키조쿠 인기 사이드 메뉴 — 포테이토 샐러드(¥410)', 'Raita F', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E9%B3%A5%E8%B2%B4%E6%97%8F%E3%81%AE%E3%83%9D%E3%83%86%E3%83%88%E3%82%B5%E3%83%A9%E3%83%80.jpg'),
+      cc('p-d1-16-1', 'exterior', './media/torikizoku-ref.webp', '토리키조쿠(鳥貴族) 체인 간판 디자인 참고 (히가시쿠루메점 촬영 · 닛포리점은 2F)', 'Asanagi', 'CC0', 'https://commons.wikimedia.org/wiki/File:Torikizoku_Higashikurume_branch_2017-11-15.jpg')
     ]
   },
   'd1-14': {
@@ -349,8 +351,10 @@ export const BASE_DETAILS = {
       {'jp': '季節の海鮮丼', 'ko': '계절 해산물 덮밥', 'price': '¥2,300', 'rec': false}
     ],
     photos: [
-      cc('p-d2-02-0', 'exterior', './media/det-tsukiji-v47.webp', '츠키지 장외시장 주간 메인 거리 (츠키지 칸노 본점 위치 구역)', 'Christophe95', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsukiji_Outer_Market.jpg', true),
-      cc('p-d2-02-1', 'exterior', './media/32c7c96e0fb0.webp', '츠키지 장외시장 상점가 거리 (이른 아침)', '経済特区', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4(20210829)_03.jpg')
+      { id: 'p-d2-02-don', kind: 'food', url: './media/tsukiji-kanno-don-v49.webp', caption: '츠키지 칸노 본점 실제 해산물 덮밥 (참치·성게·연어알)', source: '츠키지 장외시장 공식 점포 안내 (츠키지 칸노)', sourceUrl: 'https://www.tsukiji.or.jp/shoplist/cat-d/cat-13/052/', isCover: true },
+      { id: 'p-d2-02-front', kind: 'exterior', url: './media/tsukiji-kanno-front-v49.webp', caption: '츠키지 칸노 본점 실제 매장 외관 및 입구 메뉴판', source: '츠키지 장외시장 공식 점포 안내 (츠키지 칸노)', sourceUrl: 'https://www.tsukiji.or.jp/shoplist/cat-d/cat-13/052/' },
+      { id: 'p-d2-02-cnt', kind: 'interior', url: './media/tsukiji-kanno-counter-v49.webp', caption: '츠키지 칸노 매장 카운터 및 사진 번호 메뉴', source: '츠키지 장외시장 공식 점포 안내 (츠키지 칸노)', sourceUrl: 'https://www.tsukiji.or.jp/shoplist/cat-d/cat-13/052/' },
+      cc('p-d2-02-0', 'exterior', './media/det-tsukiji-v47.webp', '츠키지 장외시장 주간 메인 거리 (츠키지 칸노 본점 위치 구역)', 'Christophe95', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsukiji_Outer_Market.jpg')
     ]
   },
   'd2-03': {
@@ -524,7 +528,8 @@ export const BASE_DETAILS = {
       { jp: '宇治抹茶パフェ', ko: '말차 아이스크림·경단·젤리가 층을 이룬 파르페', price: '약 ¥1,350~1,500', rec: false }
     ],
     photos: [
-      cc('p-d2-11-1', 'exterior', './media/c1bb368c25da.webp', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg', true),
+      { id: 'p-d2-11-food', kind: 'food', url: './media/maccha-parfait-v49.webp', caption: 'MACCHA HOUSE 말차관 공식 우지말차 디저트·음료', source: 'MACCHA HOUSE 抹茶館 공식 홈페이지', sourceUrl: 'https://maccha-house.com/', isCover: true },
+      cc('p-d2-11-1', 'exterior', './media/c1bb368c25da.webp', '말차하우스가 2층에 입점한 WITH HARAJUKU 외관 (하라주쿠역 앞)', 'しんぎんぐきゃっと', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:WITH_HARAJUKU%EF%BC%88Unopened%EF%BC%89.jpg'),
       { id: 'p-d2-11-m1', kind: 'menu', url: './media/menu-maccha-jp.webp', caption: '말차하우스 하라주쿠점 공식 메뉴판 — 일본어판 (확인 2026-12-20)', source: 'MACCHA HOUSE 抹茶館 WITH HARAJUKU 공식 PDF', sourceUrl: 'https://maccha-house.com/cr1339/wp-content/uploads/sites/15/2024/04/cffbe7d5c52b97f29f5c867e0ea10cf7.pdf', menuItems: [{ jp: '宇治抹茶ティラミス', ko: '우지말차 티라미수 (음료 세트 ¥1,380)', price: '¥950' }, { jp: '抹茶いちごティラミス', ko: '말차 딸기 티라미수 (음료 세트 ¥1,380)', price: '¥950' }, { jp: '抹茶ラテ（温/冷）', ko: '말차 라떼 (추천/진하게/특진)', price: '¥750/700/800' }, { jp: '抹茶黒蜜ラテ', ko: '말차 흑밀 라떼', price: '¥850/800/900' }, { jp: '抹茶館パフェ', ko: '말차관 파르페', price: '¥1,650' }] },
       { id: 'p-d2-11-m2', kind: 'menu', url: './media/menu-maccha-en.webp', caption: '말차하우스 하라주쿠점 공식 메뉴판 — 영어판 (확인 2026-12-20)', source: 'MACCHA HOUSE 抹茶館 WITH HARAJUKU 공식 PDF', sourceUrl: 'https://maccha-house.com/cr1339/wp-content/uploads/sites/15/2024/04/cffbe7d5c52b97f29f5c867e0ea10cf7.pdf' }
     ]
@@ -1005,7 +1010,8 @@ export const BASE_DETAILS = {
       { jp: 'カフェラテ', ko: '카페라떼 (HOT / ICE)', price: '약 ¥520~600', rec: false }
     ],
     photos: [
-      cc('p-d4-07-1', 'exterior', './media/f4986584bd8e.webp', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg', true),
+      { id: 'p-d4-07-pud', kind: 'food', url: './media/eggbaby-pudding-v49.webp', caption: '에그 베이비 카페 시그니처 — 14:00 한정 사각 클래식 푸딩 (¥550)', source: 'EnjoyTokyo 공식 매장 취재 (egg baby cafe)', sourceUrl: 'https://www.enjoytokyo.jp/article/110571/', isCover: true },
+      cc('p-d4-07-1', 'exterior', './media/f4986584bd8e.webp', 'JR 오카치마치역 남측 고가 아래 아케이드 구역(2k540 · 매장 인접)', 'ひでわく', 'CC BY 2.1 jp', 'https://commons.wikimedia.org/wiki/File:D51_steam_whistle,_2k540_AKI-OKA_ARTISAN_(2013-11-02_03.18_by_%E3%81%B2%E3%81%A7%E3%82%8F%E3%81%8F_@Photozou_190913753).jpg'),
       { id: 'p-d4-07-m1', kind: 'menu', url: './media/menu-eggbaby-dessert.webp', caption: '공식 디저트 메뉴판 (2026-10-21 개정 · 푸딩 550엔, 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6', menuItems: [{ jp: 'Egg Baby Pudding', ko: '에그베이비 푸딩 (14:00 한정)', price: '¥550' }, { jp: 'Fried egg no-bake cheese cake', ko: '달걀 프라이 치즈케이크', price: '¥600' }, { jp: 'Moss Tiramisu', ko: '모스 티라미수', price: '¥650' }, { jp: 'Creme Brulee French Toast', ko: '크렘 브륄레 프렌치 토스트 (14:00~)', price: '¥880' }] },
       { id: 'p-d4-07-m2', kind: 'menu', url: './media/menu-eggbaby-drink.webp', caption: '공식 드링크 메뉴판 (2026-10-20 개정 · 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6', menuItems: [{ jp: 'COFFEE / AMERICANO', ko: '커피 / 아메리카노', price: '¥420' }, { jp: 'CAFE LATTE', ko: '카페라떼 (HOT/ICE)', price: '¥520' }, { jp: 'MATCHA TEA LATTE', ko: '말차 라떼', price: '¥550' }] },
       { id: 'p-d4-07-m3', kind: 'menu', url: './media/menu-eggbaby-lunch.webp', caption: '공식 런치 메뉴판 (2026-06-14 개정 · 10:00~14:00, 확인 2026-12-20)', source: 'egg baby cafe 공식 홈페이지', sourceUrl: 'https://www.eocc.jp/general-6' },

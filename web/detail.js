@@ -548,7 +548,7 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   dlg.onclose=()=>{
     if(savedScrollY!==null){
       const y=savedScrollY;savedScrollY=null;
-      window.scrollTo(0,y);
+      requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));
     }
   };
 

@@ -191,3 +191,39 @@ test('V4.8 mobile-only full-width timeline, 16px Korean typography, docked nav &
   assert.ok(css.includes('env(safe-area-inset-bottom)'));
   assert.equal((css.match(/^\s{2,}@media\b/gm)||[]).length,0,'no nested @media queries inside v48-mobile.css');
 });
+
+test('V4.9 24/24 shopping photos, food photos, structured transit rows, 21:9/16:9 crop & scroll lock',async()=>{
+  const {SHOPPING_ITEMS}=await import('../web/shopping-data.js');
+  assert.equal(SHOPPING_ITEMS.length,24);
+  for(const item of SHOPPING_ITEMS){
+    assert.ok(item.photoUrl&&item.photoUrl.startsWith('./media/'),'missing local photo for '+item.id);
+    assert.ok(fs.existsSync('web/'+item.photoUrl.slice(2)),'missing shopping file '+item.photoUrl);
+    assert.ok(/^[\w-]+\.webp$/.test(item.photoUrl.slice(8)),'unsafe shopping filename '+item.photoUrl);
+  }
+  for(const [id,url] of [
+    ['d1-16','./media/tori-momo-v49.webp'],
+    ['d2-02','./media/tsukiji-kanno-don-v49.webp'],
+    ['d2-11','./media/maccha-parfait-v49.webp'],
+    ['d4-07','./media/eggbaby-pudding-v49.webp']
+  ]){
+    const d=BASE_DETAILS[id];
+    assert.equal(d.photos[0].url,url);
+    assert.ok(fs.existsSync('web/'+url.slice(2)));
+  }
+  const sindbad=DISNEY_ATTRACTIONS.find(a=>a.id==='sindbad');
+  assert.equal(sindbad.photoUrl,'./disney/sindbad-v49.webp');
+  assert.ok(fs.existsSync('web/disney/sindbad-v49.webp'));
+  const centerRaw=fs.readFileSync('web/disney-data.js','utf8');
+  assert.equal((centerRaw.match(/photoSourceUrl:/g)||[]).length,DISNEY_ATTRACTIONS.length,'no duplicate photoSourceUrl keys in disney-data.js');
+
+  const html=fs.readFileSync('web/index.html','utf8');
+  const sw=fs.readFileSync('web/sw.js','utf8');
+  const app=fs.readFileSync('web/app.js','utf8');
+  const detail=fs.readFileSync('web/detail.js','utf8');
+  const v49=fs.readFileSync('web/v49.css','utf8');
+  assert.ok(html.includes('href="./v49.css"')&&sw.includes("'./v49.css'"));
+  assert.ok(app.includes('transitFactsFor')&&app.includes('transit-meta-rows'));
+  assert.ok(app.includes('is-crop-21-9')&&app.includes('is-crop-16-9'));
+  assert.ok(detail.includes('requestAnimationFrame'));
+  assert.ok(v49.includes('html:has(dialog[open])')&&v49.includes('object-fit: contain !important;'));
+});

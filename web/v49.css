@@ -1,0 +1,236 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.9 PREMIUM REFINEMENT UPDATE
+   - Preserves V4.8 mobile architecture, hero photography, themes & desktop design
+   - Mobile card precision: 12-16px padding, ~18% tighter spacing, 21:9/16:9 crop
+   - Non-truncated structured transit metadata (OD, line, fare, pass, lockers)
+   - Shopping unified object-fit: contain studio frames & scrollbar chrome removal
+   - Dark mode >=4.5:1 muted contrast, active nav clarity & modal scroll lock
+   ========================================================================== */
+
+/* 1. Modal & Sheet Background Scroll-Lock */
+html:has(dialog[open]),
+body:has(dialog[open]) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* 2. Light / Dark Contrast Tokens (>= 4.5:1 target) */
+:root:not(.dark) {
+  --muted: #565F6E;
+  --muted-2: #646D7C;
+}
+:root.dark {
+  --ink: #F2F5FA;
+  --ink-2: #DCE2ED;
+  --muted: #B8C0CF;
+  --muted-2: #A2ACBE;
+}
+
+/* 3. Structured Non-Truncated Transit Info */
+.transit-line-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1.45;
+  margin-top: 2px;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.transit-route-od {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.transit-meta-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 5px 0 2px;
+  padding: 6px 0 0;
+  border-top: 1px dashed var(--line);
+}
+.transit-meta-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.transit-meta-row dt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.transit-meta-row dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+.transit-meta-row.is-prepaid dd {
+  color: #1B6B46;
+}
+:root.dark .transit-meta-row.is-prepaid dd {
+  color: #7CE5B2;
+}
+.timeline.density-compact .transit-meta-rows,
+.timeline.density-compact .transit-route-od {
+  display: none;
+}
+
+/* 4. Shopping Studio Thumbnail Framing (object-fit: contain, never cropped) */
+.v44-app-view[data-app="shopping"] .shop-thumb-wrap,
+.shop-thumb-wrap {
+  background: #FFFFFF !important;
+  border: 1px solid var(--line) !important;
+  padding: 8px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.v44-app-view[data-app="shopping"] .shop-thumb,
+.shop-thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  border-radius: 6px !important;
+}
+.shop-cats {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.shop-cats::-webkit-scrollbar {
+  display: none;
+}
+.v47-pkg-ph {
+  padding: 12px 10px;
+}
+.v47-pkg-jp {
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* 5. Mobile Polish (<= 760px) */
+@media (max-width: 760px) {
+  /* Active Bottom Nav Contrast */
+  .mobile-nav button {
+    color: var(--muted);
+  }
+  .mobile-nav button.selected {
+    color: var(--day-accent-text, var(--accent-text)) !important;
+    background: color-mix(in srgb, var(--day-accent, var(--accent)) 13%, transparent) !important;
+    font-weight: 700 !important;
+  }
+  .mobile-nav button.selected svg {
+    stroke-width: 2.2 !important;
+  }
+  :root.dark .mobile-nav button {
+    color: #B8C0CF;
+  }
+  :root.dark .mobile-nav button.selected {
+    color: #FF948C !important;
+    background: rgba(255, 114, 102, 0.16) !important;
+  }
+
+  /* Tighter ~18% spacing while strictly preserving 18.5px titles & 16px body */
+  .timeline.v3-timeline-flow {
+    gap: 10px;
+  }
+  .timeline-row.major .event {
+    gap: 7px 8px !important;
+    padding: 13px 14px !important;
+    border-radius: 16px !important;
+  }
+  .timeline-row.major .event h3 {
+    margin: 0 !important;
+    font-size: 18.5px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+  }
+  .timeline-row.major .event-copy > p {
+    font-size: 16px !important;
+    line-height: 1.54 !important;
+    overflow-wrap: anywhere;
+  }
+  .timeline-row.major .event .card-thumb {
+    width: 100% !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    margin: 1px 0 !important;
+    object-fit: cover !important;
+  }
+  .timeline-row.major .event .card-thumb.is-crop-21-9 {
+    aspect-ratio: 21 / 9 !important;
+    max-height: 175px !important;
+  }
+  .timeline-row.major .event .card-thumb.is-crop-16-9,
+  .timeline.density-detail .timeline-row.major .event .card-thumb {
+    aspect-ratio: 16 / 9 !important;
+    max-height: 215px !important;
+  }
+
+  /* Compact mode hides photos cleanly for fast schedule scanning */
+  .timeline.density-compact .timeline-row.major .event .card-thumb {
+    display: none !important;
+  }
+  .timeline.density-compact .timeline-row.major .event {
+    padding: 11px 13px !important;
+    gap: 5px 8px !important;
+  }
+
+  /* Non-truncated transit card spacing on mobile */
+  .timeline-row.transit-item .transit-bar {
+    padding: 12px 13px !important;
+  }
+  .timeline-row.transit-item.is-signature-transit .transit-bar {
+    padding: 13px 14px !important;
+  }
+  .timeline-row.transit-item .transit-line-name {
+    font-size: 14px;
+  }
+  .timeline-row.transit-item .transit-route-od {
+    font-size: 13.5px;
+  }
+  .timeline-row.transit-item .transit-meta-row {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .timeline-row.transit-item .transit-meta-row dt {
+    font-size: 13px;
+  }
+  .timeline-row.transit-item .transit-meta-row dd {
+    font-size: 14px;
+  }
+  .timeline-row.transit-item .transit-sub {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    margin-top: 2px;
+  }
+
+  /* Shopping card thumb frame on mobile */
+  .v44-app-view[data-app="shopping"] .shop-thumb-wrap {
+    padding: 10px;
+  }
+
+  /* Long Japanese addresses & details wrap without horizontal overflow */
+  dialog#detailDialog .facts-row dd,
+  dialog#detailDialog .guide-lead,
+  .v44-app-view .v47-attr-card .attr-jp {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+}

@@ -298,6 +298,79 @@ function openMapForDay(dayId=state.tab){
  mapPanel(effectiveItems(state).filter(e=>e.day===dayId),dayId,picked=>openMapForDay(picked));
 }
 
+function shortTransitPoint(s){
+ return String(s||'').replace(/\s*\([^)]*\)/g,'').trim();
+}
+
+function cleanFareText(rawPrice,passCls,e,passes){
+ const p=String(rawPrice||'').trim();
+ if(passCls.type==='subway24'){
+  const m=p.match(/IC\s*[0-9,]+엔(?:\s*\/\s*승차권\s*[0-9,]+엔)?/);
+  return '사전 패스 · 24시간권 적용'+(m?' (개별 '+m[0]+')':'');
+ }
+ if((e.id==='d1-05'||e.id==='d4-11')&&passes?.skyliner){
+  return '사전 구매 · 스카이라이너 왕복권 적용';
+ }
+ if(e.status==='구매 완료'||/항공권 구매 완료|항공권 포함/.test(p)){
+  return '사전 결제 완료 (항공권 포함)';
+ }
+ if(p==='무료'||p==='도보 무료')return '무료 (도보)';
+ const noLocker=p.replace(/\s*\([^)]*로커[^)]*\)/g,'').replace(/,\s*로커[^)]*$/,'').trim();
+ if(!noLocker)return '현장 결제';
+ if(/IC|원|엔/.test(noLocker))return '현장 결제 · '+noLocker;
+ return noLocker;
+}
+
+function extractTransitTransfer(dInfo){
+ const t=String(dInfo.transfer||'').trim();
+ if(!t)return '';
+ const first=t.split(/(?<=[.!?다요])\s+/)[0].trim();
+ if(first.length<=54)return first;
+ const m=first.match(/^([^.]+?\([^)]+\))/);
+ return m?m[1]:first.slice(0,54).trim();
+}
+
+function transitFactsFor(e,dInfo,passCls,passes){
+ const rows=[];
+ const from=shortTransitPoint(dInfo.fromStation);
+ const to=shortTransitPoint(dInfo.toStation);
+ const odLabel=(from&&to)?(from+' → '+to):'';
+ const tr=extractTransitTransfer(dInfo);
+ if(tr)rows.push(['소요·환승',tr,'']);
+ const fare=cleanFareText(dInfo.price,passCls,e,passes);
+ const isPrepaid=passCls.type==='subway24'||((e.id==='d1-05'||e.id==='d4-11')&&passes?.skyliner)||e.status==='구매 완료';
+ rows.push(['교통비',fare,isPrepaid?'is-prepaid':'is-onsite']);
+ const fullSrc=[dInfo.price||'',dInfo.caution||'',e.note||''].join(' ');
+ if(/코인로커/.test(fullSrc)){
+  const hasL=fullSrc.match(/L\s*(?:사이즈)?\s*\(?[^)]*?([0-9,]+엔)/i);
+  const hasLW=fullSrc.match(/LW\s*(?:사이즈)?\s*\(?[^)]*?([0-9,]+엔)/i);
+  if(hasL)rows.push(['코인로커 L','¥800 (현장 · 86×34×65cm)','is-onsite']);
+  if(hasLW)rows.push(['코인로커 LW','¥1,200 (현장 · 86×56×65cm)','is-onsite']);
+  if(!hasL&&!hasLW){
+   const rng=dInfo.price?.match(/약\s*[0-9~]+엔/);
+   if(rng)rows.push(['대형 코인로커',rng[0]+' (현장)','is-onsite']);
+  }
+ }
+ const extraNote=(e.id==='d4-12'||e.id==='d4-13'||e.id==='d1-04')?String(e.note||'').trim():'';
+ return {line:dInfo.line||'',odLabel,rows,extraNote};
+}
+
+function cardPhotoFraming(e){
+ const is16_9=e.category==='food'||e.category==='cafe'||e.category==='hotel'||e.id==='d2-09'||e.id==='d3-10';
+ const cropClass=is16_9?'is-crop-16-9':'is-crop-21-9';
+ const posMap={
+  'd1-12':'50% 54%',
+  'd1-13':'50% 34%',
+  'd1-16':'50% 50%',
+  'd2-02':'50% 48%',
+  'd2-07':'50% 42%',
+  'd2-09':'50% 22%',
+  'd2-16':'50% 58%',
+  'd4-07':'50% 45%'
+ };
+ return {cropClass,objectPosition:posMap[e.id]||'50% 48%'};
+}
+
 function eventCard(e,focus,overlap){
  const isMajor=e.category!=='transport';
  const done=!!state.done[e.id];
@@ -333,8 +406,20 @@ function eventCard(e,focus,overlap){
   if(booked(e)||pending(e))titleLine.append(statusDot(e));
   if(overlap)titleLine.append(el('span','status-inline pending','시간 겹침'));
   textWrap.append(titleLine);
-  const sub=info.subline||e.note||'';
-  if(sub)textWrap.append(el('span','transit-sub',sub));
+  const dTr=getDetail(state,e._original||e);
+  const facts=transitFactsFor(e,dTr,passCls,state.passes);
+  if(facts.line)textWrap.append(el('div','transit-line-name',facts.line));
+  if(facts.odLabel)textWrap.append(el('div','transit-route-od',facts.odLabel));
+  if(facts.rows.length){
+   const kvList=el('dl','transit-meta-rows');
+   for(const [k,v,tone] of facts.rows){
+    const rowEl=el('div','transit-meta-row'+(tone?' '+tone:''));
+    rowEl.append(el('dt','',k),el('dd','',v));
+    kvList.append(rowEl);
+   }
+   textWrap.append(kvList);
+  }
+  if(facts.extraNote)textWrap.append(el('span','transit-sub',facts.extraNote));
 
   const right=el('div','transit-right');
   if(edit&&!viewer){
@@ -421,9 +506,11 @@ function eventCard(e,focus,overlap){
  const rightSide=el('div','event-aside');
  const thumbPhoto=e._planB?.photoUrl?{url:e._planB.photoUrl}:info.coverPhoto;
  if(thumbPhoto){
-  const thumb=el('img','card-thumb');
+  const framing=cardPhotoFraming(e);
+  const thumb=el('img','card-thumb '+framing.cropClass);
   thumb.src=thumbUrl(thumbPhoto.url,640);
   thumb.alt='';thumb.loading='lazy';thumb.decoding='async';
+  thumb.style.objectPosition=framing.objectPosition;
   attachSkeleton(thumb,thumbPhoto.url);
   rightSide.append(thumb);
  }

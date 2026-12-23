@@ -15,9 +15,9 @@ export const SHOPPING_ITEMS = [
     desc:'로스팅 피스타치오를 우지 말차가 블렌딩된 다크 초콜릿으로 감싼 메이지 초콜릿.',
     limited:'상시/유통 상이',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-01-v49.webp',
+    photoSource:'Meiji Co., Ltd. 공식 글로벌 제품 안내',
+    photoSourceUrl:'https://www.meiji.co.jp/products/brand/global/choco/ja/products/almond/detail/0033/',
     officialUrl:'https://www.meiji.co.jp/'
   },
   {
@@ -30,9 +30,9 @@ export const SHOPPING_ITEMS = [
     desc:'풍부한 향의 니시오산 말차를 페루산 카카오 다크 초콜릿에 배합한 제품.',
     limited:'상시/유통 상이',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-02-v49.webp',
+    photoSource:'Meiji Co., Ltd. 공식 글로벌 제품 안내',
+    photoSourceUrl:'https://www.meiji.co.jp/products/brand/global/choco/ja/products/others/detail/0001/',
     officialUrl:'https://www.meiji.co.jp/'
   },
   {
@@ -45,9 +45,9 @@ export const SHOPPING_ITEMS = [
     desc:'바삭한 고구마 칩에 화이트초코·이토엔 말차 시즈닝을 더한 시즌 플레이버.',
     limited:'기간 한정',
     stockNote:'재고 미확인 (시즌 판매)',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-03-v49.webp',
+    photoSource:'UHA味覚糖 おさつどきっ 抹茶チョコ味 실물 패키지',
+    photoSourceUrl:'https://ameblo.jp/1216b1216b/entry-12951347284.html',
     officialUrl:'https://www.uha-mikakuto.co.jp/catalog/snack/'
   },
   {
@@ -60,9 +60,9 @@ export const SHOPPING_ITEMS = [
     desc:'교토 후쿠주엔 이에몬 말차를 넣어 촉촉하게 구운 개별 포장 바움쿠헨.',
     limited:'상시 판매',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-04-v49.webp',
+    photoSource:'株式会社モントワール 공식 제품 페이지',
+    photoSourceUrl:'https://montoile.co.jp/products/iyemon-thick-cut-matcha-baumkuchen/',
     officialUrl:'https://www.montoile.co.jp/'
   },
   {
@@ -105,10 +105,10 @@ export const SHOPPING_ITEMS = [
     desc:'향긋한 우지 말차 초콜릿과 바삭한 크래커가 어우러진 키노코노야마 말차 맛.',
     limited:'상시/기간 한정',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
-    officialUrl:'https://www.meiji.co.jp/'
+    photoUrl:'./media/shop-07-v49.webp',
+    photoSource:'明治 きのこの山 宇治抹茶 패키지 이미지',
+    photoSourceUrl:'https://store.shopping.yahoo.co.jp/mmk-online/4902777240718-10.html',
+    officialUrl:'https://www.meiji.co.jp/products/chocolate/21943.html'
   },
   {
     id:'shop-08',
@@ -120,10 +120,10 @@ export const SHOPPING_ITEMS = [
     desc:'일반 포키의 약 1.5배 크기 프레첼에 우지 말차와 덴차를 더한 선물용 포키.',
     limited:'지역 한정 (간사이)',
     stockNote:'재고 미확인 · 시부야 돈키호테 판매 미확정',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
-    officialUrl:'https://www.glico.com/jp/'
+    photoUrl:'./media/shop-08-v49.webp',
+    photoSource:'Ezaki Glico 공식 포키〈宇治抹茶〉13袋 제품 페이지',
+    photoSourceUrl:'https://www.glico.com/jp/product/chocolate/pocky/46352/',
+    officialUrl:'https://www.glico.com/jp/product/chocolate/pocky/46352/'
   },
   {
     id:'shop-09',
@@ -135,10 +135,10 @@ export const SHOPPING_ITEMS = [
     desc:'우지 이치반차 말차 초콜릿과 디즈니 캐릭터 릴리프가 들어간 비스킷.',
     limited:'지역 한정 (간사이)',
     stockNote:'재고 미확인 · 시부야 돈키호테 판매 미확정',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
-    officialUrl:'https://www.bourbon.co.jp/'
+    photoUrl:'./media/shop-09-v49.webp',
+    photoSource:'ブルボン 関西限定ディズニーアルフォート宇治抹茶 패키지 이미지',
+    photoSourceUrl:'https://store.shopping.yahoo.co.jp/macaron0120/a-ju-132-1-q.html',
+    officialUrl:'https://www.bourbon.co.jp/product/detail/35374-03.html'
   },
   {
     id:'shop-10',
@@ -165,9 +165,9 @@ export const SHOPPING_ITEMS = [
     desc:'시즈오카 노포 타마루야 본점의 본와사비를 넣은 화이트초코 지역 한정 킷캣.',
     limited:'지역 한정 (시즈오카)',
     stockNote:'재고 미확인 · 시부야 돈키호테 판매 미확정',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-11-v49.webp',
+    photoSource:'田丸屋本店 わさび 킷캣 공식 패키지 이미지',
+    photoSourceUrl:'https://www.yoshiokaya.net/items/110157958',
     officialUrl:'https://nestle.jp/kitkat/'
   },
   {
@@ -210,10 +210,10 @@ export const SHOPPING_ITEMS = [
     desc:'오키나와산 파인애플 과즙을 넣은 한정판 코로로 (공식 사이트 과거 판매 목록 등재).',
     limited:'지역/기간 한정',
     stockNote:'재고 미확인 · 시부야 돈키호테 판매 미확정',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
-    officialUrl:'https://www.uha-mikakuto.co.jp/catalog/gummy/'
+    photoUrl:'./media/shop-14-v49.webp',
+    photoSource:'UHA味覚糖 공식 제품 카탈로그 (コロロ 沖縄パイン)',
+    photoSourceUrl:'https://www.uha-mikakuto.co.jp/catalog/gummy/gu317.html',
+    officialUrl:'https://www.uha-mikakuto.co.jp/catalog/gummy/gu317.html'
   },
   {
     id:'shop-15',
@@ -255,9 +255,9 @@ export const SHOPPING_ITEMS = [
     desc:'이토엔 우지 말차 파우더와 부드러운 밀크 풍미를 조화시킨 라테 맛 킷캣.',
     limited:'기간/유통 한정',
     stockNote:'재고 미확인',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-17-v49.webp',
+    photoSource:'Nestlé × 伊藤園 キットカット 抹茶ラテ味 실물 패키지',
+    photoSourceUrl:'https://ameblo.jp/sakura00039/entry-12933346831.html',
     officialUrl:'https://nestle.jp/kitkat/'
   },
   {
@@ -270,9 +270,9 @@ export const SHOPPING_ITEMS = [
     desc:'이토엔 차사가 감수한 깔끔한 말차 향과 진한 카카오 초콜릿의 조화.',
     limited:'기간/유통 한정',
     stockNote:'재고 미확인',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-18-v49.webp',
+    photoSource:'Nestlé × 伊藤園 キットカット 抹茶ショコラ味 패키지 이미지',
+    photoSourceUrl:'https://item-shopping.c.yimg.jp/i/l/ejapan_014-4902201184090t_i_20261028100807',
     officialUrl:'https://nestle.jp/kitkat/'
   },
   {
@@ -315,9 +315,9 @@ export const SHOPPING_ITEMS = [
     desc:'통통하고 달콤한 유부와 진한 가쓰오 다시 육수(동일본판)가 어우러진 인기 컵우동.',
     limited:'상시 판매',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-21-v49.webp',
+    photoSource:'日清のどん兵衛 きつねうどん（東） 패키지 이미지',
+    photoSourceUrl:'https://ascii.jp/elem/000/004/463/4463676/',
     officialUrl:'https://www.donbei.jp/'
   },
   {
@@ -330,9 +330,9 @@ export const SHOPPING_ITEMS = [
     desc:'진한 특제 소스와 양배추·돼지고기 토핑이 특징인 원반형 대표 컵 야키소바.',
     limited:'상시 판매',
     stockNote:'',
-    photoUrl:'',
-    photoSource:'',
-    photoSourceUrl:'',
+    photoUrl:'./media/shop-22-v49.webp',
+    photoSource:'日清焼そばU.F.O. 50th 기념 패키지 이미지',
+    photoSourceUrl:'https://store.shopping.yahoo.co.jp/soukai/4902105034132.html',
     officialUrl:'https://www.nissin-ufo.jp/'
   },
   {
