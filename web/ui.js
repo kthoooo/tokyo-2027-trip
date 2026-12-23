@@ -80,10 +80,7 @@ export function appHost(viewKey,title,html=''){
   }));
  }
  const back=$('appBackBtn');
- if(back)back.onclick=()=>{
-  if(APP_VIEWS.some(([k])=>location.hash==='#'+k)&&history.length>1)history.back();
-  else closeAppView();
- };
+ if(back)back.onclick=()=>closeAppView();
  body.innerHTML=html;
  view.hidden=false;
  document.documentElement.classList.add('v44-in-app');

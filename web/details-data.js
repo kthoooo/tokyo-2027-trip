@@ -427,7 +427,7 @@ export const BASE_DETAILS = {
       { jp: '【単品】黒毛和牛 (100g)', ko: '쿠로게 와규 규카츠 고기 단품 추가 (100g)', price: '약 ¥1,540', rec: false }
     ],
     photos: [
-      cc('p-d2-06-1', 'food', './media/aona-1.webp', '규카츠 아오나 공식 대표 메뉴 — 미디엄 레어 와규 규카츠', '규카츠 아오나 공식 홈페이지', '공식', 'https://gyukatsu-aona.com/', true)
+      { id: 'p-d2-06-1', kind: 'food', cover: true, url: './media/aona-1.webp', caption: '규카츠 아오나 공식 대표 메뉴 — 미디엄 레어 와규 규카츠', source: '규카츠 아오나 공식 홈페이지', sourceUrl: 'https://gyukatsu-aona.com/' }
     ]
   },
   'd2-07': {
@@ -916,7 +916,7 @@ export const BASE_DETAILS = {
       { jp: '五目かきあげ（普通 / 半分）', ko: '5종 야채 모둠 카키아게 튀김 (기본 / 반쪽)', price: '¥180 / 반쪽 ¥100', rec: false }
     ],
     photos: [
-      cc('p-d4-03-1', 'food', './media/ichiyoshi-real-1.webp', '이치요시 소바 실제 메뉴 — 명물 후토소바(굵은 면)와 점보 게소텐', 'おとなの週末Web', '기사 사진', 'http://ichiyoshisoba.com/', true)
+      { id: 'p-d4-03-1', kind: 'food', cover: true, url: './media/ichiyoshi-real-1.webp', caption: '이치요시 소바 실제 메뉴 — 명물 후토소바(굵은 면)와 점보 게소텐', source: 'おとなの週末Web', sourceUrl: 'http://ichiyoshisoba.com/' }
     ]
   },
   'd4-04': {
@@ -961,10 +961,10 @@ export const BASE_DETAILS = {
       { jp: 'だし巻きたまご（ハーフ / 1本）', ko: '육수 가득 일본식 계란말이 (하프 / 1개)', price: '사이드 단품', rec: false }
     ],
     photos: [
-      cc('p-d4-05-food', 'food', './media/minokin-1.webp', '미노킨 간다 본점 공식 — 비장탄 직화 숯불 장어구이', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/', true),
-      cc('p-d4-05-food2', 'food', './media/minokin-2.webp', '미노킨 간다 본점 공식 — 비장탄 미노 지야키(地焼き) 직화 조리', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/'),
-      cc('p-d4-05-food3', 'food', './media/minokin-3.webp', '미노킨 간다 본점 공식 — 비전 타레(秘伝のタレ) 무한 담금', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/'),
-      cc('p-d4-05-ext', 'exterior', './media/minokin-g2.webp', '미노킨 간다 본점 실제 매장 외관 (스에히로초역 4번 출구 도보 1분)', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/')
+      { id: 'p-d4-05-food', kind: 'food', cover: true, url: './media/minokin-1.webp', caption: '미노킨 간다 본점 공식 — 비장탄 직화 숯불 장어구이', source: '美濃金 神田本店 공식 홈페이지', sourceUrl: 'https://www.minokin.net/' },
+      { id: 'p-d4-05-food2', kind: 'food', url: './media/minokin-2.webp', caption: '미노킨 간다 본점 공식 — 비장탄 미노 지야키(地焼き) 직화 조리', source: '美濃金 神田本店 공식 홈페이지', sourceUrl: 'https://www.minokin.net/' },
+      { id: 'p-d4-05-food3', kind: 'food', url: './media/minokin-3.webp', caption: '미노킨 간다 본점 공식 — 비전 타레(秘伝のタレ) 무한 담금', source: '美濃金 神田本店 공식 홈페이지', sourceUrl: 'https://www.minokin.net/' },
+      { id: 'p-d4-05-ext', kind: 'exterior', url: './media/minokin-g2.webp', caption: '미노킨 간다 본점 실제 매장 외관 (스에히로초역 4번 출구 도보 1분)', source: '美濃金 神田本店 공식 홈페이지', sourceUrl: 'https://www.minokin.net/' }
     ],
     accessPhotos: [
       cc('p-d4-05-1', 'station', './media/c1dfe17aa977.webp', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구 (매장 사진 아님)', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', false)
