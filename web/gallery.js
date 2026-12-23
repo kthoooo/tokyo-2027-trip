@@ -319,6 +319,9 @@ export function renderGallery(container,photos,{canEdit=false,onEditPhotos=null}
     img.src=thumbUrl(ph.url,960);
     img.alt=ph.caption||kindLabel(ph.kind);
     img.loading='lazy';img.decoding='async';
+    const checkPortrait=()=>{if(img.naturalHeight>img.naturalWidth)img.classList.add('is-portrait')};
+    if(img.complete&&img.naturalWidth)checkPortrait();
+    else img.addEventListener('load',checkPortrait,{once:true});
     attachSkeleton(img,ph.url);
     img.onclick=()=>openLightbox(filtered,idx);
     img.onerror=()=>{

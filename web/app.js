@@ -307,7 +307,9 @@ function eventCard(e,focus,overlap){
 
  // Slim Editorial Transit Row (unless in edit mode or custom photo added)
  if(!isMajor&&!customPhotos){
-  const row=el('article','timeline-row transit-item'+(done?' completed':'')+(focus?' current':''));
+  // V4.7: Signature transit pass styling for flights & Skyliner
+ const isSigTransit=e.id==='d1-04'||e.id==='d1-05'||e.id==='d4-11'||e.id==='d4-13';
+ const row=el('article','timeline-row transit-item'+(isSigTransit?' is-signature-transit':'')+(done?' completed':'')+(focus?' current':''));
   row.id='event-'+e.id;
   const startT=e.time.split(/[–~-]/)[0];
   const when=el('div','time transit-time',startT);
@@ -377,7 +379,12 @@ function eventCard(e,focus,overlap){
 
  const body=el('div','event-copy');
  body.append(meta,el('h3','',e.title));
- if(e.note)body.append(el('p','',e.note));
+ // V4.7: Enrich terse stub notes (e.g. "해산물 덮밥.") with concise verified summary line without mutating item.note
+ const dInfo=getDetail(state,e._original||e);
+ const rawNote=(e.note||'').trim();
+ const isStubNote=rawNote.length>0&&rawNote.length<=12&&rawNote.endsWith('.');
+ const displayNote=isStubNote&&dInfo.summary?dInfo.summary.split(/[.。]/)[0].trim():rawNote;
+ if(displayNote)body.append(el('p','',displayNote));
  if(e.id==='d3-06'&&!edit){
   const quick=el('div','event-edit-actions');
   quick.append(btn('디즈니씨 보드 열기','edit-pill',ev=>{ev.stopPropagation();openDisneyDashboard(state,save,{viewer,sim})}));
@@ -404,7 +411,6 @@ function eventCard(e,focus,overlap){
   body.append(editBar);
  }
  // F27: Extra details shown only in 'detail' density mode
- const dInfo=getDetail(state,e._original||e);
  const extraBits=[dInfo.price,dInfo.hours,dInfo.passInfo].filter(Boolean);
  if(extraBits.length){
   body.append(el('div','event-detail-extra',extraBits.join(' · ')));
@@ -465,21 +471,26 @@ function renderHomeChapters(all){
   const dayItems=all.filter(e=>e.day===d.id);
   const doneCnt=dayItems.filter(e=>state.done[e.id]).length;
   const pct=dayItems.length?Math.round(doneCnt/dayItems.length*100):0;
-  const b=btn('','v3-chapter'+(d.id===state.tab?' active':''),()=>setDay(d.id,true));
+  const b=btn('','v3-chapter'+(d.id===state.tab?' active is-active':''),()=>setDay(d.id,true));
   b.style.setProperty('--ch-accent',ch.accent);
   const img=el('img');
-  img.src=ch.photo;img.alt=`DAY ${ch.num} ${d.title}`;img.loading='lazy';img.decoding='async';
+  img.src=ch.photo;
+  if(ch.srcset)img.srcset=ch.srcset;
+  img.sizes='(max-width: 760px) 84vw, (min-width: 1024px) 55vw, 48vw';
+  img.alt=`DAY ${ch.num} ${d.title}`;img.loading='lazy';img.decoding='async';
   img.style.objectPosition=ch.photoPos;
   const body=el('div','v3-chapter-content');
-  const bar=el('div','v3-chapter-bar'),barFill=el('i');
-  barFill.style.width=pct+'%';bar.append(barFill);
   body.append(
    el('span','v3-chapter-num',`DAY ${ch.num} · ${d.label}`),
    el('strong','v3-chapter-tagline',ch.tagline),
-   el('span','v3-chapter-route',d.title),
-   bar,
-   el('span','v3-chapter-meta',doneCnt?`${doneCnt}/${dayItems.length} 완료 (${pct}%)`:`${dayItems.filter(e=>e.category!=='transport').length}개 주요 장소`)
+   el('span','v3-chapter-route',d.title)
   );
+  if(pct>0){
+   const bar=el('div','v3-chapter-bar'),barFill=el('i');
+   barFill.style.width=pct+'%';bar.append(barFill);
+   body.append(bar);
+  }
+  body.append(el('span','v3-chapter-meta',doneCnt?`${doneCnt}/${dayItems.length} 완료 (${pct}%)`:`${dayItems.filter(e=>e.category!=='transport').length}개 주요 장소`));
   b.append(img,body);
   return b;
  }));
@@ -561,12 +572,7 @@ function render(animateTimeline=false){
   el('h2','',changed?day.label+' 일정':day.title),
   el('div','v43-day-stats',`${firstStart&&lastEnd?firstStart+' — '+lastEnd+' · ':''}주요 장소 ${majorCnt}곳 · 완료 ${doneCnt}/${xs.length} (${pctDay}%)`)
  );
- const headThumb=el('div','v43-day-thumb');
- if(chMeta?.photo){
-  const ti=el('img');ti.src=chMeta.photo;ti.alt=day.title;ti.loading='lazy';ti.decoding='async';
-  headThumb.append(ti);
- }
- headWrap.append(headText,headThumb);
+ headWrap.append(headText);
  const pBar=el('div','v43-day-bar');
  const pFill=el('div','v43-day-bar-fill');pFill.style.width=pctDay+'%';
  pBar.append(pFill);

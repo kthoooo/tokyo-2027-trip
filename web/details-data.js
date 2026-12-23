@@ -138,7 +138,7 @@ export const BASE_DETAILS = {
       {'jp': '豚らーめん', 'ko': '차슈 6장 라멘', 'price': '소 ¥1,400 / 중 ¥1,500 / 대 ¥1,600', 'rec': true}
     ],
     photos: [
-      cc('p-d1-07-1', 'food', './media/bc846cdb146e.webp', '라멘 바리오 대표 돈코츠 소유 라멘 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406478455).jpg', true),
+      cc('p-d1-07-1', 'food', './media/det-ramen-v47.webp', '라멘 바리오 대표 돈코츠 소유 라멘 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406478455).jpg', true),
       cc('p-d1-07-2', 'food', './media/b14715b5c9de.webp', '라멘 바리오 숙주·차슈 토핑 클로즈업 (바리오 직영점 촬영)', 'Guilhem Vellut', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Tonkotsu_Shoyu_Ramen_@_Bario_@_Kanda_(12406942954).jpg')
     ]
   },
@@ -180,7 +180,7 @@ export const BASE_DETAILS = {
       att('4순위', '하우스 오브 더 데드 스칼렛 던', 'ハウス・オブ・ザ・デッド ～スカーレット・ドーン～ (2nd Floor)', '움직이는 좌석과 바람·진동 효과가 결합된 4D 호러 건슈팅 어트랙션입니다.')
     ],
     photos: [
-      cc('p-d1-09-1', 'exterior', './media/bfee8f5e5f8c.webp', '덱스 도쿄 비치 내 도쿄 조이폴리스 입구', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg', true),
+      cc('p-d1-09-1', 'exterior', './media/det-joypolis-v47.webp', '덱스 도쿄 비치 내 도쿄 조이폴리스 입구', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Joypolis,_Decks.jpg', true),
       cc('p-d1-09-2', 'attraction', './media/2a263f6f2276.webp', '도쿄 조이폴리스 360도 회전 기체 어트랙션(트랜스포머)', 'Mocchy', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:R360Z-TRANSFORMERS.jpg'),
       cc('p-d1-09-3', 'exterior', './media/baee9a31ce5b.webp', '덱스 도쿄 비치 외관 전경', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:DECKS_Tokyo_Beach2.jpg')
     ]
@@ -349,7 +349,8 @@ export const BASE_DETAILS = {
       {'jp': '季節の海鮮丼', 'ko': '계절 해산물 덮밥', 'price': '¥2,300', 'rec': false}
     ],
     photos: [
-      cc('p-d2-02-1', 'exterior', './media/32c7c96e0fb0.webp', '츠키지 장외시장 상점가 거리 (츠키지 칸노 본점 위치 구역)', '経済特区', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4(20210829)_03.jpg', true)
+      cc('p-d2-02-0', 'exterior', './media/det-tsukiji-v47.webp', '츠키지 장외시장 주간 메인 거리 (츠키지 칸노 본점 위치 구역)', 'Christophe95', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tsukiji_Outer_Market.jpg', true),
+      cc('p-d2-02-1', 'exterior', './media/32c7c96e0fb0.webp', '츠키지 장외시장 상점가 거리 (이른 아침)', '経済特区', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E7%AF%89%E5%9C%B0%E5%A0%B4%E5%A4%96%E5%B8%82%E5%A0%B4(20210829)_03.jpg')
     ]
   },
   'd2-03': {
@@ -385,7 +386,7 @@ export const BASE_DETAILS = {
       att('휴식·선택', '엔 티 하우스 (EN TEA HOUSE)', 'EN TEA HOUSE 幻花亭', '찻잔에 차를 따르면 찻물 위에 디지털 꽃이 피어나고 잔을 들면 흩어지는 유료 티하우스(별도 결제)입니다.')
     ],
     photos: [
-      cc('p-d2-04-1', 'attraction', './media/f115b3c2822e.webp', '아자부다이힐스 팀랩 보더리스 Light Sculpture 전시 내부', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg', true),
+      cc('p-d2-04-1', 'attraction', './media/det-teamlab-v47.webp', '아자부다이힐스 팀랩 보더리스 Light Sculpture 전시 내부', 'DannyWithLove', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:TeamLab_Borderless_Azabudai_Hills.jpg', true),
       cc('p-d2-04-2', 'exterior', './media/9578d0d80dff.webp', '아자부다이힐스 단지 외관', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Azabudai_Hills_and_Tokyo_Tower_seen_from_Tokyo_Midtown.jpg')
     ]
   },
@@ -445,7 +446,7 @@ export const BASE_DETAILS = {
       att('베스트 앵글', '크로스 신주쿠 비전 3D 삼색고양이', 'クロス新宿ビジョン 新宿東口の猫', '07:00 기상~익일 01:00 소등. 매시 00·15·30·45분마다 약 2분간 3D 전용 프로그램이 상영됩니다(일정상 13:15 상영 관람 가능).', './media/44fab14e4f90.webp', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg')
     ],
     photos: [
-      cc('p-d2-07-1', 'spot', './media/44fab14e4f90.webp', '크로스 신주쿠 비전 대형 3D 삼색고양이', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', true),
+      cc('p-d2-07-1', 'spot', './media/det-cat3d-v47.webp', '크로스 신주쿠 비전 대형 3D 삼색고양이', 'Suicasmo', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Big_calico_cat_at_Cross_Shinjuku_Vision_20211203-2.jpg', true),
       cc('p-d2-07-2', 'exterior', './media/8c7d2b58a1d2.webp', '신주쿠역 동쪽 출구 앞 크로스 신주쿠 빌딩 전경', 'MaedaAkihiko', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Cross-Shinjuku-Vision_2023.jpg')
     ]
   },
@@ -465,7 +466,7 @@ export const BASE_DETAILS = {
       att('포토스팟 2', '가부키초 고질라 로드 (센트럴 로드)', 'セントラルロード（ゴジラロード）', '거리 정면 끝 빌딩 위로 고질라 헤드가 내려다보는 직선 보행자 거리입니다.')
     ],
     photos: [
-      cc('p-d2-08-1', 'spot', './media/2d076dddc16b.webp', '가부키초 이치방가이 붉은 아치 게이트', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg', true),
+      cc('p-d2-08-1', 'spot', './media/det-kabukicho-v47.webp', '가부키초 이치방가이 붉은 아치 게이트', 'Basile Morin', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kabukicho_red_gate_and_colorful_neon_street_signs_at_night,_Shinjuku,_Tokyo,_Japan.jpg', true),
       cc('p-d2-08-2', 'spot', './media/fba562e69724.webp', '가부키초 이치방가이 낮 거리 모습', '片割れ靴下', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:%E6%AD%8C%E8%88%9E%E4%BC%8E%E7%94%BA%E4%B8%80%E7%95%AA%E8%A1%9720200423.jpg')
     ]
   },
@@ -484,7 +485,7 @@ export const BASE_DETAILS = {
       att('14:00 정각 쇼타임', '고질라 헤드 정시 포효 연출', '新宿東宝ビル ゴジラヘッド', '12:00–20:00 매시 00분에 영화 테마곡과 함께 눈이 빛나며 입에서 스모크를 뿜는 연출이 약 2~3분간 진행됩니다.', './media/4e0ab9238872.webp', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg')
     ],
     photos: [
-      cc('p-d2-09-1', 'attraction', './media/4e0ab9238872.webp', '신주쿠 토호 빌딩 위 고질라 헤드', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg', true),
+      cc('p-d2-09-1', 'attraction', './media/det-godzilla-v47.webp', '신주쿠 토호 빌딩 위 고질라 헤드', 'Another Believer', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_Toho_Building_on_Godzilla_Street_in_Shinjuku,_Tokyo,_2019_-_018.jpg', true),
       cc('p-d2-09-2', 'spot', './media/16cf259b4ec6.webp', '고질라 로드에서 올려다본 신주쿠 토호 빌딩', '落ち穂拾いする人', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Shinjuku_toho_building_kabukicho_2015.jpg')
     ]
   },
@@ -562,7 +563,7 @@ export const BASE_DETAILS = {
       att('2코스', '시부야 센터가이 · 우다가와초 쇼핑가', '渋谷センター街', '교차로 건너편 메인 보행자 상점가. 다음 일정인 쿠라스시 시부야 에키마에점(제1칸긴 공동빌딩 7F)이 바로 초입에 있습니다.')
     ],
     photos: [
-      cc('p-d2-13-1', 'spot', './media/04a91db963dc.webp', '시부야 스크램블 교차로', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', true),
+      cc('p-d2-13-1', 'spot', './media/det-shibuya-v47.webp', '시부야 스크램블 교차로', 'Benh LIEU SONG', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg', true),
       cc('p-d2-13-2', 'spot', './media/96b60de65e07.webp', '상공에서 내려다본 시부야 스크램블 교차로', 'David Kernan', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Aerial.jpg')
     ]
   },
@@ -624,7 +625,7 @@ export const BASE_DETAILS = {
       att('3순위', '46층 실내 스카이 갤러리', 'SKY GALLERY (46F)', '옥상 바람을 피해 따뜻하게 스크램블 교차로 직하방 뷰와 미디어 아트, 기념품 숍을 둘러보는 실내 전망층입니다.', './media/5e23319dee15.webp', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg')
     ],
     photos: [
-      cc('p-d2-16-1', 'spot', './media/9fbaacb12d36.webp', 'SHIBUYA SKY 옥상 SKY STAGE 전망 공간', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg', true),
+      cc('p-d2-16-1', 'spot', './media/det-shibuyasky-v47.webp', 'SHIBUYA SKY 옥상 SKY STAGE 전망 공간', 'Real Estate Japan', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_scramble_square_sky_rooftop_couches_(48995414602).jpg', true),
       cc('p-d2-16-2', 'spot', './media/5e23319dee15.webp', '시부야 스크램블 스퀘어 SHIBUYA SKY 야간 외관', 'Dick Thomas Johnson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_SHIBUYA_SKY_(52651902582).jpg'),
       cc('p-d2-16-3', 'exterior', './media/efdf89a0cbc3.webp', '시부야 스크램블 스퀘어 주간 전경', 'Syced', 'CC0', 'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Square_2.jpg')
     ]
@@ -763,7 +764,7 @@ export const BASE_DETAILS = {
       att('포토·주의', '프로메테우스 화산 (센터 오브 디 어스 휴장)', 'プロメテウス火山 / ミステリアスアイランド', '디즈니씨 중앙 랜드마크 포토스팟. 내부 어트랙션인 센터 오브 디 어스는 2027.01.08–03.08 정기 점검 휴장이므로 외부 사진 위주로 감상합니다.', './media/b0ec1323fbf7.webp', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg')
     ],
     photos: [
-      cc('p-d3-06-1', 'attraction', './media/b0ec1323fbf7.webp', '도쿄 디즈니씨 프로메테우스 화산 전경', 'Chuck from San Francisco, CA', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg', true),
+      cc('p-d3-06-1', 'attraction', './media/det-disneysea-v47.webp', '도쿄 디즈니씨 프로메테우스 화산과 메디테러니언 하버 일몰', 'Louiemantia', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Mt_Prometheus_at_Tokyo_DisneySea.jpg', true),
       cc('p-d3-06-2', 'attraction', './media/e6f295d0b618.webp', '판타지 스프링스 안나와 엘사의 프로즌 저니 내부 대기 공간', 'Fred Cherrygarden', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg'),
       cc('p-d3-06-3', 'attraction', './media/afb484582566.webp', '소어링: 판타스틱 플라이트 외관', 'Jeremy Thompson', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg'),
       cc('p-d3-06-4', 'attraction', './media/338179fcc2c4.webp', '아메리칸 워터프론트 타워 오브 테러', 'Laika ac', 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg'),
@@ -936,7 +937,7 @@ export const BASE_DETAILS = {
       att('11:00~ 북상 동선', '아키하바라 주오도리 상점가', '秋葉原 中央通り', '전기상가 메인 대로. 북쪽으로 쭉 걸어 올라가면 점심 식당인 미노킨 간다 본점(스에히로초역 바로 옆)과 자연스럽게 이어집니다.', './media/d65d1049818d.webp', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg')
     ],
     photos: [
-      cc('p-d4-04-1', 'spot', './media/d65d1049818d.webp', '아키하바라 전기상가 주오도리 전경', 'Hyppolyte de Saint-Rambert', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town_9999_25.jpg', true),
+      cc('p-d4-04-1', 'spot', './media/det-akihabara-v47.webp', '아키하바라 전기상가 주오도리 전경', 'Jakub Hałun', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Akihabara_Electric_Town,_Tokyo,_20240823_1617_5580.jpg', true),
       cc('p-d4-04-2', 'exterior', './media/02f282646999.webp', '아키하바라 라디오회관 외관 (전기상가 남쪽 출구 앞)', 'Tokumeigakarinoaoshima', 'CC0', 'https://commons.wikimedia.org/wiki/File:2nd_generation_Akihabara_Radio_Kaikan.JPG'),
       cc('p-d4-04-3', 'exterior', './media/a251bc8a5ba0.webp', '요도바시 카메라 멀티미디어 Akiba', 'Rs1421', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Yodobashi-Akiba-01.jpg')
     ]
@@ -1026,7 +1027,7 @@ export const BASE_DETAILS = {
     sourceUrl: 'https://www.tokyoeki-1bangai.co.jp/access/',
     verifiedAt: VERIFIED,
     photos: [
-      cc('p-d4-08-1', 'station', './media/1cfc393aafc2.webp', 'JR 도쿄역 외관', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Station-5.jpg', true)
+      cc('p-d4-08-1', 'station', './media/det-tokyostation-v47.webp', 'JR 도쿄역 외관', '江戸村のとくぞう', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Tokyo_Station-5.jpg', true)
     ]
   },
   'd4-09': {

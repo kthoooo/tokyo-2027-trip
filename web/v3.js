@@ -13,8 +13,9 @@ export const V3_CHAPTERS = [
   {
     day: 1, num: '01',
     tagline: '여행의 시작',
-    photo: './media/ch-day1-odaiba.webp',
-    photoPos: '50% 52%',
+    photo: './media/ch-day1-v47-1920.webp',
+    srcset: './media/ch-day1-v47-1080.webp 1080w, ./media/ch-day1-v47-1920.webp 1920w',
+    photoPos: '50% 48%',
     accent: '#D88054',
     accentText: '#A85428',
     accentDark: '#F09A6E'
@@ -22,7 +23,8 @@ export const V3_CHAPTERS = [
   {
     day: 2, num: '02',
     tagline: '도쿄의 한가운데',
-    photo: './media/96b60de65e07.webp',
+    photo: './media/ch-day2-v47-1920.webp',
+    srcset: './media/ch-day2-v47-1080.webp 1080w, ./media/ch-day2-v47-1920.webp 1920w',
     photoPos: '50% 50%',
     accent: '#C73E37',
     accentText: '#A82E28',
@@ -31,8 +33,9 @@ export const V3_CHAPTERS = [
   {
     day: 3, num: '03',
     tagline: '현실을 벗어나는 하루',
-    photo: './media/b0ec1323fbf7.webp',
-    photoPos: '50% 42%',
+    photo: './media/ch-day3-v47-1920.webp',
+    srcset: './media/ch-day3-v47-1080.webp 1080w, ./media/ch-day3-v47-1920.webp 1920w',
+    photoPos: '50% 46%',
     accent: '#3177B8',
     accentText: '#24609A',
     accentDark: '#5BA3E6'
@@ -40,8 +43,9 @@ export const V3_CHAPTERS = [
   {
     day: 4, num: '04',
     tagline: '다시, 일상으로',
-    photo: './media/ch-day4-akihabara.webp',
-    photoPos: '50% 48%',
+    photo: './media/ch-day4-v47-1920.webp',
+    srcset: './media/ch-day4-v47-1080.webp 1080w, ./media/ch-day4-v47-1920.webp 1920w',
+    photoPos: '50% 44%',
     accent: '#6876AF',
     accentText: '#515E96',
     accentDark: '#8F9ED6'
@@ -141,7 +145,10 @@ export function updateHeroCover(_minute,{isSim=false}={}){
   const lbl=$('coverDaypartLabel'),cred=$('coverCreditLink');
   if(imgDay)imgDay.style.objectPosition=isPortrait?'50% 24%':'50% 34%';
   if(imgNight)imgNight.style.objectPosition=isPortrait?'50% 24%':'50% 44%';
-  if(lbl)lbl.textContent=(isSim?'체험 · ':'')+(isDark?'도쿄 야경':'맑은 도쿄');
+  if(lbl){
+    lbl.hidden=!isSim;
+    lbl.textContent=isSim?'실시간 체험 중':(isDark?'도쿄 야경':'맑은 도쿄');
+  }
   if(cred){
     if(isDark){
       cred.textContent='David Kernan · Tokyo Tower Night (CC BY 4.0)';

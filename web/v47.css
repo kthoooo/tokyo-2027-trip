@@ -1,0 +1,703 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.7 FLAGSHIP EDITORIAL CRAFT & RETINA PHOTOGRAPHY OVERHAUL
+   1. Hero typography purity (no duplicate eyebrow / floating daypart label)
+   2. Retina 1920w 4-day chapters, true natural color, zero empty bar, subtle ring
+   3. Portrait-friendly #detailDialog gallery frame + richer captions
+   4. Apple Wallet boarding passes, brighter Randor room framing, clean timeline
+   5. Compact 2-row DisneySea/Joypolis headers & 16:10 magazine attraction cards
+   6. Premium card layouts for Expenses, Shopping, and Ticket Vault slots
+   ========================================================================== */
+
+/* ==========================================================================
+   1. HERO TYPOGRAPHY PURITY & REFINED CONTRAST
+   ========================================================================== */
+.cine-eyebrow {
+  display: none !important;
+}
+.cine-daypart-chip[hidden] {
+  display: none !important;
+}
+.cine-daypart-chip:not([hidden]) {
+  padding: 5px 11px !important;
+  border-radius: 99px;
+  background: rgba(11, 19, 32, 0.72) !important;
+  color: #FFFFFF !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  backdrop-filter: blur(8px);
+}
+
+/* Desktop Light Mode: lift entire right-sky block fully into open blue sky */
+@media (min-width: 761px) {
+  :root:not(.dark) .cine-fg {
+    padding: 0 clamp(28px, 6vw, 84px) clamp(280px, 37vh, 395px) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-dates {
+    margin-top: 16px !important;
+    padding-top: 12px;
+    border-top-color: rgba(14, 23, 38, 0.20) !important;
+    text-shadow: 0 1px 10px rgba(244, 249, 255, 0.90) !important;
+  }
+  /* Desktop Dark Mode: gentle local vignette strictly behind left text (center tower untouched) */
+  :root.dark .cine-scrim {
+    background:
+      radial-gradient(ellipse 44% 58% at 14% 48%, rgba(8, 14, 24, 0.72) 0%, rgba(8, 14, 24, 0.34) 55%, rgba(8, 14, 24, 0) 100%),
+      linear-gradient(180deg, rgba(11, 19, 32, 0.42) 0%, rgba(11, 19, 32, 0) 20%) !important;
+  }
+}
+
+/* ==========================================================================
+   2. RETINA 4-DAY CHAPTER CARDS (Natural Color, Subtle Ring, Zero Empty Bar)
+   ========================================================================== */
+.v3-chapter img {
+  filter: none !important;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.v3-chapter::after {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 19, 32, 0.02) 0%,
+    rgba(11, 19, 32, 0.14) 46%,
+    rgba(11, 19, 32, 0.80) 100%
+  ) !important;
+}
+.v3-chapter.active,
+.v3-chapter.is-active {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ch-accent, var(--accent)) !important;
+}
+.v3-chapter-content {
+  gap: 3px;
+}
+.v3-chapter-bar {
+  margin: 6px 0 3px !important;
+  height: 2.5px !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+@media (max-width: 760px) {
+  .chapter-strip#homeDays {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    overflow: visible !important;
+    padding: 4px 0 !important;
+  }
+  .chapter-strip#homeDays .v3-chapter {
+    aspect-ratio: 4 / 3 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    border-radius: 16px !important;
+  }
+  .chapter-strip#homeDays .v3-chapter-content {
+    padding: 12px !important;
+  }
+  .chapter-strip#homeDays .v3-chapter-num {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+  }
+  .chapter-strip#homeDays .v3-chapter-tagline {
+    font-size: 15px !important;
+    line-height: 1.2;
+  }
+  .chapter-strip#homeDays .v3-chapter-route,
+  .chapter-strip#homeDays .v3-chapter-meta {
+    font-size: 11px !important;
+  }
+}
+
+/* ==========================================================================
+   3. BOARDING PASSES, BRIGHTER RANDOR CARD & CLEAN EDITORIAL TIMELINE
+   ========================================================================== */
+.v3-pass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px !important;
+  padding: 22px 24px !important;
+}
+.v3-pass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 28%, transparent) 100%);
+  opacity: 0.85;
+}
+.v3-pass-route {
+  position: relative;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+.v3-pass-grid strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brighter, room-first Randor Residence crop */
+.v3-hotel-card.has-real-photo .v3-hotel-bg {
+  object-position: 50% 68% !important;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 19, 32, 0.04) 0%,
+    rgba(11, 19, 32, 0.24) 48%,
+    rgba(11, 19, 32, 0.84) 100%
+  ) !important;
+}
+
+/* Timeline: remove chunky left 3px border stripe; elevate typography & photos */
+.timeline-row.major .event.food,
+.timeline-row.major .event.attraction,
+.timeline-row.major .event.activity {
+  border-left: 1px solid var(--line) !important;
+}
+.timeline-row.major .event {
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+  box-shadow: 0 1px 2px rgba(17, 20, 24, 0.025);
+}
+.timeline-row.major .event .card-thumb {
+  width: 116px !important;
+  height: 84px !important;
+  border-radius: 12px !important;
+}
+@media (max-width: 600px) {
+  .timeline-row.major .event .card-thumb {
+    width: 84px !important;
+    height: 64px !important;
+  }
+}
+
+/* Signature transit pass rows (Flights & Skyliner) */
+.timeline-row.transit-item.is-signature-transit .transit-bar {
+  background: var(--paper) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 1px 3px rgba(17, 20, 24, 0.04);
+}
+.timeline-row.transit-item.is-signature-transit .transit-title {
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+:root.dark .timeline-row.transit-item.is-signature-transit .transit-bar {
+  background: var(--paper) !important;
+  border-color: var(--line-strong) !important;
+}
+
+/* Clean compact Day Summary header (no duplicated thumbnail) */
+.v43-day-banner {
+  display: block;
+}
+.v43-day-text .day-kicker {
+  letter-spacing: 0.10em;
+}
+.v43-day-bar {
+  margin: 12px 0 10px !important;
+}
+
+/* ==========================================================================
+   4. PLACE DETAIL MODAL (#detailDialog) — PORTRAIT-FRIENDLY GALLERY FRAME
+   ========================================================================== */
+dialog#detailDialog .gallery-frame {
+  background: var(--subtle);
+}
+dialog#detailDialog .gallery-main-img.is-portrait {
+  object-fit: contain !important;
+  background: var(--subtle);
+  max-height: 440px;
+}
+
+/* ==========================================================================
+   5. DISNEYSEA & JOYPOLIS — COMPACT 2-ROW HEADER & 16:10 MAGAZINE CARDS
+   ========================================================================== */
+.v44-app-view[data-app="disney"] .v47-board-hero,
+.v44-app-view[data-app="joypolis"] .v47-board-hero {
+  position: relative;
+  border-radius: 20px !important;
+  min-height: 154px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  margin-bottom: 10px !important;
+}
+.v47-board-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  filter: none !important;
+}
+.v47-board-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 19, 32, 0.84) 0%,
+    rgba(11, 19, 32, 0.56) 52%,
+    rgba(11, 19, 32, 0.70) 100%
+  );
+  z-index: 1;
+}
+.v47-board-hero-body {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 28px) clamp(18px, 3vw, 28px) !important;
+  width: 100%;
+}
+.v47-bh-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.v47-bh-left span {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(247, 245, 240, 0.82);
+}
+.v47-bh-left strong {
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: -0.025em;
+}
+.v47-bh-left p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: rgba(247, 245, 240, 0.90);
+}
+.v47-bh-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.v47-bh-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 132px;
+  color: #FFFFFF;
+}
+.v47-bh-stat small {
+  font-size: 11px;
+  color: rgba(247, 245, 240, 0.78);
+}
+.v47-bh-stat strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.v47-bh-bar {
+  height: 4px !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-radius: 99px;
+}
+.v47-bh-bar .progress-fill {
+  background: #FFFFFF !important;
+}
+.v47-bh-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #111418 !important;
+  border: 0 !important;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: 10px;
+}
+.v47-board-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Slimmer unified filter row */
+.v44-app-view .ds-tabs {
+  margin-bottom: 10px !important;
+  gap: 6px;
+}
+.v44-app-view .ds-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(260px, 1fr);
+  gap: 8px 10px;
+  margin-bottom: 6px;
+}
+@media (max-width: 760px) {
+  .v44-app-view .ds-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Magazine 16:10 photo-header attraction cards */
+.v44-app-view .v47-attr-card {
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px !important;
+}
+.v47-attr-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--subtle);
+  overflow: hidden;
+}
+.v47-attr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  display: block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v47-attr-card:hover .v47-attr-img {
+  transform: scale(1.03);
+}
+.v47-attr-ph {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+.v47-media-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.v47-media-badge.is-pri {
+  background: rgba(17, 20, 24, 0.78);
+  color: #FFFFFF;
+}
+.v47-media-badge.is-closed {
+  background: rgba(185, 50, 43, 0.88);
+  color: #FFFFFF;
+}
+.v47-media-badge.is-done {
+  left: auto;
+  right: 10px;
+  background: rgba(45, 106, 79, 0.90);
+  color: #FFFFFF;
+}
+.v47-attr-body {
+  padding: 14px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.v47-attr-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.v44-app-view .v47-attr-card .ds-card-actions {
+  padding: 8px 16px 12px;
+  margin-top: auto;
+}
+.v44-app-view .v47-attr-card .disney-ctrls {
+  margin: 0 16px 14px;
+}
+
+/* Mobile 5-tab bar: ensure all 5 labels fit cleanly with zero cut-off */
+@media (max-width: 760px) {
+  .v44-app-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: 2px !important;
+    overflow-x: auto;
+    padding: 4px 2px 2px !important;
+  }
+  .v44-app-tab {
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    min-height: 36px !important;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ==========================================================================
+   6. EXPENSES, SHOPPING & TICKET VAULT EDITORIAL FINISH
+   ========================================================================== */
+/* Expenses 2-col card grid */
+.v47-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.v47-exp-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.v47-exp-grid .v47-exp-card {
+  margin-bottom: 0;
+}
+.v47-exp-wide {
+  grid-column: 1 / -1;
+}
+.v47-exp-card-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.v47-exp-card .moneyStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.v47-payer-box {
+  background: var(--subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v47-payer-box small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.v47-payer-box strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.v47-exp-card label.rate {
+  margin-top: 8px;
+  padding: 8px 0;
+  border: 0;
+}
+.v47-exp-empty {
+  text-align: center;
+  padding: 28px 20px;
+}
+.v47-exp-empty strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.v47-est-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.v47-est-head .v47-exp-card-title {
+  margin: 0;
+}
+.v47-est-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--subtle);
+  color: var(--muted);
+}
+.v47-est-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.v47-est-cell {
+  background: var(--subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.v47-est-cell small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.v47-est-cell strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .v47-exp-grid,
+  .v47-est-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Shopping segmented control, store switch & typographic package placeholder */
+.v47-shop-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.v47-segmented {
+  display: inline-flex;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 3px;
+  gap: 2px;
+}
+.v47-seg-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.v47-seg-btn.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+.v47-store-switch {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.v47-store-switch.is-on {
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.v47-pkg-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 16px 12px;
+  background: linear-gradient(155deg, var(--subtle) 0%, var(--paper) 100%);
+  border-bottom: 1px solid var(--line);
+  height: 100%;
+}
+.v47-pkg-cat {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+}
+.v47-pkg-jp {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v47-pkg-note {
+  font-size: 11px;
+  color: var(--muted);
+}
+.v44-app-view[data-app="shopping"] .v44-app-body {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Ticket Vault Apple Wallet dashed slot guide */
+.v47-vault-guide {
+  margin: 12px 0 18px;
+}
+.v47-vault-guide-head {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.v47-vault-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.v47-vault-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 140ms ease;
+}
+.v47-vault-slot:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+  transform: translateY(-1px);
+}
+.v47-slot-cat {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.v47-slot-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.v47-slot-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.v47-slot-cta {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+:root.dark .v47-exp-card,
+:root.dark .v47-vault-slot,
+:root.dark .v47-store-switch {
+  background: var(--paper);
+  border-color: var(--line);
+}
+:root.dark .v47-payer-box,
+:root.dark .v47-est-cell {
+  background: var(--subtle);
+}

@@ -250,20 +250,23 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
     sum.append(sumBtns);
     b.append(sum);
 
-    // F08 & F37: Grid/List + Store Mode toggles
-    const modeBar=el('div','shop-mode-bar');
-    modeBar.append(
-      btn(viewMode==='grid'?'리스트 보기':'2열 그리드','filter'+(viewMode==='grid'?' active':''),()=>{
-        viewMode=viewMode==='grid'?'list':'grid';
-        render();
-      }),
-      btn(storeMode?'매장 모드 종료':'매장 모드','filter'+(storeMode?' active':''),()=>{
-        storeMode=!storeMode;
-        writePrefs({storeMode});
-        if(storeMode){unboughtOnly=true;viewMode='grid';}
-        render();
-      })
+    // V4.7: Segmented Grid/List control + independent Store Mode switch
+    const modeBar=el('div','shop-mode-bar v47-shop-mode-bar');
+    const seg=el('div','v47-segmented');
+    seg.setAttribute('role','group');
+    seg.setAttribute('aria-label','상품 보기 방식');
+    seg.append(
+      btn('그리드','v47-seg-btn'+(viewMode==='grid'?' active':''),()=>{if(viewMode!=='grid'){viewMode='grid';render()}}),
+      btn('리스트','v47-seg-btn'+(viewMode==='list'?' active':''),()=>{if(viewMode!=='list'){viewMode='list';render()}})
     );
+    const storeChip=btn(storeMode?'매장 모드 켜짐':'매장 모드','v47-store-switch'+(storeMode?' is-on':''),()=>{
+      storeMode=!storeMode;
+      writePrefs({storeMode});
+      if(storeMode){unboughtOnly=true;viewMode='grid';}
+      render();
+    });
+    storeChip.setAttribute('aria-pressed',String(storeMode));
+    modeBar.append(seg,storeChip);
     b.append(modeBar);
 
     // Search + Unbought toggle
@@ -314,7 +317,8 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
         sourceUrl:it.photoSourceUrl||''
       }));
 
-      for(const it of filtered){
+      for(let idx=0;idx<filtered.length;idx++){
+        const it=filtered[idx];
         const card=el('article','shop-card'+(it.bought?' is-bought':''));
         // Media thumbnail
         const media=el('div','shop-thumb-wrap');
@@ -322,20 +326,24 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
           const img=el('img','shop-thumb');
           img.src=it.photoUrl;
           img.alt=it.name;
-          img.loading='lazy';
+          img.loading=idx<8?'eager':'lazy';
           img.decoding='async';
           attachSkeleton(img,it.photoUrl);
           media.append(img);
           media.style.cursor='zoom-in';
           media.title='사진 크게 보기';
           media.onclick=()=>{
-            const idx=lbPhotos.findIndex(p=>p.url===it.photoUrl);
-            openLightbox(lbPhotos,Math.max(0,idx));
+            const li=lbPhotos.findIndex(p=>p.url===it.photoUrl);
+            openLightbox(lbPhotos,Math.max(0,li));
           };
         }else{
-          const ph=el('div','shop-thumb-empty');
-          ph.append(el('span','','이미지 미확보'));
-          if(it.officialUrl)ph.append(link('공식 ↗',it.officialUrl,'mini-link'));
+          const ph=el('div','shop-thumb-empty v47-pkg-ph');
+          ph.append(
+            el('span','v47-pkg-cat',it.cat||'상품'),
+            el('strong','v47-pkg-jp',it.jp||it.name),
+            el('span','v47-pkg-note','패키지 이미지 준비 중')
+          );
+          if(it.officialUrl)ph.append(link('공식 확인 ↗',it.officialUrl,'mini-link'));
           media.append(ph);
         }
 

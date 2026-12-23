@@ -88,15 +88,16 @@ test('V4.4 real official food photos (Aona, Ichiyoshi, Minokin) and distinct Mer
   }
 });
 
-test('V4 chapter photography uses verified Odaiba sunset and Akihabara Electric Town',()=>{
-  assert.equal(V3_CHAPTERS[0].photo,'./media/ch-day1-odaiba.webp');
-  assert.equal(V3_CHAPTERS[1].photo,'./media/96b60de65e07.webp');
-  assert.equal(V3_CHAPTERS[2].photo,'./media/b0ec1323fbf7.webp');
-  assert.equal(V3_CHAPTERS[3].photo,'./media/ch-day4-akihabara.webp');
+test('V4.7 chapter photography uses Retina 1920w+1080w verified Odaiba, Shibuya, DisneySea, Akihabara assets',()=>{
+  assert.equal(V3_CHAPTERS[0].photo,'./media/ch-day1-v47-1920.webp');
+  assert.equal(V3_CHAPTERS[1].photo,'./media/ch-day2-v47-1920.webp');
+  assert.equal(V3_CHAPTERS[2].photo,'./media/ch-day3-v47-1920.webp');
+  assert.equal(V3_CHAPTERS[3].photo,'./media/ch-day4-v47-1920.webp');
   for(const ch of V3_CHAPTERS){
     const p='web/'+ch.photo.replace(/^\.\//,'');
     const st=fs.statSync(p);
-    assert.ok(st.size>10000,'chapter photo unexpectedly small: '+p);
+    assert.ok(st.size>100000,'chapter Retina photo unexpectedly small: '+p);
+    assert.ok(ch.srcset&&ch.srcset.includes('1080w')&&ch.srcset.includes('1920w'),'missing srcset on '+ch.photo);
   }
 });
 
@@ -152,4 +153,23 @@ test('V4.6 direct itinerary navigation, replaceState tab switch, class reset & l
   assert.ok(css.includes('will-change: auto !important;'));
   assert.ok(sw.includes('oldHero'));
   assert.ok(!sw.includes("mc.delete(req)") || sw.includes("oldHero.test(u.pathname)"));
+});
+
+test('V4.7 hero purity, detail selector fix, Retina boards, vault slots & segmented shopping toggle',()=>{
+  const html=fs.readFileSync('web/index.html','utf8');
+  const detail=fs.readFileSync('web/detail.js','utf8');
+  const features=fs.readFileSync('web/features.js','utf8');
+  const vault=fs.readFileSync('web/vault.js','utf8');
+  const shopping=fs.readFileSync('web/shopping.js','utf8');
+  const extras=fs.readFileSync('web/extras.js','utf8');
+  const sw=fs.readFileSync('web/sw.js','utf8');
+
+  assert.ok(!html.includes('<div class="cine-eyebrow">TOKYO 2027</div>'));
+  assert.ok(html.includes('href="./v47.css"')&&sw.includes("'./v47.css'"));
+  assert.ok(detail.includes("querySelector('.guide-hero-gallery img')"));
+  assert.ok(features.includes('./media/banner-disney-v47-1920.webp'));
+  assert.ok(features.includes('./media/banner-joypolis-v47-1920.webp'));
+  assert.ok(vault.includes('v47-vault-slots'));
+  assert.ok(shopping.includes('v47-segmented')&&shopping.includes('v47-store-switch'));
+  assert.ok(extras.includes('v47-exp-grid')&&extras.includes('v47-est-grid'));
 });

@@ -53,9 +53,22 @@ export function adjust(state,items,save){
 export function money(state,save,viewer){
  const yen=n=>'¥'+n.toLocaleString('ko-KR');
  const {expenses:xs,rate}=state,{total,days,paid,net}=ledger(xs);
- const b=appHost('expenses','2인 여행 경비','<div class="total'+(net===0?' is-settled':'')+'"><small>전체 지출</small><h2>'+yen(total)+'</h2><div id="krw"></div><p>'+(net===0?'정산 완료 (추가 송금 없음)':(net>0?'B가 A에게 ':'A가 B에게 ')+yen(Math.abs(net))+' 보내기')+'</p></div>');
- const stat=el('div','moneyStats');stat.append(el('b','','A 결제 '+yen(paid)),el('b','','B 결제 '+yen(total-paid)));b.append(stat,p('공동 지출은 반씩 나누고 남는 1엔은 A가 부담합니다. 확정 결제액은 환율 변경 시 덮어쓰지 않습니다.'));
- // F09: Optional total budget + balance bar + daily breakdown chart
+ const b=appHost('expenses','2인 여행 경비','<div class="total'+(net===0?' is-settled':'')+'"><small>실제 지출 합계</small><h2>'+yen(total)+'</h2><div id="krw"></div><p>'+(net===0?'정산 완료 (추가 송금 없음)':(net>0?'B가 A에게 ':'A가 B에게 ')+yen(Math.abs(net))+' 보내기')+'</p></div>');
+
+ const grid=el('div','v47-exp-grid');
+ // Card 1: A/B Settlement Summary
+ const settleCard=el('section','v47-exp-card');
+ settleCard.append(el('h3','v47-exp-card-title','결제 분담 요약'));
+ const stat=el('div','moneyStats');
+ const aBox=el('div','v47-payer-box');aBox.append(el('small','','A 결제'),el('strong','',yen(paid)));
+ const bBox=el('div','v47-payer-box');bBox.append(el('small','','B 결제'),el('strong','',yen(total-paid)));
+ stat.append(aBox,bBox);
+ settleCard.append(stat,p('공동 지출은 반씩 나누고 남는 1엔은 A가 부담합니다. 확정 결제액은 환율 변경 시 덮어쓰지 않습니다.'));
+ if(!viewer)settleCard.append(action('＋ 지출 기록',()=>form(),true));
+
+ // Card 2: Rate & Total Budget Settings
+ const cfgCard=el('section','v47-exp-card');
+ cfgCard.append(el('h3','v47-exp-card-title','환율 · 예산 설정'));
  const prefBudget=readPrefs().budgetYen||0;
  const budWrap=el('label','rate','총예산 (엔, 0=미설정) ');
  const budIn=el('input');budIn.type='number';budIn.min='0';budIn.max='99999999';budIn.value=prefBudget||'';budIn.placeholder='예) 150000';budIn.inputMode='numeric';
@@ -82,8 +95,17 @@ export function money(state,save,viewer){
  input.type='number';input.step='0.01';input.min='0.01';input.max='100000';input.value=rate;input.inputMode='decimal';
  const calc=()=>{$('krw').textContent=input.valueAsNumber>0?'약 '+Math.round(total*input.valueAsNumber/100).toLocaleString('ko-KR')+'원 (기준: 100엔='+input.valueAsNumber+'원)':'환율을 입력하세요.';drawBars(Math.max(0,Math.round(Number(budIn.value)||0)))};
  input.oninput=calc;input.onchange=()=>{if(input.valueAsNumber>0&&input.checkValidity()){if(!viewer)save({...state,rate:input.valueAsNumber})}else{input.value=rate;calc()}};
- r.append(input);b.append(r,budWrap,budStatus);calc();
- if(!viewer)b.append(action('＋ 지출 기록',()=>form(),true));
+ r.append(input);
+ cfgCard.append(r,budWrap);
+
+ // Card 3: Daily Bars Card
+ const chartCard=el('section','v47-exp-card v47-exp-wide');
+ chartCard.append(el('h3','v47-exp-card-title','일차별 지출 현황'),budStatus);
+
+ grid.append(settleCard,cfgCard,chartCard);
+ b.append(grid);
+ calc();
+
  const pbRows=[];let pbDelta=0;
  for(const e of current(state)){
   const entry=state.planB?.[e.id];
@@ -104,13 +126,64 @@ export function money(state,save,viewer){
   pbBox.append(el('small','','실제 결제 기록(위 합계)은 그대로 유지되며, 현장 결제 후 지출 기록으로 반영하세요.'));
   b.append(pbBox);
  }
- days.forEach((sum,d)=>{
-  b.append(el('h3','billday',TRIP.days[d].label+' · '+yen(sum)));
-  xs.forEach((x,i)=>{if(x.day!==d+1)return;
-   const row=el('div','maprow');row.append(el('span','',x.title+' · '+(x.payer?'B':'A')+' 결제 / '+({both:'공동',a:'A 개인',b:'B 개인'})[x.for]),el('b','',yen(x.yen)));
-   if(!viewer)row.append(btn('수정','mini-link',()=>form(i)));b.append(row)
-  })
- });
+
+ // Reference Estimated Cost Card (clearly separated from actual expenses!)
+ const estCats={food:0,transport:0,attraction:0};
+ for(const e of current(state)){
+  const dInfo=BASE_DETAILS[e.id];
+  if(!dInfo)continue;
+  const txt=dInfo.price||dInfo.fare||dInfo.admission||'';
+  const val=parseYenEstimate(txt);
+  if(!val)continue;
+  if(e.category==='food')estCats.food+=val;
+  else if(e.category==='transport')estCats.transport+=val;
+  else if(e.category==='attraction'||e.category==='activity')estCats.attraction+=val;
+ }
+ const estSum=estCats.food+estCats.transport+estCats.attraction;
+ if(!xs.length){
+  const emptyCard=el('section','v47-exp-card v47-exp-empty');
+  emptyCard.append(
+   el('strong','','아직 기록된 실제 지출이 없습니다'),
+   p('현지 결제나 사전 예매 내역을 기록하면 일차별 그래프와 2인 정산 금액이 자동 계산됩니다.')
+  );
+  if(!viewer)emptyCard.append(action('첫 지출 기록하기',()=>form(),true));
+  b.append(emptyCard);
+ }
+ if(estSum>0){
+  const estCard=el('section','v47-exp-card v47-exp-est');
+  estCard.append(
+   el('div','v47-est-head',undefined)
+  );
+  estCard.querySelector('.v47-est-head').append(
+   el('h3','v47-exp-card-title','일정 기반 예상 경비 참고'),
+   el('span','v47-est-tag','추정치 · 실제 지출 별도')
+  );
+  const estGrid=el('div','v47-est-grid');
+  for(const [lbl,val] of [['식사 예상 (1인)',estCats.food],['교통 요금 참고 (1인)',estCats.transport],['입장권·시설 (1인)',estCats.attraction]]){
+   const cell=el('div','v47-est-cell');
+   cell.append(el('small','',lbl),el('strong','',yen(val)));
+   estGrid.append(cell);
+  }
+  estCard.append(estGrid,el('small','dialog-desc','일정 상세에 기재된 가격 범위 하한/단일 요금 기준 참고치이며, 24시간권·사전 구매권 적용 여부 및 메뉴 선택에 따라 실제 금액과 다릅니다.'));
+  b.append(estCard);
+ }
+
+ if(xs.length){
+  const listCard=el('section','v47-exp-card');
+  listCard.append(el('h3','v47-exp-card-title','일차별 지출 내역'));
+  days.forEach((sum,d)=>{
+   const dayXs=xs.map((x,i)=>({x,i})).filter(({x})=>x.day===d+1);
+   if(!dayXs.length)return;
+   listCard.append(el('h4','billday',TRIP.days[d].label+' · '+yen(sum)));
+   dayXs.forEach(({x,i})=>{
+    const row=el('div','maprow');
+    row.append(el('span','',x.title+' · '+(x.payer?'B':'A')+' 결제 / '+({both:'공동',a:'A 개인',b:'B 개인'})[x.for]),el('b','',yen(x.yen)));
+    if(!viewer)row.append(btn('수정','mini-link',()=>form(i)));
+    listCard.append(row);
+   });
+  });
+  b.append(listCard);
+ }
  function form(i){
   const x=xs[i]||{day:state.tab,payer:0,for:'both',title:'',yen:''};
   panel('지출 기록','<form id="bill"><div class="form-grid"><label class="wide">사용처<input id="what" required maxlength="100" placeholder="예) 점심 식사"></label><label>일차<select id="bday"></select></label><label>금액 (엔)<input type="number" inputmode="numeric" required min="1" max="99999999" id="cost"></label><label>결제한 사람<select id="payer"><option value="0">A</option><option value="1">B</option></select></label><label>부담할 사람<select id="who"><option value="both">공동 · 반반</option><option value="a">A 개인</option><option value="b">B 개인</option></select></label></div><div class="dialog-actions"><button type="button" class="button button-quiet" id="cancelBill">취소</button><button class="button button-primary">저장</button></div></form>');

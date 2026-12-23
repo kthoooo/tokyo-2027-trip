@@ -36,7 +36,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 6분 30초',
     dpa:true,pp:false,singleRider:true,closed:false,closedPeriod:'',
     desc:'보트를 타고 영화 겨울왕국의 명장면과 음악을 체험하는 대형 다크라이드.',
-    photoUrl:'./disney/frozen.webp',
+    photoUrl:'./disney/frozen-v47.webp',
     photoSource:'Wikimedia Commons · Fred Cherrygarden (CC BY-SA 4.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Anna_and_Elsa%E2%80%99s_Frozen_Journey_-_Queue.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/255/',defaultTarget:true,defaultPriority:1
@@ -72,7 +72,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'중',audience:'102cm 이상',duration:'약 5분',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'대형 돔 스크린과 바람·향기 효과로 세계 명소 상공을 비행하는 시뮬레이터.',
-    photoUrl:'./disney/soaring.webp',
+    photoUrl:'./disney/soaring-v47.webp',
     photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/219/',defaultTarget:true,defaultPriority:1
@@ -82,7 +82,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'이동형',thrill:'없음',audience:'전 연령',duration:'약 11분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'곤돌리에가 노를 젓는 배를 타고 운하와 항구 풍경을 감상하는 유람 체험.',
-    photoUrl:'./disney/gondola.webp',photoSource:'Wikimedia Commons · Okwhatev at en.wikipedia (CC BY-SA 2.5)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_-_Venice.jpg',
+    photoUrl:'./disney/gondola-v47.webp',photoSource:'Wikimedia Commons · Okwhatev at en.wikipedia (CC BY-SA 2.5)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_-_Venice.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/230/'
   },
   {
@@ -108,7 +108,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'스릴형',thrill:'상',audience:'102cm 이상',duration:'약 2분',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'저주받은 호텔 엘리베이터에서 수직 급강하를 체험하는 대표 스릴 라이드.',
-    photoUrl:'./disney/tower.webp',
+    photoUrl:'./disney/tower-v47.webp',
     photoSource:'Wikimedia Commons · Laika ac (CC BY-SA 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Laika_ac_Tokyo_DisneySea_(7861687034).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/243/',defaultTarget:true,defaultPriority:4
@@ -118,7 +118,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초 (본 체험)',
     dpa:true,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'3D 안경을 쓰고 트램을 타며 슈팅 게임을 즐기는 최고 인기 실내 라이드.',
-    photoUrl:'./disney/toystory.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Toy_Story_Mania_Night_View_201306.jpg',
+    photoUrl:'./disney/toystory-v47.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Toy_Story_Mania_Night_View_201306.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/218/'
   },
   {
@@ -152,7 +152,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'중',audience:'90cm 이상',duration:'약 5분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'잠수정 크기로 축소되어 니모·도리와 바닷속을 모험하는 시뮬레이터.',
-    photoUrl:'./disney/searider.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Nemo_%26_Friends_SeaRider_1.jpg',
+    photoUrl:'./disney/searider-v47.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Nemo_%26_Friends_SeaRider_1.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/247/'
   },
 
@@ -162,7 +162,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'스릴형',thrill:'상',audience:'117cm 이상',duration:'약 3분',
     dpa:true,pp:false,singleRider:true,closed:false,closedPeriod:'',
     desc:'오프로드 지프를 타고 마궁의 함정을 돌파하는 고속 어드벤처 라이드.',
-    photoUrl:'./disney/indiana.webp',
+    photoUrl:'./disney/indiana-v47.webp',
     photoSource:'Wikimedia Commons · CasinoKat (CC BY-SA 3.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/222/',defaultTarget:true,defaultPriority:3
@@ -172,7 +172,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'스릴형',thrill:'상',audience:'117cm–195cm',duration:'약 1분 30초',
     dpa:true,pp:false,singleRider:true,closed:false,closedPeriod:'',
     desc:'360도 수직 루프 회전을 포함한 야외 고속 롤러코스터.',
-    photoUrl:'./disney/raging.webp',photoSource:'Wikimedia Commons · Cabeza2000 (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Raging_Spirits_(Tokyo_DisneySea)_Nov_2019.jpg',
+    photoUrl:'./disney/raging-v47.webp',photoSource:'Wikimedia Commons · Cabeza2000 (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Raging_Spirits_(Tokyo_DisneySea)_Nov_2019.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/242/'
   },
 
@@ -224,7 +224,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'체험형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'소라껍데기를 타고 스커틀 주위를 회전·상하 이동하는 라이드.',
-    photoUrl:'./disney/scuttle.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Scuttle%27s_Scooters,_Tokyo_DisneySea_(5886741575).jpg',
+    photoUrl:'./disney/scuttle-v47.webp',photoSource:'Wikimedia Commons · Jeremy Thompson (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Scuttle%27s_Scooters,_Tokyo_DisneySea_(5886741575).jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/238/'
   },
   {
@@ -274,7 +274,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'스릴형',thrill:'상',audience:'117cm 이상',duration:'약 3분',
     dpa:true,pp:false,singleRider:false,closed:true,closedPeriod:'2027.01.08–03.08 정기 점검',
     desc:'프로메테우스 화산 내부 지저 세계를 질주·급강하하는 스릴 라이드.',
-    photoUrl:'./disney/center.webp',
+    photoUrl:'./disney/center-v47.webp',photoSource:'Wikimedia Commons · Louiemantia (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mt_Prometheus_at_Tokyo_DisneySea.jpg',
     photoSource:'Wikimedia Commons · Chuck from San Francisco, CA (CC BY-SA 2.0)',
     photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mount_Prometheus.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/223/'

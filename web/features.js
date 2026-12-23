@@ -268,39 +268,40 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const doneGoals=targetRows.filter(r=>r.data.done).length;
   const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
 
-  // V3: Ocean editorial header for DisneySea
-  const hero=el('div','v3-board-hero');
-  const hImg=el('img');hImg.src='./disney/soaring.webp';hImg.alt='도쿄 디즈니씨';hImg.loading='lazy';
-  const hBody=el('div','v3-board-hero-body');
-  hBody.append(el('span','','DAY 03 · TOKYO DISNEYSEA'),el('strong','','바다와 모험의 하루'),el('p','',`목표 달성 ${doneGoals}/${targetRows.length} · 17:00 퇴장 준비 → 18:30 이치반테이`));
+  // V4.7: Compact high-res editorial header combining hero, exit checkpoint & progress
+  const minsToExit=isDay3Now?Math.max(0,17*60-minute):null;
+  const hero=el('div','v3-board-hero v47-board-hero');
+  const hImg=el('img');hImg.src='./media/banner-disney-v47-1920.webp';hImg.alt='도쿄 디즈니씨 프로메테우스 화산 일몰';hImg.decoding='async';
+  const hBody=el('div','v3-board-hero-body v47-board-hero-body');
+  const hLeft=el('div','v47-bh-left');
+  hLeft.append(
+    el('span','','3일차 · 01.27 수'),
+    el('strong','','바다와 모험의 하루'),
+    el('p','',minsToExit!==null
+      ?`17:00 출구 이동까지 약 ${Math.floor(minsToExit/60)}시간 ${minsToExit%60}분 · 18:30 후카가와 이치반테이`
+      :'17:00 출구 이동 → 17:30 퇴장 → 18:30 도요스 이치반테이 예약')
+  );
+  const hRight=el('div','v47-bh-right');
+  const hStat=el('div','v47-bh-stat');
+  hStat.append(el('small','','목표 달성'),el('strong','',`${doneGoals}/${targetRows.length} (${pct}%)`));
+  const hBar=el('div','progress-track v47-bh-bar');
+  const hFill=el('div','progress-fill');hFill.style.width=pct+'%';hBar.append(hFill);
+  hStat.append(hBar);
+  hRight.append(hStat,link('공식 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary v47-bh-btn'));
+  hBody.append(hLeft,hRight);
   hero.append(hImg,hBody);
   body.append(hero);
 
-  // Exit & Dinner Reservation Alert Banner (17:00 exit prep / 18:30 Ichibantei)
-  const alertBox=el('div','disney-alert'+(isDay3Now&&minute>=17*60?' is-urgent':''));
-  if(isDay3Now&&minute>=17*60+20){
-    alertBox.append(el('strong','','⚠ 지금 즉시 출구로 이동하세요'),el('p','','18:30 후카가와 이치반테이 예약 지연 위험! 판타지 스프링스→입구 도보 15~20분 + 리조트라인·게이요선 이동 여유 확보.'));
-  }else if(isDay3Now&&minute>=16*60+45){
-    alertBox.append(el('strong','','17:00 퇴장 준비 알림'),el('p','','18:30 도요스(후카가와 이치반테이) 예약을 위해 곧 출구 방향으로 이동을 시작하세요.'));
-  }else{
-    const minsToExit=isDay3Now?Math.max(0,17*60-minute):null;
-    alertBox.append(
-      el('strong','','퇴장 · 저녁 예약 체크포인트'),
-      el('p','',minsToExit!==null
-        ?`17:00 출구 이동까지 약 ${Math.floor(minsToExit/60)}시간 ${minsToExit%60}분 · 18:30 후카가와 이치반테이 예약`
-        :'17:00 출구 이동 시작 → 17:30 퇴장 → 18:30 도요스 후카가와 이치반테이 예약')
-    );
+  if(isDay3Now&&minute>=16*60+45){
+    const alertBox=el('div','disney-alert is-urgent');
+    if(minute>=17*60+20){
+      alertBox.append(el('strong','','⚠ 지금 즉시 출구로 이동하세요'),el('p','','18:30 후카가와 이치반테이 예약 지연 위험! 판타지 스프링스→입구 도보 15~20분 + 리조트라인·게이요선 이동 여유 확보.'));
+    }else{
+      alertBox.append(el('strong','','17:00 퇴장 준비 알림'),el('p','','18:30 도요스(후카가와 이치반테이) 예약을 위해 곧 출구 방향으로 이동을 시작하세요.'));
+    }
+    body.append(alertBox);
   }
-  body.append(alertBox);
-
-  // Goal progress + Official app link + PP end note
-  const summary=el('div','disney-summary');
-  const progHead=el('div','disney-prog-head');
-  progHead.append(el('strong','',`나의 목표 달성 ${doneGoals} / ${targetRows.length} (${pct}%)`),link('공식 앱 ↗','https://www.tokyodisneyresort.jp/tdr/app.html','button button-primary'));
-  const bar=el('div','progress-track');
-  const fill=el('div','progress-fill');fill.style.width=pct+'%';bar.append(fill);
-  summary.append(progHead,bar,el('small','dialog-desc','40주년 프라이어리티 패스(PP)는 2026.08.31 공식 종료되었습니다. 대기시간·DPA 시간은 공식 앱을 보고 직접 기록하세요.'));
-  body.append(summary);
+  body.append(el('p','v47-board-note','40주년 프라이어리티 패스(PP)는 2026.08.31 공식 종료 · 대기시간 및 DPA 시간은 공식 앱을 보고 직접 기록하세요.'));
 
   const rerender=()=>openDisneyDashboard(state,save,{viewer,sim});
   const mutate=(key,patch)=>{
@@ -375,43 +376,42 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
     }
 
     for(const {key,isCustom,a,data} of shown){
-      const card=el('article','disney-card'+(data.done?' is-done':'')+(data.closed?' is-closed':'')+(data.target&&!data.closed?' is-targeted':''));
-      const top=el('div','disney-card-top');
+      const card=el('article','disney-card v47-attr-card'+(data.done?' is-done':'')+(data.closed?' is-closed':'')+(data.target&&!data.closed?' is-targeted':''));
+      const media=el('div','v47-attr-media');
       if(a.photoUrl){
-        const img=el('img','disney-thumb');
-        img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
+        const img=el('img','v47-attr-img');
+        img.src=a.photoUrl;img.alt=a.name;img.loading='lazy';img.decoding='async';
         attachSkeleton(img,a.photoUrl);
         img.tabIndex=0;img.setAttribute('role','button');
-        const zoom=()=>openLightbox([{url:a.photoUrl,caption:a.name,source:a.photoSource,sourceUrl:a.photoSourceUrl,kind:'food'}]);
+        const zoom=()=>openLightbox([{url:a.photoUrl,caption:a.name,source:a.photoSource,sourceUrl:a.photoSourceUrl,kind:'attraction'}]);
         img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};
-        top.append(img);
+        media.append(img);
       }else{
-        const ph=el('div','disney-thumb-ph');
+        const ph=el('div','disney-thumb-ph v47-attr-ph');
         ph.append(el('span','','사진 미등록'),link('사진 검색 ↗','https://www.google.com/search?tbm=isch&q='+encodeURIComponent('東京ディズニーシー '+a.jp),'mini-link'));
-        top.append(ph);
+        media.append(ph);
       }
+      if(data.closed)media.append(el('span','v47-media-badge is-closed','운휴'));
+      else if(data.target)media.append(el('span','v47-media-badge is-pri',PRIORITY_LABELS[data.priority]||'여유'));
+      if(data.done)media.append(el('span','v47-media-badge is-done','완료 ✓'));
+      card.append(media);
 
-      const info=el('div','disney-info');
+      const info=el('div','disney-info v47-attr-body');
       const titleRow=el('div','disney-titlerow');
-      if(data.closed)titleRow.append(el('span','status-inline pending','운휴'));
-      else if(data.target)titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
       titleRow.append(el('strong','',a.name));
       info.append(titleRow);
       if(a.jp)info.append(el('div','attr-jp',a.jp));
+      const metaBits=[PORT_NAME[a.port],a.type,a.duration&&a.duration!=='—'?a.duration:'',a.dpa?'DPA':''].filter(Boolean);
+      if(metaBits.length)info.append(el('div','v47-attr-meta',metaBits.join(' · ')));
       if(a.desc)info.append(el('p','attr-desc',a.desc));
 
       const chips=el('div','ds-chips');
-      if(PORT_NAME[a.port])chips.append(el('span','ds-chip',PORT_NAME[a.port]));
-      if(a.type)chips.append(el('span','ds-chip',a.type));
       if(a.thrill&&a.thrill!=='없음')chips.append(el('span','ds-chip','스릴 '+a.thrill));
-      if(a.duration&&a.duration!=='—')chips.append(el('span','ds-chip',a.duration));
       if(a.audience)chips.append(el('span','ds-chip',a.audience));
-      if(a.dpa)chips.append(el('span','ds-chip accent','DPA'));
       if(a.singleRider)chips.append(el('span','ds-chip ok','싱글라이더'));
-      info.append(chips);
+      if(chips.children.length)info.append(chips);
       if(data.closed&&a.closedPeriod)info.append(el('div','ds-closed-msg','휴장 기간: '+a.closedPeriod));
-      top.append(info);
-      card.append(top);
+      card.append(info);
 
       // Action bar: Goal toggle (never removes from catalog!) + Official link + delete for custom only
       const actBar=el('div','ds-card-actions');
@@ -564,35 +564,37 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
   const doneGoals=targetRows.filter(r=>r.data.done).length;
   const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
 
-  // V3: Deep Arcade Navy header for Joypolis
-  const jpHero=el('div','v3-board-hero is-joypolis');
-  const jpImg=el('img');jpImg.src='./media/bfee8f5e5f8c.webp';jpImg.alt='도쿄 조이폴리스';jpImg.loading='lazy';
-  const jpBody=el('div','v3-board-hero-body');
-  jpBody.append(el('span','','DAY 01 · ODAIBA INDOOR ARCADE'),el('strong','','도쿄 조이폴리스'),el('p','','14:40–18:30 (3시간 50분) · 패스포트 자유이용 · 1F/2F/3F 17개 어트랙션'));
+  // V4.7: Compact high-res editorial header for Joypolis
+  const jpHero=el('div','v3-board-hero is-joypolis v47-board-hero');
+  const jpImg=el('img');jpImg.src='./media/banner-joypolis-v47-1920.webp';jpImg.alt='도쿄 조이폴리스';jpImg.decoding='async';
+  const jpBody=el('div','v3-board-hero-body v47-board-hero-body');
+  const jpLeft=el('div','v47-bh-left');
+  jpLeft.append(
+    el('span','','1일차 · 01.25 월'),
+    el('strong','','도쿄 조이폴리스'),
+    el('p','','14:40–18:30 (3시간 50분) · 18:30 출발 → 19:30 우오타미 닛포리점')
+  );
+  const jpRight=el('div','v47-bh-right');
+  const jpStat=el('div','v47-bh-stat');
+  jpStat.append(el('small','','목표 달성'),el('strong','',`${doneGoals}/${targetRows.length} (${pct}%)`));
+  const jpBar=el('div','progress-track v47-bh-bar');
+  const jpFill=el('div','progress-fill');jpFill.style.width=pct+'%';jpBar.append(jpFill);
+  jpStat.append(jpBar);
+  jpRight.append(jpStat,link('공식 캘린더 ↗',JOYPOLIS_OFFICIAL_CALENDAR,'button button-primary v47-bh-btn'));
+  jpBody.append(jpLeft,jpRight);
   jpHero.append(jpImg,jpBody);
   body.append(jpHero);
 
-  // Exit checkpoint for 18:30 departure -> 19:30 Uotami Nippori (1st round)
-  const alertBox=el('div','disney-alert'+(isDay1Now&&minute>=18*60+20?' is-urgent':''));
-  if(isDay1Now&&minute>=18*60+30){
-    alertBox.append(el('strong','','⚠ 지금 즉시 닛포리로 이동하세요'),el('p','','19:30 우오타미 닛포리점(1차) 입점 여유를 위해 오다이바카이힌코엔역 유리카모메를 바로 탑승하세요.'));
-  }else if(isDay1Now&&minute>=18*60+10){
-    alertBox.append(el('strong','','18:30 퇴장 준비 알림'),el('p','','19:30 우오타미 닛포리점(1차) 이동(약 50분, IC 534엔)을 위해 소지품을 정리하고 퇴장하세요.'));
-  }else{
-    alertBox.append(
-      el('strong','','퇴장 · 저녁 이동 체크포인트'),
-      el('p','','14:40 입장 → 18:25 퇴장 준비 → 18:30 출발(IC 534엔, 약 50분) → 19:30 우오타미 닛포리점(1차)')
-    );
+  if(isDay1Now&&minute>=18*60+10){
+    const alertBox=el('div','disney-alert is-urgent');
+    if(minute>=18*60+30){
+      alertBox.append(el('strong','','⚠ 지금 즉시 닛포리로 이동하세요'),el('p','','19:30 우오타미 닛포리점(1차) 입점 여유를 위해 오다이바카이힌코엔역 유리카모메를 바로 탑승하세요.'));
+    }else{
+      alertBox.append(el('strong','','18:30 퇴장 준비 알림'),el('p','','19:30 우오타미 닛포리점(1차) 이동(약 50분, IC 534엔)을 위해 소지품을 정리하고 퇴장하세요.'));
+    }
+    body.append(alertBox);
   }
-  body.append(alertBox);
-
-  const summary=el('div','disney-summary');
-  const progHead=el('div','disney-prog-head');
-  progHead.append(el('strong','',`나의 목표 달성 ${doneGoals} / ${targetRows.length} (${pct}%)`),link('공식 캘린더 ↗',JOYPOLIS_OFFICIAL_CALENDAR,'button button-primary'));
-  const bar=el('div','progress-track');
-  const fill=el('div','progress-fill');fill.style.width=pct+'%';bar.append(fill);
-  summary.append(progHead,bar,el('small','dialog-desc','2027.01.25 기준 장기 운휴 공지 없음(당일 점검 가능). 예상 대기시간은 현장에서 직접 기록하세요.'));
-  body.append(summary);
+  body.append(el('p','v47-board-note','2027.01.25 기준 장기 운휴 공지 없음(당일 점검 가능) · 패스포트 자유이용 기준이며 대기시간은 현장에서 기록하세요.'));
 
   const rerender=()=>openJoypolisDashboard(state,save,{viewer,sim});
   const mutate=(key,patch)=>{
@@ -664,37 +666,36 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
     }
 
     for(const {key,a,data} of shown){
-      const card=el('article','disney-card'+(data.done?' is-done':'')+(data.target?' is-targeted':''));
-      const top=el('div','disney-card-top');
+      const card=el('article','disney-card v47-attr-card'+(data.done?' is-done':'')+(data.target?' is-targeted':''));
+      const media=el('div','v47-attr-media');
       if(a.photoUrl){
-        const img=el('img','disney-thumb');
-        img.src=thumbUrl(a.photoUrl,250);img.alt=a.name;img.loading='lazy';img.decoding='async';
+        const img=el('img','v47-attr-img');
+        img.src=a.photoUrl;img.alt=a.name;img.loading='lazy';img.decoding='async';
         attachSkeleton(img,a.photoUrl);
         img.tabIndex=0;img.setAttribute('role','button');
         const zoom=()=>openLightbox([{url:a.photoUrl,caption:`${a.name} (${a.floor})`,source:a.photoSource,sourceUrl:a.photoSourceUrl,kind:'attraction'}]);
         img.onclick=zoom;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom()}};
-        top.append(img);
+        media.append(img);
       }
+      if(data.target)media.append(el('span','v47-media-badge is-pri',PRIORITY_LABELS[data.priority]||'여유'));
+      if(data.done)media.append(el('span','v47-media-badge is-done','완료 ✓'));
+      card.append(media);
 
-      const info=el('div','disney-info');
+      const info=el('div','disney-info v47-attr-body');
       const titleRow=el('div','disney-titlerow');
-      if(data.target)titleRow.append(el('span','attr-order',PRIORITY_LABELS[data.priority]||'여유'));
       titleRow.append(el('strong','',a.name));
       info.append(titleRow);
       if(a.jp)info.append(el('div','attr-jp',a.jp));
+      const metaBits=[JP_FLOOR_NAME[a.floor]||a.floor,a.type,a.duration,a.passport?'패스포트':'별도 유료'].filter(Boolean);
+      info.append(el('div','v47-attr-meta',metaBits.join(' · ')));
       if(a.desc)info.append(el('p','attr-desc',a.desc));
 
       const chips=el('div','ds-chips');
-      chips.append(el('span','ds-chip',JP_FLOOR_NAME[a.floor]||a.floor));
-      chips.append(el('span','ds-chip',a.type));
       chips.append(el('span','ds-chip','스릴 '+a.thrill));
-      if(a.duration)chips.append(el('span','ds-chip',a.duration));
       if(a.height)chips.append(el('span','ds-chip',a.height));
-      chips.append(el('span','ds-chip '+(a.passport?'ok':'accent'),a.passport?'패스포트 가능':'별도 유료'));
       info.append(chips);
       if(a.caution)info.append(el('div','ds-closed-msg',a.caution));
-      top.append(info);
-      card.append(top);
+      card.append(info);
 
       const actBar=el('div','ds-card-actions');
       if(!viewer){

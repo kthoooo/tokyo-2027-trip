@@ -327,7 +327,7 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   // 2. Editorial Place Header (F19 subtle dominant color accent)
   const mast=el('header','guide-masthead');
   mast.style.setProperty('--place-accent',CATEGORY_ACCENTS[item.category]||'#6B6A65');
-  const heroImg=body.querySelector('.gallery-hero-gallery img');
+  const heroImg=body.querySelector('.guide-hero-gallery img');
   if(heroImg){
     const applyAccent=()=>{
       const col=sampleImageAccent(heroImg.currentSrc||heroImg.src,heroImg,item.category);

@@ -242,7 +242,40 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
     :(filterCategory==='all'?vouchers:vouchers.filter(v=>v.category===filterCategory));
 
   if(!shown.length){
-    body.append(el('div','empty',linkedItem?'이 일정에 연결된 티켓·증빙이 아직 없습니다. 위 버튼으로 이미지 또는 PDF를 보관하세요.':'보관된 예약 증빙이 없습니다. 항공권·숙소·디즈니씨·조이폴리스·식당 예약 확인서를 이 기기에 안전하게 저장하세요.'));
+    if(linkedItem){
+      body.append(el('div','empty','이 일정에 연결된 티켓·증빙이 아직 없습니다. 위 버튼으로 이미지 또는 PDF를 보관하세요.'));
+    }else if(!vouchers.length&&filterCategory==='all'){
+      const guideWrap=el('section','v47-vault-guide');
+      guideWrap.append(
+        el('div','v47-vault-guide-head','주요 예약 증빙 슬롯'),
+        el('p','dialog-desc','항목을 누르면 해당 일정이 자동 연결된 등록 창이 열립니다. 모든 파일은 이 기기(IndexedDB)에만 보관됩니다.')
+      );
+      const slotDefs=[
+        ['d1-04','flight','출국 항공권','제주항공 · 01.25 08:25 ICN → NRT'],
+        ['d4-13','flight','귀국 항공권','에어부산 · 01.28 20:00 NRT → ICN'],
+        ['d1-05','transport','스카이라이너 승차권','나리타 공항 → 닛포리'],
+        ['d1-12','hotel','란도르 숙소 바우처','3박 체크인 · 출입 코드'],
+        ['d2-04','attraction','팀랩 보더리스','01.26 09:30 예약 완료'],
+        ['d3-06','attraction','도쿄 디즈니씨 입장권','01.27 종일 방문'],
+        ['d1-09','attraction','도쿄 조이폴리스','01.25 14:40 패스포트']
+      ];
+      const slotGrid=el('div','v47-vault-slots');
+      for(const [id,cat,title,sub] of slotDefs){
+        const linked=items.find(x=>x.id===id)||null;
+        const slot=btn('','v47-vault-slot',()=>openEditor(null,linked||{id,title,category:cat}));
+        slot.append(
+          el('span','v47-slot-cat',catLabel(cat)),
+          el('strong','v47-slot-title',title),
+          el('small','v47-slot-sub',sub),
+          el('span','v47-slot-cta','＋ 증빙 등록')
+        );
+        slotGrid.append(slot);
+      }
+      guideWrap.append(slotGrid);
+      body.append(guideWrap);
+    }else{
+      body.append(el('div','empty','선택한 분류에 보관된 예약 증빙이 없습니다.'));
+    }
   }
 
   // F34: Wallet stacked / list view toggle + clear voucher vs confirmed seat distinction

@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-6-20261223';
+      var expected='tokyo-v4-7-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
@@ -59,6 +59,7 @@
   <link rel="stylesheet" href="./v44.css">
   <link rel="stylesheet" href="./v45.css">
   <link rel="stylesheet" href="./v46.css">
+  <link rel="stylesheet" href="./v47.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
@@ -106,9 +107,8 @@
     </div>
     <div class="cine-scrim" aria-hidden="true"></div>
     <div class="cine-bottom-fade" aria-hidden="true"></div>
-    <span class="cine-daypart-chip" id="coverDaypartLabel" aria-label="도쿄 테마 뷰">맑은 도쿄</span>
+    <span class="cine-daypart-chip" id="coverDaypartLabel" aria-label="체험 모드 표시" hidden>맑은 도쿄</span>
     <div class="cine-fg">
-      <div class="cine-eyebrow">TOKYO 2027</div>
       <h1 class="cine-title">도쿄<span class="cine-dot">.</span></h1>
       <p class="cine-sub">겨울의 기록</p>
       <div class="cine-dates">
