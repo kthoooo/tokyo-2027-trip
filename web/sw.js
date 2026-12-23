@@ -1,4 +1,4 @@
-const cacheKey='tokyo-v2-20261221-shop';
+const cacheKey='tokyo-v2-20261223-d1';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
 const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle','fortress','bigcity','sindbad','rapunzel','caravan','turtletalk'].map(x=>'./disney/'+x+'.webp');

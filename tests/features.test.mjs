@@ -28,12 +28,12 @@ test('date switch JST and current/next',()=>{
  assert.equal(live(items,1420).now.e.id,'d2-18')
 });
 test('booking state and delayed times',()=>{
- const state=empty(),x=BASE.find(e=>e.id==='d2-14');assert.equal(BASE.filter(pending).length,3);
+ const state=empty(),x=BASE.find(e=>e.id==='d2-14');assert.equal(BASE.filter(pending).length,4);
  update(state,x.id,{...x,status:'예약 완료'});
  const target=current(state).find(e=>e.id===x.id);assert.ok(locked(target));assert.ok(!target.note.includes('예약 예정'));
  const {out,conflicts}=delay(state,2,'d2-01',30);assert.ok(conflicts.length);assert.equal(current(out).find(e=>e.id===x.id).time,x.time);
  assert.throws(()=>delay(empty(),3,'d3-11',20));assert.equal(current(delay(empty(),3,'d3-11',-10).out).find(e=>e.id==='d3-11').time,'22:50–23:50');
- assert.equal(current(out).filter(pending).length,2);assert.equal(clashes(BASE).length,0)
+ assert.equal(current(out).filter(pending).length,3);assert.equal(clashes(BASE).length,0)
 });
 test('route dynamically updates after map changes',()=>{
  const s=empty(),e=BASE.find(x=>x.id==='d2-06');update(s,e.id,{...e,title:'새 장소',map:'new place',coord:'35.7,139.78'});
@@ -104,7 +104,7 @@ test('verified base details, photo schema, menu translations, and backward compa
   assert.ok(baseIds.has(id),'unknown BASE_DETAILS id: '+id);
   const cleaned=cleanDetail(d);
   assert.ok(cleaned.sourceLabel&&cleaned.sourceUrl,'missing sourceLabel/sourceUrl for '+id);
-  assert.equal(cleaned.verifiedAt,'2026-12-19','missing verifiedAt for '+id);
+  assert.ok(['2026-12-19','2026-12-23'].includes(cleaned.verifiedAt),'missing verifiedAt for '+id);
   for(const ph of cleaned.photos||[]){
    assert.ok(ph.source&&ph.sourceUrl,'missing attribution for photo '+ph.id);
   }
@@ -311,7 +311,11 @@ test('plan B, transit pass validity, delay conflict checker, and DisneySea track
  // Delay conflict checker catches collision with confirmed booking
  const day1=BASE.filter(e=>e.day===1);
  const conflicts=checkDelayConflicts(day1,day1.findIndex(e=>e.id==='d1-10'),30);
- assert.ok(conflicts.some(c=>c.booked.id==='d1-11'));
+ assert.ok(conflicts.some(c=>c.booked.id==='d1-12'));
+ assert.ok(!conflicts.some(c=>c.booked.id==='d1-11'));
+ const day3=BASE.filter(e=>e.day===3);
+ const d3Conflicts=checkDelayConflicts(day3,day3.findIndex(e=>e.id==='d3-07'),30);
+ assert.ok(d3Conflicts.some(c=>c.booked.id==='d3-08'));
 
  // DisneySea tracker sanitizes and persists (including custom add/remove/target)
  const dState=normalize({...empty(),disney:{
@@ -489,4 +493,42 @@ test('shopping catalog, totals, edits, duplicate-free expense sync, and server s
  assert.equal(shared.data.shopping.custom[0].name,'추가 간식');
  assert.equal(shared.data.shopping.deleted[0],'shop-02');
  assert.equal(shared.data.expenses.find(x=>x.ref==='shopping').yen,1400);
+});
+
+test('Day 1 updated schedule removes Isshin, adds Torikizoku, updates Joypolis/transit/locker, and keeps legacy backups clean',()=>{
+ assert.ok(!BASE.some(e=>e.id==='d1-11'||/잇신|一芯/.test(e.title+e.note+e.map)));
+ assert.ok(!Object.hasOwn(BASE_DETAILS,'d1-11'));
+ assert.equal(BASE.find(e=>e.id==='d1-09').time,'14:40–18:30');
+ const d10=BASE.find(e=>e.id==='d1-10');
+ assert.equal(d10.time,'18:30–19:20');
+ assert.equal(parseYenEstimate(BASE_DETAILS['d1-10'].price),534);
+ assert.equal(classifyTransitPass(BASE_DETAILS['d1-10']).badge,'유리카모메·JR 별도');
+ const uotami=BASE.find(e=>e.id==='d1-13');
+ assert.equal(uotami.time,'19:30–21:00');
+ assert.equal(uotami.status,'예약 전');
+ assert.ok(uotami.note.includes('1차'));
+ assert.equal(BASE.find(e=>e.id==='d1-15').time,'21:00–21:05');
+ const tori=BASE.find(e=>e.id==='d1-16');
+ assert.equal(tori.time,'21:05–22:10');
+ assert.equal(tori.status,'현장 주문');
+ assert.equal(tori.link,'https://map.torikizoku.co.jp/detail/310/');
+ assert.ok(BASE_DETAILS['d1-16'].menus.length>=4);
+ assert.ok(fs.existsSync('web/media/torikizoku-ref.webp'));
+ assert.equal(BASE.find(e=>e.id==='d1-12').time,'22:10–22:45');
+ assert.equal(BASE.find(e=>e.id==='d1-14').time,'22:45~');
+ assert.equal(clashes(BASE.filter(e=>e.day===1)).length,0);
+ // Map stops for Day 1 contain Nippori/Torikizoku and no Isshin
+ const d1Stops=stops(BASE.filter(e=>e.day===1));
+ assert.ok(d1Stops.every(s=>s.lat&&s.lon));
+ assert.ok(!d1Stops.some(s=>s.list.some(x=>x.id==='d1-11')));
+ // Legacy backup containing stale d1-11 drops it cleanly while preserving other Day 1 edits
+ const legacy={format:1,patches:{'d1-11':{time:'19:30–21:00'}},added:[],deleted:[],done:{'d1-07':true,'d1-11':true,'d1-13':true},prepaid:{'d1-11':true},details:{'d1-11':{hours:'13:00–24:00'}},planB:{'d1-11':{options:[],activeId:null}},expenses:[],rate:830};
+ const norm=normalize(legacy);
+ assert.equal(norm.patches['d1-11'],undefined);
+ assert.equal(norm.done['d1-11'],undefined);
+ assert.equal(norm.prepaid['d1-11'],undefined);
+ assert.equal(norm.details['d1-11'],undefined);
+ assert.equal(norm.planB['d1-11'],undefined);
+ assert.equal(norm.done['d1-07'],true);
+ assert.equal(norm.done['d1-13'],true);
 });

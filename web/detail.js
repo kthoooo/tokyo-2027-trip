@@ -310,6 +310,12 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   if(baseItem.id==='d2-17'&&onOpenShopping){
     actRow.append(btn('쇼핑 리스트 보기','button button-primary',()=>{dlg.close();onOpenShopping()}));
   }
+  if(baseItem.id==='d1-06'){
+    actRow.append(
+      link('로커 위치(JP) ↗','https://multiecube.com/location/725/','button button-quiet'),
+      link('로커 위치(EN) ↗','https://multiecube.com/en/location/1015/','button button-quiet')
+    );
+  }
   if(d.kind==='transport'&&onOpenPasses){
     actRow.append(btn('교통패스 관리','button button-quiet',()=>{dlg.close();onOpenPasses()}));
   }

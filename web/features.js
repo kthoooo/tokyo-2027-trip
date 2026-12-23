@@ -555,16 +555,16 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
   const doneGoals=targetRows.filter(r=>r.data.done).length;
   const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
 
-  // Exit checkpoint for 19:00 Isshin Shinbashi reservation
-  const alertBox=el('div','disney-alert'+(isDay1Now&&minute>=18*60+10?' is-urgent':''));
-  if(isDay1Now&&minute>=18*60+20){
-    alertBox.append(el('strong','','⚠ 지금 즉시 신바시로 이동하세요'),el('p','','19:00 잇신 신바시 예약 시각에 늦을 위험이 있습니다. 오다이바카이힌코엔역 유리카모메 탑승 여유 확보!'));
-  }else if(isDay1Now&&minute>=18*60){
-    alertBox.append(el('strong','','18:20 퇴장 준비 알림'),el('p','','19:00 잇신 신바시 예약을 위해 곧 소지품을 정리하고 퇴장하세요.'));
+  // Exit checkpoint for 18:30 departure -> 19:30 Uotami Nippori (1st round)
+  const alertBox=el('div','disney-alert'+(isDay1Now&&minute>=18*60+20?' is-urgent':''));
+  if(isDay1Now&&minute>=18*60+30){
+    alertBox.append(el('strong','','⚠ 지금 즉시 닛포리로 이동하세요'),el('p','','19:30 우오타미 닛포리점(1차) 입점 여유를 위해 오다이바카이힌코엔역 유리카모메를 바로 탑승하세요.'));
+  }else if(isDay1Now&&minute>=18*60+10){
+    alertBox.append(el('strong','','18:30 퇴장 준비 알림'),el('p','','19:30 우오타미 닛포리점(1차) 이동(약 50분, IC 534엔)을 위해 소지품을 정리하고 퇴장하세요.'));
   }else{
     alertBox.append(
-      el('strong','','퇴장 · 저녁 예약 체크포인트'),
-      el('p','','14:40 입장 → 18:15 퇴장 준비 → 18:20 출발 → 19:00 잇신 신바시 예약')
+      el('strong','','퇴장 · 저녁 이동 체크포인트'),
+      el('p','','14:40 입장 → 18:25 퇴장 준비 → 18:30 출발(IC 534엔, 약 50분) → 19:30 우오타미 닛포리점(1차)')
     );
   }
   body.append(alertBox);
@@ -792,7 +792,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
   }
 
   // Coverage Audit across all transit items (strictly separates prepaid tickets vs on-site spend)
-  const allItems=effectiveItems(state).filter(e=>e.category==='transport'||['d1-12','d2-18'].includes(e.id));
+  const allItems=effectiveItems(state).filter(e=>e.category==='transport'||e.id==='d2-18');
   const activeSubways=passes.filter(p=>p.kind==='subway24'&&p.startedAt).map(p=>passWindow(p,nowMs));
   let extraSubwayYen=0,onSiteSeparateYen=0,prepaidYen=0;
 
@@ -810,7 +810,7 @@ export function openPassPanel(state,save,{viewer=false,simMs=null}={}){
   const table=el('div','pass-audit-list');
 
   for(const e of allItems){
-    const d=e.id==='d1-12'?{line:'JR 야마노테선 (신바시 → 닛포리)',price:'약 ¥200 (추정, 택시 제외)'}:BASE_DETAILS[e.id]||{};
+    const d=BASE_DETAILS[e.id]||{};
     const info=classifyTransitPass(d);
     if(info.type==='none')continue;
     const dayDate=TRIP.days[e.day-1].date;

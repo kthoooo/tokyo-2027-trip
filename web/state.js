@@ -263,13 +263,13 @@ export function normalize(s){
       if(d&&typeof d==='object')a.details[id]=cleanDetail(d);
     }
   }
-  if(s.planB!==undefined)a.planB=cleanPlanBMap(s.planB);
+  if(s.planB!==undefined){a.planB=cleanPlanBMap(s.planB);delete a.planB['d1-11'];}
   if(Array.isArray(s.passes)&&s.passes.length)a.passes=s.passes.slice(0,20).map(cleanPass);
   if(s.disney!==undefined)a.disney=cleanDisney(s.disney);
   if(s.joypolis!==undefined)a.joypolis=cleanDisney(s.joypolis);
   if(s.shopping!==undefined)a.shopping=cleanShopping(s.shopping);
-  a.prepaid=boolRecords(s.prepaid);
-  a.done=boolRecords(s.done);a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
+  a.prepaid=boolRecords(s.prepaid);delete a.prepaid['d1-11'];
+  a.done=boolRecords(s.done);delete a.done['d1-11'];a.prep=boolRecords(s.prep);a.tab=[1,2,3,4].includes(s.tab)?s.tab:1;
   return a;
 }
 export function effectiveItem(e,planB){
@@ -337,7 +337,10 @@ export function classifyTransitPass(detail){
   const txt=line+' '+passInfo;
   if(/스카이라이너|Skyliner/i.test(txt))return {type:'separate',badge:'스카이라이너 별도',reason:'특급권 + 승차권 필요 (24시간권 미적용)',fallbackYen:parseYenEstimate(price)};
   if(/리조트라인/.test(line)&&!/유라쿠초/.test(line))return {type:'separate',badge:'리조트라인 별도',reason:'디즈니 리조트라인 · IC 300엔 별도',fallbackYen:300};
-  if(/유리카모메/.test(line)&&!/유라쿠초/.test(line))return {type:'separate',badge:'유리카모메 별도',reason:'신교통 유리카모메 · 지하철 24시간권 미적용',fallbackYen:parseYenEstimate(price)};
+  if(/유리카모메/.test(line)&&!/유라쿠초/.test(line)){
+    const hasJr=/JR/i.test(line);
+    return {type:'separate',badge:hasJr?'유리카모메·JR 별도':'유리카모메 별도',reason:hasJr?'유리카모메 + JR 야마노테선 · 지하철 24시간권 미적용':'신교통 유리카모메 · 지하철 24시간권 미적용',fallbackYen:parseYenEstimate(price)};
+  }
   if(/유라쿠초선/.test(line)&&(/리조트라인|유리카모메|JR/.test(line)))return {type:'partial',badge:'일부만 패스 가능',reason:'유라쿠초선 구간만 24시간권 가능 · 나머지 IC 별도',fallbackYen:parseYenEstimate(price)};
   if(/JR\s*게이요선|JR\s*야마노테선|게이힌토호쿠/.test(line))return {type:'separate',badge:'JR 별도 결제',reason:'JR 노선 · 지하철 24시간권 미적용',fallbackYen:parseYenEstimate(price)};
   if(/6300번|공항버스|제주항공|에어부산|출국|도보/.test(line))return {type:'none',badge:/도보/.test(line)?'도보 무료':'패스 해당 없음',reason:passInfo||'지하철 패스 대상 아님',fallbackYen:0};
