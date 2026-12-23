@@ -107,11 +107,15 @@ body:has(dialog[open]) {
   object-fit: contain !important;
   border-radius: 6px !important;
 }
-.shop-cats {
+.shop-cats,
+.stoplist,
+.map-daybar {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.shop-cats::-webkit-scrollbar {
+.shop-cats::-webkit-scrollbar,
+.stoplist::-webkit-scrollbar,
+.map-daybar::-webkit-scrollbar {
   display: none;
 }
 .v47-pkg-ph {
