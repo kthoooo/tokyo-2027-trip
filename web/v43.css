@@ -1,0 +1,345 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.3 ITINERARY, PLACE GUIDE & THEME-DRIVEN 4K HERO
+   - Light Mode: Bright sunlit daytime Tokyo 6K->4K + White/Ivory/Sky-Blue
+   - Dark Mode:  Deep midnight navy Tokyo 6K->4K + Midnight Blue/Amber/Vermilion
+   - True 360ms dual-layer photo crossfade driven STRICTLY by theme toggle!
+   - Compact atmospheric Day Banner, distinct Transit/Food/Attraction hierarchy,
+     3 real density modes, date-aware reservations, wide editorial detail sheet.
+   ========================================================================== */
+
+/* Light Mode — Bright, Airy Sky-Blue / Ivory Palette */
+:root:not(.dark) {
+  --bg: #FAF9F6;
+  --bg-elev: rgba(250, 249, 246, 0.95);
+  --paper: #FFFFFF;
+  --subtle: #F1F4F8;
+  --subtle-hover: #E6ECF4;
+  --sky-accent: #245E99;
+  --ink: #12161E;
+  --ink-2: #333A46;
+  --muted: #586272;
+  --muted-2: #6C7686;
+  --line: rgba(18, 22, 30, 0.085);
+  --line-strong: rgba(18, 22, 30, 0.16);
+}
+
+/* Dark Mode — Deep Midnight Navy & Subtle Warm Amber */
+:root.dark {
+  --bg: #0B1320;
+  --bg-elev: rgba(11, 19, 32, 0.95);
+  --paper: #111C2D;
+  --subtle: #182538;
+  --subtle-hover: #21324B;
+  --sky-accent: #7FB2E6;
+  --amber-glow: #E8A85A;
+}
+
+/* ==========================================================================
+   1. DUAL-LAYER 4K DAY/NIGHT HERO (360ms Theme-Driven Crossfade, ZERO Flash!)
+   ========================================================================== */
+.cine-hero {
+  background: #DFEEF7;
+}
+:root.dark .cine-hero {
+  background: #0B1320 !important;
+}
+.cine-bg-stage {
+  background: #DFEEF7 !important;
+}
+:root.dark .cine-bg-stage {
+  background: #0B1320 !important;
+}
+.cine-bg-img.cine-layer-day,
+.cine-bg-img.cine-layer-night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none !important; /* Preserve true original 6K->4K photographic fidelity! */
+  transition: opacity 360ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: opacity, transform;
+}
+/* Strictly driven by user's Light/Dark theme — NEVER by JST clock! */
+:root:not(.dark) .cine-layer-day { opacity: 1 !important; z-index: 2; }
+:root:not(.dark) .cine-layer-night { opacity: 0 !important; z-index: 1; }
+:root.dark .cine-layer-day { opacity: 0 !important; z-index: 1; }
+:root.dark .cine-layer-night { opacity: 1 !important; z-index: 2; }
+
+/* Light mode: crisp, luminous sunlit atmosphere — NO heavy black veil! */
+:root:not(.dark) .cine-scrim {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.0) 30%, rgba(16, 28, 46, 0.10) 76%, rgba(16, 28, 46, 0.42) 100%),
+    linear-gradient(96deg, rgba(244, 249, 254, 0.72) 0%, rgba(244, 249, 254, 0.28) 38%, rgba(244, 249, 254, 0) 64%) !important;
+}
+:root:not(.dark) .cine-bottom-fade {
+  height: 7% !important;
+  background: linear-gradient(to bottom, rgba(250, 249, 246, 0) 0%, rgba(250, 249, 246, 0.85) 100%) !important;
+}
+:root:not(.dark) .cine-fg .cine-eyebrow {
+  color: #245E99 !important;
+  font-weight: 600 !important;
+}
+:root:not(.dark) .cine-fg .cine-title {
+  color: #0E1726 !important;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.55) !important;
+}
+:root:not(.dark) .cine-fg .cine-sub {
+  color: #1D2B3E !important;
+  font-weight: 400 !important;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.65);
+}
+:root:not(.dark) .cine-fg .cine-dates {
+  color: #1D2B3E !important;
+  border-top-color: rgba(14, 23, 38, 0.22) !important;
+}
+:root:not(.dark) .cine-fg .cine-dday-pill {
+  color: #0E1726 !important;
+}
+:root:not(.dark) .cine-fg .cine-dday-pill strong {
+  color: #B9322B !important;
+}
+:root:not(.dark) .cine-daypart-chip {
+  color: rgba(14, 23, 38, 0.72) !important;
+}
+:root:not(.dark) .cine-scroll-cue {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+:root:not(.dark) .topbar.is-over-hero {
+  background: linear-gradient(to bottom, rgba(250, 249, 246, 0.78) 0%, rgba(250, 249, 246, 0.24) 68%, rgba(250, 249, 246, 0) 100%) !important;
+}
+:root:not(.dark) .topbar.is-over-hero .brand-word,
+:root:not(.dark) .topbar.is-over-hero .desktop-nav :is(a, button),
+:root:not(.dark) .topbar.is-over-hero .top-meta-btn,
+:root:not(.dark) .topbar.is-over-hero .icon-btn {
+  color: #121C2D !important;
+  text-shadow: none !important;
+}
+
+/* Mobile Light Mode: lower dark scrim under text so sunlit photo stays crisp and text pops! */
+@media (max-width: 760px) {
+  :root:not(.dark) .cine-scrim {
+    background:
+      linear-gradient(180deg, rgba(250, 249, 246, 0.52) 0%, rgba(250, 249, 246, 0.0) 24%, rgba(11, 19, 32, 0.42) 66%, rgba(11, 19, 32, 0.84) 100%) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-eyebrow {
+    color: rgba(247, 245, 240, 0.88) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-title {
+    color: #FFFFFF !important;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-sub,
+  :root:not(.dark) .cine-fg .cine-dates,
+  :root:not(.dark) .cine-fg .cine-dday-pill {
+    color: rgba(255, 255, 255, 0.94) !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.40);
+  }
+  :root:not(.dark) .cine-fg .cine-dates {
+    border-top-color: rgba(255, 255, 255, 0.28) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-dday-pill strong {
+    color: #FF8E85 !important;
+  }
+}
+
+/* ==========================================================================
+   2. V4.3 INDEPENDENT COMPACT DAY HEADER BANNER
+   ========================================================================== */
+.day-summary {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.v43-day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.v43-day-text {
+  min-width: 0;
+  flex: 1;
+}
+.v43-day-text .day-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--day-accent-text, var(--accent-text));
+  margin-bottom: 4px;
+}
+.v43-day-text h2 {
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.v43-day-stats {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.v43-day-thumb {
+  width: 116px;
+  height: 76px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.v43-day-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.v43-day-bar {
+  height: 3px;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--subtle);
+  margin: 14px 0 12px;
+  overflow: hidden;
+}
+.v43-day-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--day-accent, var(--accent));
+  transition: width 260ms ease;
+}
+@media (max-width: 600px) {
+  .day-summary { padding: 16px; border-radius: 16px; }
+  .v43-day-thumb { width: 84px; height: 60px; border-radius: 10px; }
+}
+
+/* ==========================================================================
+   3. ELEVATED TIMELINE HIERARCHY & 3 DISTINCT DENSITY MODES
+   ========================================================================== */
+.timeline-row.major .event {
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+  gap: 16px;
+  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+}
+.timeline-row.major .event:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+.timeline-row.major .event .card-thumb {
+  width: 104px !important;
+  height: 78px !important;
+  border-radius: 12px !important;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.timeline-row.major .event.food {
+  border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.timeline-row.major .event.attraction,
+.timeline-row.major .event.activity {
+  border-left: 3px solid color-mix(in srgb, var(--sky-accent) 70%, transparent);
+}
+.timeline-row.transit-item .transit-bar {
+  padding: 9px 12px !important;
+  border-radius: 10px;
+}
+
+/* Density 1: COMPACT (maximum scannability, zero photo clutter) */
+.timeline.density-compact .timeline-row.major .event {
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+}
+.timeline.density-compact .card-thumb,
+.timeline.density-compact .event-copy p,
+.timeline.density-compact .event-detail-extra,
+.timeline.density-compact .transit-sub {
+  display: none !important;
+}
+.timeline.density-compact .timeline-row.major .event h3 {
+  font-size: 15px !important;
+}
+
+/* Density 2: NORMAL (balanced photos + core metadata) */
+.timeline.density-normal .event-detail-extra {
+  display: none !important;
+}
+
+/* Density 3: DETAIL (generous photos + full price/hours/pass metadata) */
+.timeline.density-detail .timeline-row.major .event {
+  padding: 18px 20px !important;
+}
+.timeline.density-detail .timeline-row.major .event .card-thumb {
+  width: 124px !important;
+  height: 92px !important;
+}
+.timeline.density-detail .event-detail-extra {
+  display: block !important;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 600px) {
+  .timeline-row.major .event { padding: 14px !important; gap: 12px; }
+  .timeline-row.major .event .card-thumb { width: 78px !important; height: 64px !important; }
+  .timeline.density-detail .timeline-row.major .event .card-thumb { width: 88px !important; height: 70px !important; }
+}
+
+/* Date-aware reservations sidebar */
+.v43-res-subhead {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  margin: 4px 0 8px;
+  letter-spacing: 0.02em;
+}
+.v43-other-res {
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   4. WIDE EDITORIAL PLACE DETAIL GUIDE (#detailDialog)
+   ========================================================================== */
+@media (min-width: 960px) {
+  dialog#detailDialog.detail-dialog[open] {
+    width: min(980px, 94vw) !important;
+    max-width: 980px !important;
+    height: min(92dvh, 940px) !important;
+    max-height: 92dvh !important;
+    border-radius: 26px !important;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  }
+  dialog#detailDialog .detail-body {
+    padding: 0 32px 44px !important;
+  }
+  dialog#detailDialog .guide-hero-gallery {
+    margin-inline: -32px;
+    padding: 0 32px 12px;
+  }
+  dialog#detailDialog .gallery-hero-stage,
+  dialog#detailDialog .gallery-hero {
+    max-height: 440px;
+  }
+  dialog#detailDialog .facts-ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+}
+@media (max-width: 760px) {
+  dialog#detailDialog.detail-dialog[open] {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+}
+.editorial-menu-qty button {
+  min-width: 36px;
+  min-height: 36px;
+}

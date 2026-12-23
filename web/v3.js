@@ -134,55 +134,24 @@ export function playCinematicIntro({force=false,isTraveling=false}={}){
 }
 
 // Smooth 1.4s dual-layer crossfade between time-band covers (never flashes black!)
-export function updateHeroCover(minute,{isSim=false}={}){
-  const key=v3Daypart(minute);
-  const meta=V3_COVERS[key]||V3_COVERS.night;
-  const imgA=$('coverImg'),imgB=$('coverImgNext');
-  const lbl=$('coverDaypartLabel'),cred=$('coverCreditLink');
+export function updateHeroCover(_minute,{isSim=false}={}){
+  const isDark=typeof document!=='undefined'&&document.documentElement.classList.contains('dark');
   const isMobile=typeof window!=='undefined'&&window.innerWidth<=760;
-  const pos=isMobile?meta.posMobile:meta.posDesktop;
-
-  if(lbl)lbl.textContent=(isSim?'체험 · ':'')+meta.label;
-  if(cred){cred.textContent=meta.credit;cred.href=meta.creditUrl;}
-  if(!imgA)return meta;
-
-  if(!currentCoverKey){
-    currentCoverKey=key;
-    imgA.src=meta.src;
-    imgA.style.objectPosition=pos;
-    imgA.alt=`${meta.label} 스카이라인`;
-    imgA.classList.add('is-visible');
-    imgA.addEventListener('error',()=>{imgA.src='./tokyo-cover.jpg'},{once:true});
-    return meta;
+  const imgDay=$('coverImgDay'),imgNight=$('coverImgNight');
+  const lbl=$('coverDaypartLabel'),cred=$('coverCreditLink');
+  if(imgDay)imgDay.style.objectPosition=isMobile?'36% 44%':'50% 42%';
+  if(imgNight)imgNight.style.objectPosition=isMobile?'41% 44%':'50% 42%';
+  if(lbl)lbl.textContent=(isSim?'체험 · ':'')+(isDark?'도쿄 야경':'맑은 도쿄');
+  if(cred){
+    if(isDark){
+      cred.textContent='David Kernan · Tokyo Tower Night (CC BY 4.0)';
+      cred.href='https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg';
+    }else{
+      cred.textContent='David Kernan · Minato City Day (CC BY 4.0)';
+      cred.href='https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg';
+    }
   }
-  if(currentCoverKey===key){
-    imgA.style.objectPosition=pos;
-    return meta;
-  }
-  currentCoverKey=key;
-  if(!imgB){
-    imgA.src=meta.src;
-    imgA.style.objectPosition=pos;
-    return meta;
-  }
-  imgB.src=meta.src;
-  imgB.style.objectPosition=pos;
-  imgB.alt=`${meta.label} 스카이라인`;
-  const commit=()=>{
-    imgB.classList.add('is-visible');
-    setTimeout(()=>{
-      imgA.src=meta.src;
-      imgA.style.objectPosition=pos;
-      imgA.alt=imgB.alt;
-      imgB.classList.remove('is-visible');
-    },1450);
-  };
-  if(imgB.complete&&imgB.naturalWidth)commit();
-  else{
-    imgB.addEventListener('load',commit,{once:true});
-    imgB.addEventListener('error',()=>{imgB.classList.remove('is-visible')},{once:true});
-  }
-  return meta;
+  return isDark?V3_COVERS.night:V3_COVERS.day;
 }
 
 // Dynamic Day Accent Theme (DAY 1..4)
@@ -240,12 +209,7 @@ export function initCinematicScroll(){
     if(!ticking){ticking=true;requestAnimationFrame(update);}
   },{passive:true});
   const onResize=()=>{
-    const isMob=window.innerWidth<=760;
-    const meta=V3_COVERS[currentCoverKey]||V3_COVERS.night;
-    const pos=isMob?meta.posMobile:meta.posDesktop;
-    const a=$('coverImg'),b=$('coverImgNext');
-    if(a)a.style.objectPosition=pos;
-    if(b)b.style.objectPosition=pos;
+    updateHeroCover(0);
     update();
   };
   window.addEventListener('resize',onResize,{passive:true});

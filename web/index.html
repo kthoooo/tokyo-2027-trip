@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-2-20261223';
+      var expected='tokyo-v4-3-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="./v3.css">
   <link rel="stylesheet" href="./v4.css">
   <link rel="stylesheet" href="./v42.css">
+  <link rel="stylesheet" href="./v43.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
@@ -90,13 +91,13 @@
 
   <section class="cine-hero" id="cineHero" aria-label="도쿄 2027 시네마틱 메인">
     <div class="cine-bg-stage" aria-hidden="true">
-      <img id="coverImg" class="cine-bg-img" src="./media/cover-night-hd.webp" srcset="./media/cover-night.webp 1280w, ./media/cover-night-hd.webp 1920w" sizes="100vw" alt="도쿄 저녁 스카이라인과 도쿄타워" width="1920" height="1080" fetchpriority="high" decoding="async">
-      <img id="coverImgNext" class="cine-bg-img" alt="" width="1920" height="1080" decoding="async">
+      <img id="coverImgDay" class="cine-bg-img cine-layer-day" src="./media/hero-day-qhd.webp" srcset="./media/hero-day.webp 1280w, ./media/hero-day-qhd.webp 2560w, ./media/hero-day-4k.webp 3840w" sizes="100vw" alt="맑은 하늘의 도쿄 주간 스카이라인과 도쿄타워" width="3840" height="2160" fetchpriority="high" decoding="async">
+      <img id="coverImgNight" class="cine-bg-img cine-layer-night" src="./media/hero-night-qhd.webp" srcset="./media/hero-night.webp 1280w, ./media/hero-night-qhd.webp 2560w, ./media/hero-night-4k.webp 3840w" sizes="100vw" alt="도쿄 야경 스카이라인과 조명 켜진 도쿄타워" width="3840" height="2160" decoding="async">
       <div class="cine-reveal-curtain"></div>
     </div>
     <div class="cine-scrim" aria-hidden="true"></div>
     <div class="cine-bottom-fade" aria-hidden="true"></div>
-    <span class="cine-daypart-chip" id="coverDaypartLabel" aria-label="도쿄 시간대">낮의 도쿄</span>
+    <span class="cine-daypart-chip" id="coverDaypartLabel" aria-label="도쿄 테마 뷰">맑은 도쿄</span>
     <div class="cine-fg">
       <div class="cine-eyebrow">TOKYO 2027</div>
       <h1 class="cine-title">도쿄<span class="cine-dot">.</span></h1>

@@ -43,8 +43,15 @@ test('V4.2 hotel card uses real Randor suite photo and keeps station photo stric
   }
   const sw=fs.readFileSync('web/sw.js','utf8');
   assert.ok(sw.includes("'./v42.css'"));
-  assert.ok(sw.includes("'./media/cover-night-hd.webp'"));
+  assert.ok(sw.includes("'./v43.css'"));
+  assert.ok(sw.includes("'./media/hero-day.webp'"));
+  assert.ok(sw.includes("'./media/hero-night.webp'"));
   assert.ok(sw.includes("'./media/hotel-randor-w10.webp'"));
+  for(const f of ['hero-day.webp','hero-day-qhd.webp','hero-day-4k.webp','hero-night.webp','hero-night-qhd.webp','hero-night-4k.webp']){
+    assert.ok(fs.existsSync('web/media/'+f),'missing 4K/QHD hero tier: '+f);
+  }
+  assert.ok(html.includes('id="coverImgDay"')&&html.includes('id="coverImgNight"'));
+  assert.ok(html.includes('hero-day-4k.webp 3840w')&&html.includes('hero-night-4k.webp 3840w'));
 });
 
 test('V4.1 food image coverage 11/11 and distinct Mermaid Lagoon WebPs',()=>{

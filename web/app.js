@@ -547,7 +547,30 @@ function render(animateTimeline=false){
  }
  const summary=$('daySummary'),anchors=xs.filter(booked).map(x=>(x.id==='d1-04'?'08:25 인천 출발 → 10:50 나리타 도착 · 제주항공':(x.time.includes('–')&&x.title.includes('도착')?x.time:x.time.split('–')[0])+' '+x.title));
  const changed=xs.some(e=>{const old=BASE.find(x=>x.id===e.id);return !old||['map','day','title','time'].some(k=>e[k]!==old[k])})||xs.length!==BASE.filter(e=>e.day===day.id).length;
- summary.replaceChildren(el('div','day-kicker','DAY '+day.id+' · '+day.label),el('h2','',changed?day.label+' 일정':day.title),route);
+ const chMeta=V3_CHAPTERS[day.id-1];
+ const majorCnt=xs.filter(e=>e.category!=='transport').length;
+ const doneCnt=xs.filter(e=>state.done[e.id]).length;
+ const pctDay=xs.length?Math.round(doneCnt/xs.length*100):0;
+ const firstStart=xs[0]?.time?.split(/[–~-]/)[0]||'';
+ const lastParts=xs.at(-1)?.time?.split(/[–~-]/);
+ const lastEnd=(lastParts?.[1]||lastParts?.[0]||'').trim();
+ const headWrap=el('div','v43-day-banner');
+ const headText=el('div','v43-day-text');
+ headText.append(
+  el('div','day-kicker','DAY 0'+day.id+' · '+day.label),
+  el('h2','',changed?day.label+' 일정':day.title),
+  el('div','v43-day-stats',`${firstStart&&lastEnd?firstStart+' — '+lastEnd+' · ':''}주요 장소 ${majorCnt}곳 · 완료 ${doneCnt}/${xs.length} (${pctDay}%)`)
+ );
+ const headThumb=el('div','v43-day-thumb');
+ if(chMeta?.photo){
+  const ti=el('img');ti.src=chMeta.photo;ti.alt=day.title;ti.loading='lazy';ti.decoding='async';
+  headThumb.append(ti);
+ }
+ headWrap.append(headText,headThumb);
+ const pBar=el('div','v43-day-bar');
+ const pFill=el('div','v43-day-bar-fill');pFill.style.width=pctDay+'%';
+ pBar.append(pFill);
+ summary.replaceChildren(headWrap,pBar,route);
  if(anchors.length)summary.append(el('p','day-anchors','확정 예약 · '+anchors.join('  /  ')));
 
  const pendingDay=xs.filter(pending);
@@ -587,9 +610,23 @@ function render(animateTimeline=false){
  if(jBtn)jBtn.hidden=!(liveMode&&nowMarkerPlaced&&manualScrolled);
  if(!list.length)timeline.append(el('div','empty',filter==='pending'?'이 날짜에는 확인이 필요한 미확정 예약이 없습니다.':'표시할 일정이 없습니다.'));
 
- const waiting=all.filter(pending).sort((a,b)=>(a.open||'9').localeCompare(b.open||'9')),confirmed=all.filter(booked);
- $('pendingCount').textContent=waiting.length?waiting.length+'건 확인 필요':'모두 확정';
- $('reservationList').replaceChildren(...(waiting.length?waiting.map(booking):[el('p','dialog-desc','모든 예약이 확정되었습니다.')]));
+ const waitingAll=all.filter(pending).sort((a,b)=>(a.open||'9').localeCompare(b.open||'9')),confirmed=all.filter(booked);
+ const waitingToday=waitingAll.filter(e=>e.day===day.id);
+ const waitingOther=waitingAll.filter(e=>e.day!==day.id);
+ $('pendingCount').textContent=waitingAll.length?(waitingToday.length?`DAY ${day.id} ${waitingToday.length}건 · 전체 ${waitingAll.length}건`:`전체 ${waitingAll.length}건 확인 필요`):'모두 확정';
+ const resNodes=[];
+ if(waitingToday.length){
+  resNodes.push(el('div','v43-res-subhead',`DAY ${day.id} 확인 필요 (${waitingToday.length})`));
+  resNodes.push(...waitingToday.map(booking));
+ }
+ if(waitingOther.length){
+  const det=el('details','confirmed-block v43-other-res');
+  det.open=!waitingToday.length;
+  det.append(el('summary','',`다른 일정 예약 확인 (${waitingOther.length}건)`));
+  const box=el('div','booking-list');box.append(...waitingOther.map(booking));det.append(box);
+  resNodes.push(det);
+ }
+ $('reservationList').replaceChildren(...(resNodes.length?resNodes:[el('p','dialog-desc','모든 예약이 확정되었습니다.')]));
  $('confirmedCount').textContent=confirmed.length+'건';
  $('confirmedList').replaceChildren(...confirmed.map(booking));
  renderPrep();
@@ -707,7 +744,8 @@ function applyThemeMode(mode){
  $('theme').innerHTML=dark?sunSvg:moonSvg;
  $('theme').setAttribute('aria-pressed',dark);
  $('theme').setAttribute('aria-label',`화면 테마 전환 (현재: ${mode==='system'?'시스템':mode==='dark'?'다크':'라이트'})`);
- document.querySelector('meta[name=theme-color]').content=dark?'#090A0D':'#F8F8F6';
+ document.querySelector('meta[name=theme-color]').content=dark?'#0B1320':'#FAF9F6';
+ updateHeroCover(0,{isSim:!!sim});
  document.querySelectorAll('.theme-mode-btn').forEach(b=>{
   b.classList.toggle('active',b.dataset.themeMode===prefs.themeMode);
   b.setAttribute('aria-pressed',String(b.dataset.themeMode===prefs.themeMode));
