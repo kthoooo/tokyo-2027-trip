@@ -474,6 +474,38 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     }
   }
 
+  // V4.1: Separate station/access reference photos from hotel room & food galleries
+  if(d.accessPhotos?.length){
+    const accSec=el('section','guide-section access-photos-sec');
+    accSec.append(el('h3','guide-sec-title','주변 역 · 교통 접근 안내'));
+    const grid=el('div','access-photo-grid');
+    d.accessPhotos.forEach((ap,idx)=>{
+      const card=el('figure','access-photo-card');
+      const imgBtn=el('button','access-photo-btn');
+      imgBtn.type='button';
+      imgBtn.setAttribute('aria-label',ap.caption||'접근 안내 사진 확대');
+      const img=el('img');
+      img.src=thumbUrl(ap.url);
+      img.alt=ap.caption||'주변 역 접근 안내';
+      img.loading='lazy';
+      img.decoding='async';
+      imgBtn.append(img);
+      imgBtn.onclick=()=>openLightbox(d.accessPhotos,idx);
+      const cap=el('figcaption','access-photo-cap');
+      cap.append(el('span','',ap.caption||'주변 역 출입구'));
+      if(ap.sourceUrl||ap.source){
+        const meta=el('small','access-photo-src');
+        if(ap.sourceUrl)meta.append(link(ap.source||'출처',ap.sourceUrl,'source-link'));
+        else meta.append(ap.source);
+        cap.append(meta);
+      }
+      card.append(imgBtn,cap);
+      grid.append(card);
+    });
+    accSec.append(grid);
+    body.append(accSec);
+  }
+
   // Empty fallback for brand-new user-added items with zero details yet
   const schema=DETAIL_SCHEMAS[d.kind]||DETAIL_SCHEMAS.attraction;
   if(!schema.some(([k])=>!!d[k])&&!d.menus?.length&&!d.attractions?.length&&!item.note){

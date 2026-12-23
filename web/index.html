@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-20261223';
+      var expected='tokyo-v4-1-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});

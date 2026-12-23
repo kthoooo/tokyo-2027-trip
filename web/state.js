@@ -109,6 +109,8 @@ export function mergeDetail(base,override,category){
   }
   const photos=override&&Object.hasOwn(override,'photos')?override.photos:(base?.photos||[]);
   out.photos=photos.map(p=>({...p,menuItems:p.menuItems?p.menuItems.map(m=>({...m})):undefined}));
+  const accessPhotos=Array.isArray(base?.accessPhotos)?base.accessPhotos:[];
+  out.accessPhotos=accessPhotos.map(p=>({...p}));
   const menus=override&&Object.hasOwn(override,'menus')?override.menus:(base?.menus||[]);
   out.menus=menus.map(m=>({...m}));
   const attractions=override&&Object.hasOwn(override,'attractions')?override.attractions:(base?.attractions||[]);

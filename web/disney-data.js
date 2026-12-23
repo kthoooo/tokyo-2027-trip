@@ -232,7 +232,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'없음',audience:'전 연령',duration:'약 1분',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해파리 조개에 타고 실내 천장을 부드럽게 오르내리는 라이드.',
-    photoUrl:'./disney/mermaidtheater.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Exterior_20130607.jpg',
+    photoUrl:'./disney/jellyfish.webp',photoSource:'Wikimedia Commons · Wing1990hk (CC BY 3.0) — 머메이드 라군 내부(점핀 젤리피시·월풀)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Interior_View_201306.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/239/'
   },
   {
@@ -240,7 +240,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'복어 풍선에 매달려 원형으로 회전하는 실내 패밀리 라이드.',
-    photoUrl:'./disney/flounder.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Flounder%27s_Flying_Fish_Coaster.JPG',
+    photoUrl:'./disney/blowfish.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군 야경) · Wikimedia Commons · Dipak123 (CC BY-SA 3.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Mermaid_lagoon_at_Tokyo_Disney_sea.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/240/'
   },
   {
@@ -248,7 +248,7 @@ export const DISNEY_ATTRACTIONS = [
     type:'실내형',thrill:'하',audience:'전 연령',duration:'약 1분 30초',
     dpa:false,pp:false,singleRider:false,closed:false,closedPeriod:'',
     desc:'해초 컵을 타고 빙글빙글 회전하는 실내 티컵형 라이드.',
-    photoUrl:'./disney/scuttle.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군) · Wikimedia Commons (CC BY 2.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Scuttle%27s_Scooters,_Tokyo_DisneySea_(5886741575).jpg',
+    photoUrl:'./disney/whirlpool.webp',photoSource:'주변 구역 참고 사진 (머메이드 라군 외관) · Wikimedia Commons · Cabeza2000 (CC BY-SA 4.0)',photoSourceUrl:'https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Exterior_Dec_2019.jpg',
     officialUrl:'https://www.tokyodisneyresort.jp/tds/attraction/detail/241/'
   },
   {

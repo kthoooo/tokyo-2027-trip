@@ -1,7 +1,7 @@
-const cacheKey='tokyo-v4-20261223';
+const cacheKey='tokyo-v4-1-20261223';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
-const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle','fortress','bigcity','sindbad','rapunzel','caravan','turtletalk'].map(x=>'./disney/'+x+'.webp');
+const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle','fortress','bigcity','sindbad','rapunzel','caravan','turtletalk','jellyfish','blowfish','whirlpool'].map(x=>'./disney/'+x+'.webp');
 const files=['./','./index.html','./style.css','./v3.css','./v4.css','./itinerary.js','./details-data.js','./disney-data.js','./joypolis-data.js','./shopping-data.js','./shopping.js','./state.js','./v2.js','./v3.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 

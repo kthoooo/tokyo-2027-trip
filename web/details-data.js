@@ -210,8 +210,9 @@ export const BASE_DETAILS = {
     sourceLabel: '란도르 레지던스 도쿄 그랜드 공식 페이지',
     sourceUrl: 'https://www.randor.asia/tokyo-grand',
     verifiedAt: VERIFIED,
-    photos: [
-      cc('p-d1-12-1', 'station', './media/afed07619797.webp', '[주변 역 접근 안내 · 숙소 사진 아님] 숙소 최단 JR 우구이스다니역 북쪽 개찰구 (도보 약 7~8분)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', false)
+    photos: [],
+    accessPhotos: [
+      cc('p-d1-12-1', 'station', './media/afed07619797.webp', '숙소 최단 JR 우구이스다니역 북쪽 개찰구 (도보 약 7~8분 · 숙소 사진 아님)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', false)
     ]
   },
   'd1-13': {
@@ -413,6 +414,9 @@ export const BASE_DETAILS = {
       { jp: 'ミックスセット', ko: '적신 + 쿠로게 와규 부위 비교 정식', price: '약 ¥1,650~2,100', rec: true },
       { jp: '【単品】牛かつ (100g)', ko: '적신 규카츠 고기 단품 추가 (100g)', price: '약 ¥1,040', rec: false },
       { jp: '【単品】黒毛和牛 (100g)', ko: '쿠로게 와규 규카츠 고기 단품 추가 (100g)', price: '약 ¥1,540', rec: false }
+    ],
+    photos: [
+      cc('p-d2-06-1', 'food', './media/food-gyukatsu-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 일본 도쿄 규카츠 정식 예시', 'Raita Futo', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Gyukatsu_(46075415774).jpg', true)
     ]
   },
   'd2-07': {
@@ -899,6 +903,9 @@ export const BASE_DETAILS = {
       { jp: 'ゲソ天', ko: '일반 사이즈 오징어 다리 튀김 토핑', price: '¥200', rec: false },
       { jp: '紅ショウガ天（普通 / 半分）', ko: '붉은 초생강 튀김 (기본 / 반쪽 하프 주문 가능)', price: '¥130 / 반쪽 ¥70', rec: true },
       { jp: '五目かきあげ（普通 / 半分）', ko: '5종 야채 모둠 카키아게 튀김 (기본 / 반쪽)', price: '¥180 / 반쪽 ¥100', rec: false }
+    ],
+    photos: [
+      cc('p-d4-03-1', 'food', './media/food-soba-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 타치구이(서서 먹는) 카케소바 예시', '毒島みるく', 'CC0', 'https://commons.wikimedia.org/wiki/File:Kakesoba_of_Tachiguisoba.jpg', true)
     ]
   },
   'd4-04': {
@@ -943,7 +950,10 @@ export const BASE_DETAILS = {
       { jp: 'だし巻きたまご（ハーフ / 1本）', ko: '육수 가득 일본식 계란말이 (하프 / 1개)', price: '사이드 단품', rec: false }
     ],
     photos: [
-      cc('p-d4-05-1', 'station', './media/c1dfe17aa977.webp', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', true)
+      cc('p-d4-05-food', 'food', './media/food-hitsumabushi-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 비장탄 직화 히츠마부시 장어 덮밥 예시', 'Jun Seita', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Hitsumabushi_(22669421028).jpg', true)
+    ],
+    accessPhotos: [
+      cc('p-d4-05-1', 'station', './media/c1dfe17aa977.webp', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구 (매장 사진 아님)', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', false)
     ]
   },
   'd4-06': {

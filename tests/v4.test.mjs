@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {V3_CHAPTERS} from '../web/v3.js';
 import {BASE_DETAILS} from '../web/details-data.js';
+import {DISNEY_ATTRACTIONS} from '../web/disney-data.js';
 import {foodModesFor} from '../web/phrases.js';
 
 test('V4 design system wired into HTML, SW, and build auto-hash',()=>{
@@ -28,10 +29,33 @@ test('V4 hotel card is honestly imageless and Uguisudani station is demoted from
   assert.ok(!html.includes('afed07619797.webp'));
   const hotel=BASE_DETAILS['d1-12'];
   assert.ok(hotel&&Array.isArray(hotel.photos));
-  const stPhoto=hotel.photos.find(p=>p.id==='p-d1-12-1');
+  assert.equal(hotel.photos.length,0,'hotel room/cover gallery must not contain train station');
+  assert.ok(Array.isArray(hotel.accessPhotos)&&hotel.accessPhotos.length===1);
+  const stPhoto=hotel.accessPhotos.find(p=>p.id==='p-d1-12-1');
   assert.ok(stPhoto);
   assert.equal(stPhoto.cover,false);
   assert.ok(stPhoto.caption.includes('숙소 사진 아님'));
+});
+
+test('V4.1 food image coverage 11/11 and distinct Mermaid Lagoon WebPs',()=>{
+  for(const [id,file] of [['d2-06','./media/food-gyukatsu-ref.webp'],['d4-03','./media/food-soba-ref.webp'],['d4-05','./media/food-hitsumabushi-ref.webp']]){
+    const d=BASE_DETAILS[id];
+    assert.ok(d?.photos?.length>0,'missing food photo for '+id);
+    assert.equal(d.photos[0].url,file);
+    assert.equal(d.photos[0].kind,'food');
+    assert.ok(d.photos[0].caption.includes('참고 사진'));
+    assert.ok(fs.existsSync('web/'+file.slice(2)));
+  }
+  assert.ok(BASE_DETAILS['d4-05'].accessPhotos?.some(p=>p.id==='p-d4-05-1'));
+  const mermaidIds=['jellyfish','blowfish','whirlpool'];
+  const urls=mermaidIds.map(id=>DISNEY_ATTRACTIONS.find(a=>a.id===id)?.photoUrl);
+  assert.deepEqual(urls,['./disney/jellyfish.webp','./disney/blowfish.webp','./disney/whirlpool.webp']);
+  assert.equal(new Set(urls).size,3);
+  const sw=fs.readFileSync('web/sw.js','utf8');
+  for(const id of mermaidIds){
+    assert.ok(fs.existsSync(`web/disney/${id}.webp`));
+    assert.ok(sw.includes(`'${id}'`),'sw.js must precache '+id);
+  }
 });
 
 test('V4 chapter photography uses verified Odaiba sunset and Akihabara Electric Town',()=>{
