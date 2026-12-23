@@ -9,6 +9,7 @@ import {
 import {openLightbox} from './gallery.js';
 import {DISNEY_PORTS,DISNEY_TYPES,DISNEY_ATTRACTIONS,DISNEY_LEGACY_MAP} from './disney-data.js';
 import {JOYPOLIS_FLOORS,JOYPOLIS_TYPES,JOYPOLIS_ATTRACTIONS,JOYPOLIS_OFFICIAL_CALENDAR} from './joypolis-data.js';
+import {evaluateAttractionFit} from './v2.js';
 
 const PRIORITY_LABELS={1:'최우선',2:'2순위',3:'3순위',4:'4순위',5:'여유'};
 const DISNEY_CLOSURES=[
@@ -707,6 +708,13 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
 
         ctrls.append(checks,priSel,waitIn);
         card.append(ctrls);
+        // F36: Time-fit evaluation vs 18:30 Joypolis departure (missing wait NEVER coerced to 0!)
+        const rideMatch=String(a.duration||'').match(/(\d+)/);
+        const rideMin=rideMatch?Number(rideMatch[1]):null;
+        const remainMin=isDay1Now?(18*60+30-minute):null;
+        const fit=evaluateAttractionFit(remainMin,{walkMin:5,waitMin:data.waitMin,rideMin,bufferMin:10});
+        const fitLabel=isDay1Now?fit.label:(data.waitMin===null?'대기 입력 시 시간 판단 (기준: 18:30 퇴장)':'체험·당일 시각 기준 판단');
+        card.append(el('span','v2-fit-badge '+(isDay1Now?fit.status:'missing'),fitLabel));
       }
       listHost.append(card);
     }

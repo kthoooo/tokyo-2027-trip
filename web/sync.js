@@ -1,5 +1,6 @@
 import {$,panel,action,p,element,read,write,say,copy,link} from './ui.js';
 import {normalize,local} from './state.js';
+import {buildShareAudit} from './v2.js';
 export const viewer=new URLSearchParams(location.search).get('view')||'';
 const key='tokyo-sync2',vk='tokyo-view-'+viewer;
 export const cachedView=()=>read(vk)?.data;
@@ -68,7 +69,22 @@ export function sharing(get,apply){
   b.replaceChildren();
   if(viewer){b.append(p('이 링크에서는 일정, 예약, 완료 표시, 경비를 볼 수 있습니다. 약 20초마다 새로고침합니다.'),action('지금 새로고침',open),link('내 일정으로 돌아가기','/'));if(fail)b.append(p(fail));return}
   const controls=element('div','toolgrid');
-  b.append(p('공유를 켜면 일정, 메모, 예약, 완료 표시와 경비가 관리자 계정에 저장됩니다. 전용 링크를 가진 사람은 읽기만 할 수 있습니다. 준비물 체크는 공유되지 않습니다.'),controls);
+  b.append(p('공유를 켜면 아래 허용 항목만 관리자 계정에 저장됩니다. 전용 링크 수신자는 읽기만 할 수 있습니다.'),controls);
+  // F49: Privacy separation preview (shared vs private-only)
+  const audit=buildShareAudit(get());
+  const auditGrid=element('div','share-audit-grid');
+  const pubBox=element('div','share-audit-box');
+  pubBox.append(element('strong','','공유할 내용'));
+  const pubUl=element('ul');
+  for(const line of audit.shared)pubUl.append(element('li','',line));
+  pubBox.append(pubUl);
+  const privBox=element('div','share-audit-box private');
+  privBox.append(element('strong','','나만 보는 내용 (제외됨)'));
+  const privUl=element('ul');
+  for(const line of audit.privateOnly)privUl.append(element('li','',line));
+  privBox.append(privUl);
+  auditGrid.append(pubBox,privBox);
+  b.append(auditGrid);
   if(fail||busy){
    b.append(p(fail||'저장 중입니다. 잠시 후 확인하세요.'));
    if(fail.includes('로그인'))controls.append(link('관리자 로그인','/owner-login'));

@@ -3,6 +3,7 @@ import {TRIP,CATEGORIES} from './itinerary.js';
 import {PHOTO_KINDS,DETAIL_FIELDS,detailKindFor,mergeDetail,isSafeMediaUrl,isHttpUrl,local,classifyTransitPass,effectiveItem} from './state.js';
 import {BASE_DETAILS} from './details-data.js';
 import {renderGallery,openLightbox,recommendedPhotoKinds,uploadMedia} from './gallery.js';
+import {sampleImageAccent,CATEGORY_ACCENTS,parseMenuUnitYen,isMultiPersonSet,calcMenuOrder} from './v2.js';
 import {renderPhrasesSection} from './phrases.js';
 import {renderPlanBSection} from './features.js';
 
@@ -84,23 +85,61 @@ export function collectMediaUrls(detailsObj){
   return urls;
 }
 
-function renderEditorialMenus(menus){
+// F35: Editorial menu list + display-only order calculator (never coerces unknown prices to 0!)
+function renderEditorialMenus(menus,rate=830){
   const sec=el('section','guide-section');
-  sec.append(el('h3','guide-sec-title','대표 메뉴 · 가격'));
+  const head=el('div','menu-calc-head');
+  head.append(el('h3','guide-sec-title','대표 메뉴 · 가격'));
+  const calcNote=el('small','menu-calc-note',`표시용 계산기 · 외부 주문 실행 안 됨 (100엔=${rate}원)`);
+  sec.append(head,calcNote);
+
+  const qtys=menus.map(()=>0);
+  const sumBar=el('div','v2-menu-sum');
+  const refreshSum=()=>{
+    const res=calcMenuOrder(menus,qtys,rate);
+    if(!res.itemCount){sumBar.hidden=true;return;}
+    sumBar.hidden=false;
+    const krwTxt=res.krwTotal!==null?` (약 ${res.krwTotal.toLocaleString('ko-KR')}원)`:'';
+    const unkTxt=res.unknownCount?` · 가격 확인 필요 ${res.unknownCount}건`:'';
+    sumBar.replaceChildren(
+      el('strong','',`표시용 합계 ${res.knownCount?`¥${res.yenTotal.toLocaleString('ko-KR')}`:'확인 필요'}${res.knownCount?krwTxt:''}`),
+      el('small','',`선택 ${res.itemCount}건${unkTxt}`),
+      btn('초기화','mini-link',()=>{qtys.fill(0);rowBtns.forEach(u=>u());refreshSum()})
+    );
+  };
+  sumBar.hidden=true;
+  const rowBtns=[];
   const list=el('div','editorial-menu-list');
-  for(const m of menus){
+  menus.forEach((m,i)=>{
     const row=el('div','editorial-menu-item'+(m.rec?' is-rec':''));
     const main=el('div','editorial-menu-main');
     const titleLine=el('div','editorial-menu-titleline');
     titleLine.append(el('strong','editorial-menu-ko',m.ko||m.jp||'메뉴'));
     if(m.rec)titleLine.append(el('span','rec-seal','추천'));
+    if(isMultiPersonSet(m))titleLine.append(el('span','rec-seal','2인 기준'));
     main.append(titleLine);
     if(m.jp&&m.ko)main.append(el('div','editorial-menu-jp',m.jp));
+    const unit=parseMenuUnitYen(m.price);
+    if(unit!==null&&rate>0){
+      main.append(el('div','menu-krw-sub',`약 ${Math.round(unit*rate/100).toLocaleString('ko-KR')}원`));
+    }
     row.append(main);
-    if(m.price)row.append(el('div','editorial-menu-price',m.price));
+    const right=el('div','v2-menu-right');
+    if(m.price)right.append(el('div','editorial-menu-price',m.price));
+    const qtyBox=el('div','v2-menu-qty');
+    const valEl=el('span','v2-menu-qval','0');
+    const syncRow=()=>{valEl.textContent=String(qtys[i]);row.classList.toggle('is-picked',qtys[i]>0)};
+    rowBtns.push(syncRow);
+    const minus=btn('−','mini-qty',()=>{if(qtys[i]>0){qtys[i]--;syncRow();refreshSum()}});
+    minus.setAttribute('aria-label',`${m.ko||m.jp} 수량 줄이기`);
+    const plus=btn('+','mini-qty',()=>{if(qtys[i]<20){qtys[i]++;syncRow();refreshSum()}});
+    plus.setAttribute('aria-label',`${m.ko||m.jp} 수량 늘리기`);
+    qtyBox.append(minus,valEl,plus);
+    right.append(qtyBox);
+    row.append(right);
     list.append(row);
-  }
-  sec.append(list);
+  });
+  sec.append(list,sumBar);
   return sec;
 }
 
@@ -242,6 +281,26 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
   handle.append(el('span','sheet-grip'));
   sheet.append(handle);
 
+  // F23: 3-Snap Bottom Sheet controls (mobile)
+  let currentSnap='full';
+  const applySnap=s=>{
+    currentSnap=s;
+    dlg.classList.remove('snap-peek','snap-half','snap-full');
+    dlg.classList.add('snap-'+s);
+    snapBar.querySelectorAll('.sheet-snap-btn').forEach(b=>b.classList.toggle('active',b.dataset.snap===s));
+  };
+  const snapBar=el('div','sheet-snap-bar');
+  snapBar.setAttribute('role','group');
+  snapBar.setAttribute('aria-label','시트 높이 조절');
+  for(const [k,lbl] of [['peek','요약'],['half','중간'],['full','전체']]){
+    const sb=btn(lbl,'sheet-snap-btn'+(k==='full'?' active':''),()=>applySnap(k));
+    sb.dataset.snap=k;
+    snapBar.append(sb);
+  }
+  sheet.append(snapBar);
+  dlg.classList.remove('snap-peek','snap-half','snap-full');
+  dlg.classList.add('snap-full');
+
   // Top bar with subtle context + circular 44px close button
   const topBar=el('div','guide-topbar');
   const eyebrow=el('div','guide-eyebrow');
@@ -265,8 +324,18 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     if(galleryHost.children.length)body.append(galleryHost);
   }
 
-  // 2. Editorial Place Header
+  // 2. Editorial Place Header (F19 subtle dominant color accent)
   const mast=el('header','guide-masthead');
+  mast.style.setProperty('--place-accent',CATEGORY_ACCENTS[item.category]||'#6B6A65');
+  const heroImg=body.querySelector('.gallery-hero-gallery img');
+  if(heroImg){
+    const applyAccent=()=>{
+      const col=sampleImageAccent(heroImg.currentSrc||heroImg.src,heroImg,item.category);
+      if(col)mast.style.setProperty('--place-accent',col);
+    };
+    if(heroImg.complete&&heroImg.naturalWidth)applyAccent();
+    else heroImg.addEventListener('load',applyAccent,{once:true});
+  }
   if(item.status&&item.status!=='계획'){
     const cls=['예약 완료','구매 완료'].includes(item.status)?'confirmed':['예약 전','예매 전','예약 미확인'].includes(item.status)?'pending':'visit';
     mast.append(el('div','guide-status '+cls,item.status));
@@ -345,7 +414,7 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
       ['주문 방법',d.orderMethod]
     ]);
     if(ledger)body.append(ledger);
-    if(d.menus?.length)body.append(renderEditorialMenus(d.menus));
+    if(d.menus?.length)body.append(renderEditorialMenus(d.menus,state?.rate||830));
     if(d.caution){
       const warn=el('div','guide-callout');
       warn.append(el('strong','','이용 참고 · 주의사항'),el('p','',d.caution));
@@ -451,15 +520,17 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     }
   };
 
+  // F24: Safe pull-down-to-close only when body scrolled to top & lightbox closed
   let dragY=null;
   const startDrag=ev=>{
-    if(window.innerWidth>768||ev.target.closest('button,a'))return;
+    if(window.innerWidth>768||ev.target.closest('button,a')||$('lightboxDialog')?.open||body.scrollTop>2)return;
     dragY=ev.touches[0].clientY;
     sheet.style.transition='none';
   };
   const moveDrag=ev=>{
     if(dragY===null)return;
-    const dy=Math.max(0,ev.touches[0].clientY-dragY);
+    const dy=ev.touches[0].clientY-dragY;
+    if(dy<0)return;
     sheet.style.transform=`translateY(${dy}px)`;
   };
   const endDrag=ev=>{
@@ -468,6 +539,8 @@ export function openDetailSheet(item,stateOrGetter,{viewer=false,canEdit=false,o
     dragY=null;
     sheet.style.transition='';
     if(dy>90){sheet.style.transform='';dlg.close()}
+    else if(dy>40&&currentSnap==='full'){sheet.style.transform='';applySnap('half')}
+    else if(dy>40&&currentSnap==='half'){sheet.style.transform='';applySnap('peek')}
     else sheet.style.transform='';
   };
   handle.ontouchstart=topBar.ontouchstart=startDrag;

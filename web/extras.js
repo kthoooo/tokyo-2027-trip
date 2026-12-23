@@ -1,6 +1,7 @@
 import {$,panel,p,element as el,action,btn,link,download,write,read,say} from './ui.js';
 import {TRIP} from './itinerary.js';
 import {local,delay,locked,ledger,expense,current,parseYenEstimate} from './state.js';
+import {previewDelay,readPrefs,writePrefs} from './v2.js';
 import {BASE_DETAILS} from './details-data.js';
 export function adjust(state,items,save){
  const b=panel('시간 일괄 조정','<div class="form-grid"><label class="wide">이 일정부터 하루 끝까지<select id="after"></select></label><label>방향<select id="sign"><option value="1">늦추기</option><option value="-1">앞당기기</option></select></label><label>조정할 시간 (분)<input type="number" inputmode="numeric" min="1" max="720" value="10" id="amount"></label></div><div class="event-actions" id="presets"></div><div id="changes"></div>');
@@ -8,33 +9,80 @@ export function adjust(state,items,save){
  for(const e of items)after.add(new Option(e.time+' '+e.title+(locked(e)?' · 잠금':''),e.id));
  after.value=items.find(e=>!state.done[e.id]&&!locked(e))?.id||items[0]?.id||'';
  const area=$('changes');
+ // F32: Non-cumulative preview always calculated from original baseline state
  function preview(){
   area.replaceChildren();
   try{
-   const {out,changes,conflicts}=delay(state,state.tab,after.value,Number($('amount').value)*Number($('sign').value));
-   area.append(p('예약·구매 완료 및 잠금 항목은 그대로 유지됩니다.'));
-   if(!changes.length){area.append(p('조정할 수 있는 일정이 없습니다.'));return}
-   conflicts.forEach(([a,b])=>area.append(el('div','warn','겹침 · '+a.title+' / '+b.title)));
-   for(const [e,t] of changes)area.append(el('div','shiftline',e.title+' · '+e.time+' → '+t));
-   area.append(action(changes.length+'개 일정 적용',()=>{
-    if(conflicts.length&&!confirm('시간이 겹치는 일정이 있습니다. 그대로 적용할까요?'))return;
-    save(out);$('panel').close();
-   },true))
+   const {out,diffs,impacts}=previewDelay(state,state.tab,after.value,Number($('amount').value)*Number($('sign').value));
+   area.append(p('원본 기준으로 매번 재계산되어 지연이 누적되지 않습니다. 고정 예약·항공편·열차는 잠깁니다.'));
+   if(!diffs.length){area.append(p('조정할 수 있는 유동 일정이 없습니다.'));return}
+   for(const im of impacts){
+    area.append(el('div','warn compact',`⚠ ${im.reason} · ${im.moving.title} ↔ ${im.fixed.title} (${im.shortByMin}분 부족)`));
+   }
+   const tbl=el('table','v2-diff-table');
+   tbl.innerHTML='<thead><tr><th>일정</th><th>기존</th><th>변경</th><th>증감</th></tr></thead>';
+   const tb=el('tbody');
+   for(const d of diffs){
+    const tr=el('tr');
+    tr.append(
+     el('td','',d.title),
+     el('td','v2-diff-time',d.oldTime),
+     el('td','v2-diff-time',d.newTime),
+     el('td','v2-diff-time',(d.deltaMin>0?'+':'')+d.deltaMin+'분')
+    );
+    tb.append(tr);
+   }
+   tbl.append(tb);
+   area.append(tbl);
+   const acts=el('div','event-actions');
+   acts.append(
+    action(diffs.length+'개 일정 적용',()=>{
+     if(impacts.length&&!confirm(`고정 일정 충돌·겹침이 ${impacts.length}건 있습니다. 그대로 적용할까요?`))return;
+     save(out);
+     $('panel').close();
+     say(`${diffs.length}개 일정을 조정했습니다. 더보기에서 되돌릴 수 있습니다.`);
+    },true),
+    action('취소',()=>$('panel').close())
+   );
+   area.append(acts);
   }catch(e){area.append(p(e.message))}
  }
- for(const n of [10,20,30])$('presets').append(btn(n+'분','filter',()=>{$('amount').value=n;preview()}));
+ for(const n of [10,20,30,60])$('presets').append(btn(n+'분','filter',()=>{$('amount').value=n;preview()}));
  after.onchange=$('sign').onchange=$('amount').oninput=preview;preview()
 }
 export function money(state,save,viewer){
  const yen=n=>'¥'+n.toLocaleString('ko-KR');
  const {expenses:xs,rate}=state,{total,days,paid,net}=ledger(xs);
  const b=panel('2인 여행 경비','<div class="total"><small>전체 지출</small><h2>'+yen(total)+'</h2><div id="krw"></div><p>'+(net===0?'정산 완료':(net>0?'B가 A에게 ':'A가 B에게 ')+yen(Math.abs(net))+' 보내기')+'</p></div>');
- const stat=el('div','moneyStats');stat.append(el('b','','A 결제 '+yen(paid)),el('b','','B 결제 '+yen(total-paid)));b.append(stat,p('공동 지출은 반씩 나누고 남는 1엔은 A가 부담합니다.'));
+ const stat=el('div','moneyStats');stat.append(el('b','','A 결제 '+yen(paid)),el('b','','B 결제 '+yen(total-paid)));b.append(stat,p('공동 지출은 반씩 나누고 남는 1엔은 A가 부담합니다. 확정 결제액은 환율 변경 시 덮어쓰지 않습니다.'));
+ // F09: Optional total budget + balance bar + daily breakdown chart
+ const prefBudget=readPrefs().budgetYen||0;
+ const budWrap=el('label','rate','총예산 (엔, 0=미설정) ');
+ const budIn=el('input');budIn.type='number';budIn.min='0';budIn.max='99999999';budIn.value=prefBudget||'';budIn.placeholder='예) 150000';budIn.inputMode='numeric';
+ const budStatus=el('div','v2-budget-bars');
+ const drawBars=bud=>{
+  budStatus.replaceChildren();
+  if(bud>0){
+   const rem=bud-total,pct=Math.min(100,Math.round(total/bud*100));
+   const row=el('div','v2-bar-row');
+   row.append(el('span','','예산 사용'),(()=>{const tr=el('div','v2-bar-track'),fl=el('div','v2-bar-fill'+(rem<0?' over':' ok'));fl.style.width=pct+'%';tr.append(fl);return tr})(),el('strong','v2-budget-val',pct+'%'));
+   budStatus.append(row,el('small','',rem>=0?`잔액 ${yen(rem)} (약 ${Math.round(rem*(input?.valueAsNumber||rate)/100).toLocaleString('ko-KR')}원)`:`예산 초과 ${yen(Math.abs(rem))}`));
+  }
+  const maxDay=Math.max(1,...days);
+  days.forEach((sum,d)=>{
+   const row=el('div','v2-bar-row');
+   const pct=Math.round(sum/maxDay*100);
+   row.append(el('span','','DAY '+(d+1)),(()=>{const tr=el('div','v2-bar-track'),fl=el('div','v2-bar-fill');fl.style.width=pct+'%';tr.append(fl);return tr})(),el('span','v2-budget-val',yen(sum)));
+   budStatus.append(row);
+  });
+ };
+ budIn.onchange=()=>{const v=Math.max(0,Math.round(Number(budIn.value)||0));writePrefs({budgetYen:v});drawBars(v)};
+ budWrap.append(budIn);
  const r=el('label','rate','100엔당 원화 (직접 입력) '),input=el('input');
  input.type='number';input.step='0.01';input.min='0.01';input.max='100000';input.value=rate;input.inputMode='decimal';
- const calc=()=>{$('krw').textContent=input.valueAsNumber>0?'약 '+Math.round(total*input.valueAsNumber/100).toLocaleString('ko-KR')+'원':'환율을 입력하세요.'};
+ const calc=()=>{$('krw').textContent=input.valueAsNumber>0?'약 '+Math.round(total*input.valueAsNumber/100).toLocaleString('ko-KR')+'원 (기준: 100엔='+input.valueAsNumber+'원)':'환율을 입력하세요.';drawBars(Math.max(0,Math.round(Number(budIn.value)||0)))};
  input.oninput=calc;input.onchange=()=>{if(input.valueAsNumber>0&&input.checkValidity()){if(!viewer)save({...state,rate:input.valueAsNumber})}else{input.value=rate;calc()}};
- r.append(input);b.append(r);calc();
+ r.append(input);b.append(r,budWrap,budStatus);calc();
  if(!viewer)b.append(action('＋ 지출 기록',()=>form(),true));
  const pbRows=[];let pbDelta=0;
  for(const e of current(state)){

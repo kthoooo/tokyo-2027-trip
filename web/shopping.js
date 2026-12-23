@@ -2,6 +2,7 @@ import {$,panel,element as el,btn,link,action,say,attachSkeleton} from './ui.js'
 import {SHOPPING_CATEGORIES,SHOPPING_ITEMS} from './shopping-data.js';
 import {cleanShopping,expense} from './state.js';
 import {openLightbox} from './gallery.js';
+import {readPrefs,writePrefs} from './v2.js';
 
 const yen=n=>'¥'+Math.round(n).toLocaleString('ko-KR');
 const krw=(n,rate)=>rate>0?'약 '+Math.round(n*rate/100).toLocaleString('ko-KR')+'원':'';
@@ -100,6 +101,8 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
   let activeCat='전체';
   let query='';
   let unboughtOnly=false;
+  let viewMode=readPrefs().storeMode?'grid':'list';
+  let storeMode=!!readPrefs().storeMode;
 
   function patchShopping(mutator){
     const s=getState();
@@ -247,6 +250,22 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
     sum.append(sumBtns);
     b.append(sum);
 
+    // F08 & F37: Grid/List + Store Mode toggles
+    const modeBar=el('div','shop-mode-bar');
+    modeBar.append(
+      btn(viewMode==='grid'?'리스트 보기':'2열 그리드','filter'+(viewMode==='grid'?' active':''),()=>{
+        viewMode=viewMode==='grid'?'list':'grid';
+        render();
+      }),
+      btn(storeMode?'매장 모드 종료':'매장 모드','filter'+(storeMode?' active':''),()=>{
+        storeMode=!storeMode;
+        writePrefs({storeMode});
+        if(storeMode){unboughtOnly=true;viewMode='grid';}
+        render();
+      })
+    );
+    b.append(modeBar);
+
     // Search + Unbought toggle
     const ctrl=el('div','shop-controls');
     const search=el('input','shop-search');
@@ -269,7 +288,7 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
     b.append(cats);
 
     // List container (live-updated on search input without losing focus!)
-    const listWrap=el('div','shop-list');
+    const listWrap=el('div','shop-list'+(viewMode==='grid'?' is-grid':''));
     b.append(listWrap);
 
     function drawList(){
@@ -451,6 +470,24 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
 
     search.oninput=()=>{query=search.value;drawList()};
     drawList();
+
+    // F37: Sticky bottom total bar in Store Mode (safe-area aware)
+    if(storeMode){
+      const sticky=el('div','shop-store-sticky');
+      const left=el('div');
+      const unboughtCnt=t.totalCount-t.boughtCount;
+      left.append(el('strong','',`결제 예정 ${yen(t.boughtActualTotal)}`),el('small','',` · 남은 ${unboughtCnt}종`));
+      const right=btn('경비 반영','button button-primary',()=>{
+        const cur=getState();
+        const res=syncShoppingExpense(cur);
+        if(res.action==='empty'){say('먼저 구매 완료로 체크하세요.');return;}
+        save(res.next);
+        say(`경비 반영 완료 (${yen(res.yen)})`);
+        render();
+      });
+      sticky.append(left,right);
+      b.append(sticky);
+    }
 
     // Ensure class clears when panel closes
     $('panel').addEventListener('close',()=>$('panel').classList.remove('shopping-panel'),{once:true});

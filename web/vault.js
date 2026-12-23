@@ -245,7 +245,15 @@ export async function openVaultPanel(items,{filterItemId=null,filterCategory='al
     body.append(el('div','empty',linkedItem?'이 일정에 연결된 티켓·증빙이 아직 없습니다. 위 버튼으로 이미지 또는 PDF를 보관하세요.':'보관된 예약 증빙이 없습니다. 항공권·숙소·디즈니씨·조이폴리스·식당 예약 확인서를 이 기기에 안전하게 저장하세요.'));
   }
 
+  // F34: Wallet stacked / list view toggle + clear voucher vs confirmed seat distinction
+  let walletView='list';
+  const vToggle=el('div','vault-view-toggle');
   const list=el('div','vault-list');
+  const bList=btn('전체 목록','filter active',()=>{walletView='list';list.classList.remove('is-stacked');bList.classList.add('active');bStack.classList.remove('active')});
+  const bStack=btn('지갑 카드','filter',()=>{walletView='stack';list.classList.add('is-stacked');bStack.classList.add('active');bList.classList.remove('active')});
+  vToggle.append(bList,bStack);
+  if(shown.length>1)body.append(vToggle);
+  body.append(el('small','dialog-desc','기기 내 전용 보관 · 교환권/구매 내역은 지정석·탑승권 확정이 아니므로 공식 앱/교환처를 함께 확인하세요.'));
   for(const v of shown){
     const card=el('article','vault-card');
     const top=el('div','vault-card-top');
