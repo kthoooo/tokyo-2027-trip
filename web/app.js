@@ -11,6 +11,7 @@ import {openDisneyDashboard,openJoypolisDashboard,openPassPanel} from './feature
 import {openShoppingPanel} from './shopping.js';
 import {SHOPPING_ITEMS} from './shopping-data.js';
 import {readPrefs,writePrefs,readSession,writeSession,resolveDark,tokyoDaypart,DAYPART_META,contextPrimaryAction,dDayDisplay,searchAll} from './v2.js';
+import {V3_CHAPTERS,playCinematicIntro,updateHeroCover,applyDayTheme,initCinematicScroll,observeReveals,runThemeTransition,openJourneyEnding} from './v3.js';
 
 const today=()=>local().slice(0,10),tripDay=()=>TRIP.days.find(d=>d.date===today())?.id;
 const items=()=>effectiveItems(state).filter(e=>e.day===state.tab);
@@ -43,7 +44,10 @@ function store(shared=true){
 function save(next,remember=true){
  if(viewer)return;
  if(remember){history.push(state);if(history.length>25)history.shift()}
- state=next;store();render();
+ state=next;store();if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();
 }
 function undo(){
  if(history.length){save(history.pop(),false);say('이전 상태로 되돌렸습니다.')}
@@ -83,27 +87,21 @@ function clocks(all){
  $('clock').textContent=local().slice(-5);
  $('daysLeft').textContent=dd.value;
  $('daysLabel').textContent=dd.label;
- // F17: Apply Asia/Tokyo 5-band distinct cover photo (lazy-loads ONLY the active band!)
- const dpKey=tokyoDaypart(minute),dp=DAYPART_META[dpKey];
- const cImg=$('coverImg'),cTint=$('coverTint'),cLbl=$('coverDaypartLabel'),cCred=$('coverCreditLink');
- if(cImg){
-  if(cImg.dataset.daypart!==dpKey){
-   cImg.dataset.daypart=dpKey;
-   cImg.style.opacity='0.72';
-   const targetSrc=dp.src;
-   const swap=()=>{cImg.style.opacity='1'};
-   cImg.addEventListener('load',swap,{once:true});
-   cImg.addEventListener('error',()=>{cImg.src='./tokyo-cover.jpg';swap()},{once:true});
-   cImg.src=targetSrc;
-  }
-  cImg.style.filter=dp.filter;
-  cImg.style.objectPosition=dp.pos;
- }
- if(cTint)cTint.style.setProperty('--cover-tint',dp.tint);
- if(cLbl)cLbl.textContent=(sim?'체험 · ':'')+dp.label;
- if(cCred&&dp.credit){cCred.textContent=dp.credit;cCred.href=dp.creditUrl;}
+ // V3: 4-band distinct Tokyo cover with 1.4s dual-layer crossfade
+ updateHeroCover(minute,{isSim:!!sim});
  const pill=$('topTripPill');
  if(pill)pill.textContent=`${dd.value} · DAY ${state.tab} ${TRIP.days[state.tab-1].label}`;
+ const majorAll=all.filter(e=>e.category!=='transport');
+ const doneAll=all.filter(e=>state.done[e.id]);
+ const bookedAll=all.filter(booked);
+ if($('journeyPlacesCount'))$('journeyPlacesCount').textContent=majorAll.length+'곳';
+ if($('journeyDoneSub'))$('journeyDoneSub').textContent=doneAll.length?`${doneAll.length}/${all.length} 일정 완료`:'4일간 방문 예정';
+ if($('journeyBookedSub'))$('journeyBookedSub').textContent=`예약·구매 완료 ${bookedAll.length}건`;
+ if($('journeyHeading')){
+  if(dd.phase==='during')$('journeyHeading').textContent=`DAY ${dd.day},\n도쿄 여행 중.`;
+  else if(dd.phase==='after')$('journeyHeading').textContent='도쿄,\n우리의 겨울이 지나간 자리.';
+  else $('journeyHeading').textContent='도쿄에서의\n네 번의 하루.';
+ }
  const pendCount=all.filter(pending).length;
  $('heroProgress').textContent=pendCount?pendCount+'건 필요':'완료';
  document.body.classList.toggle('travel',!!activeDay);
@@ -119,7 +117,10 @@ function clocks(all){
  // Header kicker + Simulation badge
  const topRow=el('div','live-top-row');
  topRow.append(el('div','live-kicker',(sim?'시뮬레이션 · ':'')+'DAY '+activeDay+' · 도쿄 '+time+' · '+(now?'진행 중':next?'다음 일정':'일정 종료')));
- if(sim)topRow.append(btn('체험 종료','mini-link',()=>{sim=null;simDelay=0;showDone=false;render();window.scrollTo({top:0,behavior:'smooth'})}));
+ if(sim)topRow.append(btn('체험 종료','mini-link',()=>{sim=null;simDelay=0;showDone=false;if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();window.scrollTo({top:0,behavior:'smooth'})}));
  holder.append(topRow);
 
  if(sim){
@@ -462,22 +463,36 @@ function renderHomeChapters(all){
  const wrap=$('homeDays');
  if(!wrap)return;
  wrap.replaceChildren(...TRIP.days.map(d=>{
+  const ch=V3_CHAPTERS[d.id-1];
   const dayItems=all.filter(e=>e.day===d.id);
   const doneCnt=dayItems.filter(e=>state.done[e.id]).length;
-  const b=btn('','chapter-card'+(d.id===state.tab?' active':''),()=>setDay(d.id,true));
-  b.append(
-   el('span','chapter-day','DAY '+d.id+' · '+d.label),
-   el('strong','chapter-title',d.title),
-   el('small','chapter-meta',doneCnt?doneCnt+'/'+dayItems.length+' 완료':dayItems.filter(e=>e.category!=='transport').length+'개 주요 장소')
+  const pct=dayItems.length?Math.round(doneCnt/dayItems.length*100):0;
+  const b=btn('','v3-chapter'+(d.id===state.tab?' active':''),()=>setDay(d.id,true));
+  b.style.setProperty('--ch-accent',ch.accent);
+  const img=el('img');
+  img.src=ch.photo;img.alt=`DAY ${ch.num} ${d.title}`;img.loading='lazy';img.decoding='async';
+  img.style.objectPosition=ch.photoPos;
+  const body=el('div','v3-chapter-content');
+  const bar=el('div','v3-chapter-bar'),barFill=el('i');
+  barFill.style.width=pct+'%';bar.append(barFill);
+  body.append(
+   el('span','v3-chapter-num',`DAY ${ch.num} · ${d.label}`),
+   el('strong','v3-chapter-tagline',ch.tagline),
+   el('span','v3-chapter-route',d.title),
+   bar,
+   el('span','v3-chapter-meta',doneCnt?`${doneCnt}/${dayItems.length} 완료 (${pct}%)`:`${dayItems.filter(e=>e.category!=='transport').length}개 주요 장소`)
   );
+  b.append(img,body);
   return b;
  }));
 }
 
 function render(animateTimeline=false){
- stamp=local();const all=effectiveItems(state),day=TRIP.days[state.tab-1],xs=items(),{now,minute}=clocks(all);
+ stamp=local();applyDayTheme(state.tab);const all=effectiveItems(state),day=TRIP.days[state.tab-1],xs=items(),{now,minute}=clocks(all);
  document.querySelector('.workspace').hidden=!available;
- document.querySelector('.hero').hidden=!available||!!(sim||tripDay());
+ const hideHero=!available||!!(sim||tripDay());
+ document.querySelector('.hero').hidden=hideHero;
+ if($('cineHero'))$('cineHero').hidden=hideHero;
  $('expenses').disabled=!available;
  $('adminEditRow').hidden=!!viewer;
  $('editButton').textContent=edit?'편집 종료':'편집 켜기';
@@ -491,15 +506,17 @@ function render(animateTimeline=false){
  $('flightOutCard').hidden=!fOut;
  if(fOut){
   const [t,end]=fOut.time.split(/[–~-]/);
-  $('flightOutMain').textContent=TRIP.days[fOut.day-1].label.slice(0,5)+' 인천 T1 '+t;
-  $('flightOutSub').textContent='→ 나리타 T3 '+(end||'')+' · '+fOut.title.split('·')[0].trim();
+  $('flightOutMain').textContent=TRIP.days[fOut.day-1].label.slice(0,5)+' '+t;
+  $('flightOutSub').textContent=(end||'10:50')+' (2시간 25분)';
+  if($('flightOutAirline'))$('flightOutAirline').textContent=fOut.title.split('·')[0].trim();
   $('flightOutCard').onclick=()=>openDetail(fOut);
  }
  $('flightInCard').hidden=!fIn;
  if(fIn){
   const [t,end]=fIn.time.split(/[–~-]/);
-  $('flightInMain').textContent=TRIP.days[fIn.day-1].label.slice(0,5)+' 나리타 T1 '+t;
-  $('flightInSub').textContent='→ 인천 T2 '+(end||'')+' · '+fIn.title.split('·')[0].trim();
+  $('flightInMain').textContent=TRIP.days[fIn.day-1].label.slice(0,5)+' '+t;
+  $('flightInSub').textContent=(end||'22:30')+' (2시간 30분)';
+  if($('flightInAirline'))$('flightInAirline').textContent=fIn.title.split('·')[0].replace('귀국편','').trim()||'에어부산';
   $('flightInCard').onclick=()=>openDetail(fIn);
  }
  const hotel=all.find(x=>x.id==='d1-12');
@@ -578,6 +595,7 @@ function render(animateTimeline=false){
  $('confirmedCount').textContent=confirmed.length+'건';
  $('confirmedList').replaceChildren(...confirmed.map(booking));
  renderPrep();
+ observeReveals();
 }
 
 const PREP=[
@@ -651,14 +669,20 @@ $('addButton').onclick=()=>form(null);
 const toggleEditMode=()=>{
  edit=!edit;filter='all';
  if($('toolsDialog').open)$('toolsDialog').close();
- render();
+ if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();
  if(edit){go('plan');say('일정 편집 모드가 켜졌습니다.')}
 };
 $('editButton').onclick=toggleEditMode;
 $('doneEditBtn').onclick=()=>{edit=false;render()};
 $('shiftBtn').onclick=()=>adjust(state,items(),save);
 function startSimulation(day=3,minute=17*60+5){
- sim={day,minute};state.tab=day;simDelay=0;showDone=false;render();window.scrollTo({top:0,behavior:'smooth'});
+ sim={day,minute};state.tab=day;simDelay=0;showDone=false;if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();window.scrollTo({top:0,behavior:'smooth'});
 }
 $('mapBtn').onclick=()=>openMapForDay(state.tab);
 $('desktopMapNav').onclick=()=>openMapForDay(state.tab);
@@ -685,7 +709,7 @@ function applyThemeMode(mode){
  $('theme').innerHTML=dark?sunSvg:moonSvg;
  $('theme').setAttribute('aria-pressed',dark);
  $('theme').setAttribute('aria-label',`화면 테마 전환 (현재: ${mode==='system'?'시스템':mode==='dark'?'다크':'라이트'})`);
- document.querySelector('meta[name=theme-color]').content=dark?'#121316':'#F8F7F4';
+ document.querySelector('meta[name=theme-color]').content=dark?'#090A0D':'#F8F8F6';
  document.querySelectorAll('.theme-mode-btn').forEach(b=>{
   b.classList.toggle('active',b.dataset.themeMode===prefs.themeMode);
   b.setAttribute('aria-pressed',String(b.dataset.themeMode===prefs.themeMode));
@@ -696,12 +720,12 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{
  if(prefs.themeMode==='system')applyThemeMode('system');
 });
 document.querySelectorAll('.theme-mode-btn').forEach(b=>{
- b.onclick=()=>applyThemeMode(b.dataset.themeMode);
+ b.onclick=()=>runThemeTransition(b,()=>applyThemeMode(b.dataset.themeMode));
 });
 $('theme').onclick=()=>{
  const order=['system','light','dark'];
  const next=order[(order.indexOf(prefs.themeMode)+1)%3];
- applyThemeMode(next);
+ runThemeTransition($('theme'),()=>applyThemeMode(next));
  say(`테마: ${next==='system'?'시스템 설정':next==='dark'?'다크 모드':'라이트 모드'}`);
 };
 // F27: Density bar preserving anchor item vertical position
@@ -710,7 +734,10 @@ document.querySelectorAll('.density-btn').forEach(b=>{
   const anchor=[...document.querySelectorAll('#timeline .timeline-row')].find(r=>r.getBoundingClientRect().top>=60);
   const oldTop=anchor?.getBoundingClientRect().top??null;
   prefs=writePrefs({density:b.dataset.density});
-  render();
+  if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();
   if(anchor&&oldTop!==null){
    const refreshed=$(anchor.id);
    if(refreshed)window.scrollTo({top:window.scrollY+refreshed.getBoundingClientRect().top-oldTop,behavior:'auto'});
@@ -726,6 +753,8 @@ function tools(){
  function add(t,fn){controls.append(action(t,()=>{menu.close();fn()}))}
  controls.replaceChildren();
  add('통합 검색 (Ctrl+K)',openCommandPalette);
+ add('인트로 다시 감상',()=>playCinematicIntro({force:true}));
+ add('여행 엔딩 기록 보기',()=>openJourneyEnding(state,effectiveItems(state)));
  add('예약 · 티켓 보관함',()=>openVaultPanel(effectiveItems(state)));
  add('디즈니씨 전용 보드',()=>openDisneyDashboard(state,save,{viewer,sim}));
  add('조이폴리스 전용 보드',()=>openJoypolisDashboard(state,save,{viewer,sim}));
@@ -863,8 +892,13 @@ function openCommandPalette(){
  ];
 
  let shown=[],activeIdx=0;
+ const RECENT_KEY='tokyo-v3-recent';
+ const getRecent=()=>{try{const r=JSON.parse(sessionStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(r)?r.slice(0,4):[]}catch{return []}};
+ const pushRecent=q=>{if(!q)return;try{const next=[q,...getRecent().filter(x=>x!==q)].slice(0,4);sessionStorage.setItem(RECENT_KEY,JSON.stringify(next))}catch{}};
  const runItem=it=>{
+  if(input.value.trim())pushRecent(input.value.trim());
   dlg.close();
+  if(it.type==='recent'){openCommandPalette();const inp=$('cmdDialog')?.querySelector('.cmd-input');if(inp){inp.value=it.q;inp.dispatchEvent(new Event('input'));}return}
   if(it.type==='cmd'){it.run();return}
   if(it.type==='item'){
    const prevFilter=filter;
@@ -878,26 +912,37 @@ function openCommandPalette(){
  };
  const drawList=()=>{
   const q=input.value.trim();
-  shown=q?searchAll(q,{items:effectiveItems(state),details:state.details,shoppingItems:SHOPPING_ITEMS}):quickCmds;
+  const raw=q?searchAll(q,{items:effectiveItems(state),details:state.details,shoppingItems:SHOPPING_ITEMS}):[...getRecent().map(rq=>({type:'recent',q:rq,title:rq,meta:'최근 검색어'})),...quickCmds];
+  shown=[];
   activeIdx=0;
   listEl.replaceChildren();
-  if(!shown.length){
+  if(!raw.length){
    listEl.append(el('div','empty','일치하는 일정·메뉴·상품이 없습니다.'));
    return;
   }
-  shown.forEach((it,idx)=>{
-   const b=el('button','cmd-item'+(idx===activeIdx?' is-active':''));
+  const groupTitle={recent:'최근 검색어',item:'일정 · 장소 · 메뉴',shopping:'쇼핑 상품',cmd:'빠른 명령'};
+  let lastType='';
+  for(const it of raw){
+   if(it.type!==lastType){
+    lastType=it.type;
+    listEl.append(el('div','cmd-sec-label',groupTitle[it.type]||'결과'));
+   }
+   const idx=shown.length;
+   shown.push(it);
+   const b=el('button','cmd-item'+(idx===0?' is-active':''));
    b.type='button';
+   b.dataset.idx=String(idx);
    b.append(el('strong','',it.title),el('small','',it.meta));
    b.onclick=()=>runItem(it);
    listEl.append(b);
-  });
+  }
  };
  input.oninput=drawList;
  input.onkeydown=ev=>{
   if(ev.isComposing||ev.keyCode===229)return; // IME safe!
-  if(ev.key==='ArrowDown'){ev.preventDefault();activeIdx=Math.min(shown.length-1,activeIdx+1);[...listEl.children].forEach((n,i)=>n.classList.toggle('is-active',i===activeIdx));listEl.children[activeIdx]?.scrollIntoView({block:'nearest'})}
-  else if(ev.key==='ArrowUp'){ev.preventDefault();activeIdx=Math.max(0,activeIdx-1);[...listEl.children].forEach((n,i)=>n.classList.toggle('is-active',i===activeIdx));listEl.children[activeIdx]?.scrollIntoView({block:'nearest'})}
+  const btns=[...listEl.querySelectorAll('.cmd-item')];
+  if(ev.key==='ArrowDown'){ev.preventDefault();activeIdx=Math.min(shown.length-1,activeIdx+1);btns.forEach((n,i)=>n.classList.toggle('is-active',i===activeIdx));btns[activeIdx]?.scrollIntoView({block:'nearest'})}
+  else if(ev.key==='ArrowUp'){ev.preventDefault();activeIdx=Math.max(0,activeIdx-1);btns.forEach((n,i)=>n.classList.toggle('is-active',i===activeIdx));btns[activeIdx]?.scrollIntoView({block:'nearest'})}
   else if(ev.key==='Enter'&&shown[activeIdx]){ev.preventDefault();runItem(shown[activeIdx])}
  };
  dlg.onclick=ev=>{if(ev.target===dlg)dlg.close()};
@@ -973,7 +1018,10 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{
  }
 }));
 
+if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
 render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();
 sync=sharing(()=>state,data=>{
  if(data){state={...data,tab:state.tab,prep:state.prep};available=true;history=[];store(false)}
  else{available=false;state=empty()}
@@ -981,7 +1029,10 @@ sync=sharing(()=>state,data=>{
 });
 function refresh(){
  if(stamp.slice(0,10)!==today()){state.tab=tripDay()||state.tab;showPast=false}
- if(stamp!==local())render();
+ if(stamp!==local())if($('scrollExploreBtn'))$('scrollExploreBtn').onclick=()=>go('journeySummary');
+render();
+playCinematicIntro({isTraveling:!!tripDay()});
+initCinematicScroll();
 }
 setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
 forecast();setInterval(()=>{if(!document.hidden)forecast()},1800000);

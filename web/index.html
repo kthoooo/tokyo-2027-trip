@@ -24,12 +24,20 @@
         var dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark',dark);
         var tc=document.querySelector('meta[name=theme-color]');
-        if(tc)tc.content=dark?'#121316':'#F8F7F4';
+        if(tc)tc.content=dark?'#090A0D':'#F8F8F6';
+        // V3 first-paint deep black navy when fresh session cinematic intro will run
+        var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen=false;try{seen=sessionStorage.getItem('tokyo-v3-intro-seen')==='1'}catch(e){}
+        if(!reduced&&!seen&&(!location.hash||location.hash==='#home')){
+          document.documentElement.classList.add('v3-intro-playing');
+        }else{
+          document.documentElement.classList.add('v3-intro-done');
+        }
       }catch(e){}
-      var expected='tokyo-v2-20261219-a';
+      var expected='tokyo-v3-20261223-c';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
-        var stale=keys.filter(function(k){return k.indexOf('tokyo-v2-')===0&&k!==expected});
+        var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0)&&k!==expected});
         if(!stale.length)return;
         Promise.all(stale.map(function(k){return caches.delete(k)})).then(function(){
           if('serviceWorker' in navigator){
@@ -44,6 +52,7 @@
     })();
   </script>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./v3.css">
 </head>
 <body>
   <header class="topbar">
@@ -75,81 +84,141 @@
     </div>
   </header>
 
+  <section class="cine-hero" id="cineHero" aria-label="도쿄 2027 시네마틱 메인">
+    <div class="cine-bg-stage" aria-hidden="true">
+      <img id="coverImg" class="cine-bg-img" src="./tokyo-cover.jpg" alt="도쿄 스카이라인" width="1280" height="720" fetchpriority="high" decoding="async">
+      <img id="coverImgNext" class="cine-bg-img" alt="" width="1280" height="720" decoding="async">
+      <div class="cine-reveal-curtain"></div>
+    </div>
+    <div class="cine-scrim" aria-hidden="true"></div>
+    <div class="cine-bottom-fade" aria-hidden="true"></div>
+    <span class="cine-daypart-chip" id="coverDaypartLabel" aria-label="도쿄 시간대">낮의 도쿄</span>
+    <div class="cine-fg">
+      <div class="cine-eyebrow">TOKYO 2027</div>
+      <h1 class="cine-title">도쿄<span class="cine-dot">.</span></h1>
+      <p class="cine-sub">겨울의 기록</p>
+      <div class="cine-dates">
+        <span>2027.01.25 — 01.28</span>
+        <span aria-hidden="true">·</span>
+        <span>3박 4일</span>
+        <span class="cine-dday-pill"><strong id="daysLeft">4일</strong> <span id="daysLabel">출발까지</span></span>
+      </div>
+    </div>
+    <button type="button" class="cine-scroll-cue" id="scrollExploreBtn" aria-label="여정 살펴보기로 이동">
+      <span>여정 살펴보기</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </section>
+
   <main class="shell" id="home">
     <div id="notice" class="notice-bar" hidden></div>
     <section id="now" class="live-banner" hidden></section>
 
-    <section class="hero" aria-label="여행 개요">
-      <div class="masthead">
-        <div class="masthead-overline">
-          <span class="seal-dot" aria-hidden="true"></span>
-          <strong id="daysLeft">4일</strong>
-          <span id="daysLabel">여행 기간</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span>2027. 01. 25 — 01. 28</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span>3박 4일</span>
-        </div>
-        <h1 class="masthead-title">도쿄, 겨울의 기록.</h1>
-        <p class="masthead-sub">신바시 · 츠키지 · 신주쿠 · 시부야 · 디즈니씨 · 아키하바라</p>
-      </div>
-
-      <figure class="cover-frame" id="coverFrame">
-        <img id="coverImg" src="./tokyo-cover.jpg" alt="도쿄 스카이라인" width="1280" height="720" fetchpriority="high" decoding="async">
-        <div class="cover-daypart-tint" id="coverTint" aria-hidden="true"></div>
-        <span class="cover-daypart-label" id="coverDaypartLabel" aria-label="도쿄 시간대">낮</span>
-        <figcaption class="cover-caption">
-          <div class="cover-stat">
-            <span>도쿄 시각</span>
-            <strong id="clock">--:--</strong>
+    <section class="hero" aria-label="여행 요약 및 핵심 정보">
+      <div class="v3-journey" id="journeySummary" data-reveal>
+        <div class="v3-journey-head">
+          <div>
+            <span class="v3-kicker" id="journeyKicker">YOUR JOURNEY</span>
+            <h2 class="v3-journey-title" id="journeyHeading">도쿄에서의&#10;네 번의 하루.</h2>
           </div>
-          <div class="cover-stat">
+          <div class="v3-journey-meta">
+            <button id="simOpenBtn" class="button button-primary" type="button">실시간 체험</button>
+            <button id="offline" class="button button-quiet" type="button">오프라인 확인 중</button>
+          </div>
+        </div>
+        <div class="v3-metrics" aria-label="여행 핵심 수치">
+          <div class="v3-metric">
+            <span>여행 기간</span>
+            <strong>3박 4일</strong>
+            <small>2027.01.25 — 01.28</small>
+          </div>
+          <div class="v3-metric">
+            <span>주요 방문 장소</span>
+            <strong id="journeyPlacesCount">—</strong>
+            <small id="journeyDoneSub">완료 기록 집계</small>
+          </div>
+          <div class="v3-metric">
             <span>예약 확인</span>
             <strong id="heroProgress">0건</strong>
+            <small id="journeyBookedSub">확정 현황</small>
           </div>
-          <button id="simOpenBtn" class="cover-offline" type="button">실시간 체험</button>
-          <button id="offline" class="cover-offline" type="button">오프라인 확인 중</button>
-        </figcaption>
-      </figure>
-
-      <div class="concierge-ledger" aria-label="항공 및 숙소 요약">
-        <button type="button" class="ledger-cell v2-flight-card" id="flightOutCard">
-          <span class="ledger-kicker">출국편 · 예정 스케줄</span>
-          <div class="v2-flight-route">
-            <span class="v2-iata">ICN</span>
-            <span class="v2-flight-line" aria-hidden="true"></span>
-            <span class="v2-iata">NRT</span>
+          <div class="v3-metric">
+            <span>도쿄 현지 시각</span>
+            <strong id="clock">--:--</strong>
+            <small>Asia/Tokyo (JST)</small>
           </div>
-          <div class="v2-flight-meta">
-            <strong id="flightOutMain">01.25 인천 T1 08:25</strong>
-            <span id="flightOutSub">→ 나리타 T3 10:50 · 제주항공</span>
-          </div>
-          <small class="v2-flight-disclaimer">탑승권 아님 · 실제 발권 정보는 티켓 보관함 확인</small>
-        </button>
-        <button type="button" class="ledger-cell v2-flight-card" id="flightInCard">
-          <span class="ledger-kicker">귀국편 · 예정 스케줄</span>
-          <div class="v2-flight-route">
-            <span class="v2-iata">NRT</span>
-            <span class="v2-flight-line" aria-hidden="true"></span>
-            <span class="v2-iata">ICN</span>
-          </div>
-          <div class="v2-flight-meta">
-            <strong id="flightInMain">01.28 나리타 T1 20:00</strong>
-            <span id="flightInSub">→ 인천 T2 22:30 · 에어부산</span>
-          </div>
-          <small class="v2-flight-disclaimer">체크인·수하물 마감 19:10 · 탑승권 아님</small>
-        </button>
-        <div class="ledger-cell hotel-strip">
-          <div class="hotel-cell-main" id="hotelOpenBtn" role="button" tabindex="0">
-            <span class="ledger-kicker">베이스캠프 숙소 · 3박</span>
-            <strong id="hotelName">란도르 레지던스 도쿄 그랜드</strong>
-            <small>히가시닛포리 · 주방·세탁기 구비</small>
-          </div>
-          <a id="hotelMapLink" class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Randor+Residence+Tokyo+Grand" target="_blank" rel="noopener noreferrer">지도 ↗</a>
         </div>
       </div>
 
-      <div class="chapter-strip" id="homeDays" aria-label="일차별 바로가기"></div>
+      <div class="v3-travel-cards" aria-label="항공편 및 숙소 정보">
+        <button type="button" class="v3-pass" id="flightOutCard" data-reveal>
+          <div class="v3-pass-top">
+            <span>OUTBOUND · 출국편</span>
+            <span class="v3-pass-airline" id="flightOutAirline">제주항공</span>
+          </div>
+          <div class="v3-pass-route">
+            <span class="v3-pass-iata">ICN</span>
+            <span class="v3-pass-track" aria-hidden="true">
+              <svg class="v3-plane-svg" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
+            </span>
+            <span class="v3-pass-iata">NRT</span>
+          </div>
+          <div class="v3-pass-grid">
+            <div><span>출발 · 인천 T1</span><strong id="flightOutMain">01.25 08:25</strong></div>
+            <div><span>도착 · 나리타 T3</span><strong id="flightOutSub">10:50 (2시간 25분)</strong></div>
+          </div>
+          <div class="v3-pass-foot">
+            <span>예정 스케줄 · 탑승권 아님</span>
+            <span>상세 보기 ›</span>
+          </div>
+        </button>
+
+        <button type="button" class="v3-pass" id="flightInCard" data-reveal>
+          <div class="v3-pass-top">
+            <span>RETURN · 귀국편</span>
+            <span class="v3-pass-airline" id="flightInAirline">에어부산</span>
+          </div>
+          <div class="v3-pass-route">
+            <span class="v3-pass-iata">NRT</span>
+            <span class="v3-pass-track" aria-hidden="true">
+              <svg class="v3-plane-svg" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
+            </span>
+            <span class="v3-pass-iata">ICN</span>
+          </div>
+          <div class="v3-pass-grid">
+            <div><span>출발 · 나리타 T1</span><strong id="flightInMain">01.28 20:00</strong></div>
+            <div><span>도착 · 인천 T2</span><strong id="flightInSub">22:30 (2시간 30분)</strong></div>
+          </div>
+          <div class="v3-pass-foot">
+            <span>체크인 마감 19:10 · 탑승권 아님</span>
+            <span>상세 보기 ›</span>
+          </div>
+        </button>
+
+        <div class="v3-hotel-card hotel-strip" data-reveal>
+          <img class="v3-hotel-bg" src="./media/afed07619797.webp" alt="우구이스다니역 인근 숙소 접근 구역" loading="lazy" decoding="async">
+          <div class="v3-hotel-scrim" aria-hidden="true"></div>
+          <div class="v3-hotel-body">
+            <span>BASECAMP · 3 NIGHTS · CHECK-IN 15:00</span>
+            <strong id="hotelName">란도르 레지던스 도쿄 그랜드</strong>
+            <small>히가시닛포리 · 주방·세탁기 완비 · 체크아웃 10:00</small>
+            <div class="v3-hotel-actions">
+              <button type="button" class="v3-hotel-btn" id="hotelOpenBtn">숙소 상세 가이드</button>
+              <a id="hotelMapLink" class="v3-hotel-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Randor+Residence+Tokyo+Grand" target="_blank" rel="noopener noreferrer">지도 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="v3-chapters-sec" data-reveal>
+        <div class="v3-chapters-head">
+          <div>
+            <span class="v3-kicker">CHAPTERS</span>
+            <h2>네 개의 하루</h2>
+          </div>
+        </div>
+        <div class="chapter-strip" id="homeDays" aria-label="일차별 여행 챕터"></div>
+      </div>
     </section>
 
     <div class="workspace">

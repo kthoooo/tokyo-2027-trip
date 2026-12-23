@@ -268,6 +268,14 @@ export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
   const doneGoals=targetRows.filter(r=>r.data.done).length;
   const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
 
+  // V3: Ocean editorial header for DisneySea
+  const hero=el('div','v3-board-hero');
+  const hImg=el('img');hImg.src='./disney/soaring.webp';hImg.alt='도쿄 디즈니씨';hImg.loading='lazy';
+  const hBody=el('div','v3-board-hero-body');
+  hBody.append(el('span','','DAY 03 · TOKYO DISNEYSEA'),el('strong','','바다와 모험의 하루'),el('p','',`목표 달성 ${doneGoals}/${targetRows.length} · 17:00 퇴장 준비 → 18:30 이치반테이`));
+  hero.append(hImg,hBody);
+  body.append(hero);
+
   // Exit & Dinner Reservation Alert Banner (17:00 exit prep / 18:30 Ichibantei)
   const alertBox=el('div','disney-alert'+(isDay3Now&&minute>=17*60?' is-urgent':''));
   if(isDay3Now&&minute>=17*60+20){
@@ -555,6 +563,14 @@ export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
   const closedRows=allRows.filter(r=>r.data.closed);
   const doneGoals=targetRows.filter(r=>r.data.done).length;
   const pct=targetRows.length?Math.round(doneGoals/targetRows.length*100):0;
+
+  // V3: Deep Arcade Navy header for Joypolis
+  const jpHero=el('div','v3-board-hero is-joypolis');
+  const jpImg=el('img');jpImg.src='./media/bfee8f5e5f8c.webp';jpImg.alt='도쿄 조이폴리스';jpImg.loading='lazy';
+  const jpBody=el('div','v3-board-hero-body');
+  jpBody.append(el('span','','DAY 01 · ODAIBA INDOOR ARCADE'),el('strong','','도쿄 조이폴리스'),el('p','','14:40–18:30 (3시간 50분) · 패스포트 자유이용 · 1F/2F/3F 17개 어트랙션'));
+  jpHero.append(jpImg,jpBody);
+  body.append(jpHero);
 
   // Exit checkpoint for 18:30 departure -> 19:30 Uotami Nippori (1st round)
   const alertBox=el('div','disney-alert'+(isDay1Now&&minute>=18*60+20?' is-urgent':''));

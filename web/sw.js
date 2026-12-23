@@ -1,8 +1,8 @@
-const cacheKey='tokyo-v2-20261223-v2';
+const cacheKey='tokyo-v3-20261223-c';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
 const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle','fortress','bigcity','sindbad','rapunzel','caravan','turtletalk'].map(x=>'./disney/'+x+'.webp');
-const files=['./','./index.html','./style.css','./itinerary.js','./details-data.js','./disney-data.js','./joypolis-data.js','./shopping-data.js','./shopping.js','./state.js','./v2.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
+const files=['./','./index.html','./style.css','./v3.css','./itinerary.js','./details-data.js','./disney-data.js','./joypolis-data.js','./shopping-data.js','./shopping.js','./state.js','./v2.js','./v3.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 
 async function trimCache(name,limit){
@@ -20,7 +20,7 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  }));await self.skipWaiting();
 })()));
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
- for(const k of await caches.keys())if(k.startsWith('tokyo-v2-')&&k!==cacheKey)await caches.delete(k);
+ for(const k of await caches.keys())if((k.startsWith('tokyo-v2-')||k.startsWith('tokyo-v3-'))&&k!==cacheKey)await caches.delete(k);
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',ev=>{
