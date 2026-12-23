@@ -136,19 +136,19 @@ export function playCinematicIntro({force=false,isTraveling=false}={}){
 // Smooth 1.4s dual-layer crossfade between time-band covers (never flashes black!)
 export function updateHeroCover(_minute,{isSim=false}={}){
   const isDark=typeof document!=='undefined'&&document.documentElement.classList.contains('dark');
-  const isMobile=typeof window!=='undefined'&&window.innerWidth<=760;
+  const isPortrait=typeof window!=='undefined'&&window.innerWidth<=760&&window.innerHeight>window.innerWidth;
   const imgDay=$('coverImgDay'),imgNight=$('coverImgNight');
   const lbl=$('coverDaypartLabel'),cred=$('coverCreditLink');
-  if(imgDay)imgDay.style.objectPosition=isMobile?'36% 44%':'50% 42%';
-  if(imgNight)imgNight.style.objectPosition=isMobile?'41% 44%':'50% 42%';
+  if(imgDay)imgDay.style.objectPosition=isPortrait?'50% 24%':'50% 34%';
+  if(imgNight)imgNight.style.objectPosition=isPortrait?'50% 24%':'50% 44%';
   if(lbl)lbl.textContent=(isSim?'체험 · ':'')+(isDark?'도쿄 야경':'맑은 도쿄');
   if(cred){
     if(isDark){
       cred.textContent='David Kernan · Tokyo Tower Night (CC BY 4.0)';
       cred.href='https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg';
     }else{
-      cred.textContent='David Kernan · Minato City Day (CC BY 4.0)';
-      cred.href='https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg';
+      cred.textContent='Daniel L. Lu (dllu) · Tokyo Tower (CC BY-SA 4.0)';
+      cred.href='https://commons.wikimedia.org/wiki/File:Tokyo_Tower_as_seen_from_Mori_Tower.jpg';
     }
   }
   return isDark?V3_COVERS.night:V3_COVERS.day;

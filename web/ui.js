@@ -47,13 +47,22 @@ const APP_VIEWS=[['disney','디즈니씨'],['joypolis','조이폴리스'],['expe
 let activeApp=null,savedAppReturnY=0,appSwitchCb=null;
 export function setAppSwitchHandler(fn){appSwitchCb=fn;}
 export function currentAppView(){return activeApp;}
-export function closeAppView({fromPop=false,restoreScroll=true}={}){
+export function closeAppView({fromPop=false,restoreScroll=true,goToPlan=false}={}){
  const view=$('appView');
  if(!view||view.hidden)return;
  const toast=$('toast');if(toast&&view.contains(toast))document.body.append(toast);
  view.hidden=true;
  activeApp=null;
  document.documentElement.classList.remove('v44-in-app');
+ if(goToPlan){
+  history.replaceState(null,'','#plan');
+  requestAnimationFrame(()=>{
+   const plan=$('plan');
+   if(plan)plan.scrollIntoView({block:'start',behavior:'auto'});
+   else window.scrollTo({top:0,behavior:'auto'});
+  });
+  return;
+ }
  if(!fromPop&&APP_VIEWS.some(([k])=>location.hash==='#'+k)){
   history.replaceState(null,'','#plan');
  }
@@ -67,7 +76,8 @@ export function appHost(viewKey,title,html=''){
  const toast=$('toast');if(toast&&($('panel')?.contains(toast)||view.contains(toast)))document.body.append(toast);
  if($('panel')?.open)$('panel').close();
  if($('detailDialog')?.open)$('detailDialog').close();
- if(!activeApp)savedAppReturnY=window.scrollY;
+ const wasInApp=activeApp!==null;
+ if(!wasInApp)savedAppReturnY=window.scrollY;
  const changed=activeApp!==viewKey;
  activeApp=viewKey;
  view.dataset.app=viewKey;
@@ -80,12 +90,17 @@ export function appHost(viewKey,title,html=''){
   }));
  }
  const back=$('appBackBtn');
- if(back)back.onclick=()=>closeAppView();
+ if(back)back.onclick=()=>closeAppView({goToPlan:true});
+ body.className='v44-app-body';
  body.innerHTML=html;
  view.hidden=false;
  document.documentElement.classList.add('v44-in-app');
  if(location.hash!=='#'+viewKey){
-  history.pushState({v44App:viewKey},'','#'+viewKey);
+  if(wasInApp){
+   history.replaceState({v44App:viewKey},'','#'+viewKey);
+  }else{
+   history.pushState({v44App:viewKey},'','#'+viewKey);
+  }
  }
  if(changed)window.scrollTo({top:0,behavior:'auto'});
  return body;

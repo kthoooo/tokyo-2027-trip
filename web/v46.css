@@ -1,0 +1,329 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.6 HERO ULTRA-CLARITY, SEAMLESS LIGHT DISSOLVE & DIRECT NAV
+   - Native-sharp 7K->5K/4K/QHD/1080p Day & Night heroes + dedicated 9:16 mobile crops
+   - ZERO white fog veil over Tokyo Tower; ZERO dark bottom band in Light Mode
+   - Smooth 7-stop eased bottom dissolve to opaque #FAF9F6 (Light) / #0B1320 (Dark)
+   - Crisp right-sky editorial placement on Light desktop (tower 100% unobstructed)
+   - Light-mode ivory intro curtain (no dark flash); releases will-change after intro
+   ========================================================================== */
+
+/* 1. Native-Pixel Rendering & Dedicated <picture> Layers */
+.cine-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  height: 100svh;
+  max-height: 1080px;
+  overflow: hidden;
+  display: flex !important;
+  isolation: isolate;
+}
+:root:not(.dark) .cine-hero,
+:root:not(.dark) .cine-bg-stage {
+  background: #FAF9F6 !important;
+}
+:root.dark .cine-hero,
+:root.dark .cine-bg-stage {
+  background: #0B1320 !important;
+}
+
+.cine-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  transition: opacity 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cine-picture.cine-layer-day { z-index: 2; }
+.cine-picture.cine-layer-night { z-index: 1; }
+:root:not(.dark) .cine-picture.cine-layer-day { opacity: 1 !important; z-index: 2; }
+:root:not(.dark) .cine-picture.cine-layer-night { opacity: 0 !important; z-index: 1; }
+:root.dark .cine-picture.cine-layer-day { opacity: 0 !important; z-index: 1; }
+:root.dark .cine-picture.cine-layer-night { opacity: 1 !important; z-index: 2; }
+
+/* Override legacy img-level opacity/filter/transition rules */
+.cine-picture .cine-bg-img,
+.cine-picture .cine-bg-img.cine-layer-day,
+.cine-picture .cine-bg-img.cine-layer-night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none;
+  transition: none !important;
+}
+
+/* Release GPU texture cache hints once intro settles so pixels stay razor-sharp */
+html.v3-intro-done .cine-bg-stage,
+html.v3-intro-done .cine-bg-img,
+html.v3-intro-done .cine-picture {
+  will-change: auto !important;
+}
+html.v3-intro-done .cine-bg-img {
+  transform: none !important;
+}
+/* Parallax applies gently only during active scroll, avoiding idle resampling */
+.cine-bg-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  transform: translate3d(0, calc(var(--hero-p, 0) * 10vh), 0);
+}
+
+/* 2. Light Mode First-Entry Intro Curtain (Warm Ivory — NO dark flash!) */
+:root:not(.dark).v3-intro-playing,
+:root:not(.dark).v3-intro-playing body {
+  background: #FAF9F6 !important;
+}
+:root:not(.dark).v3-intro-playing .cine-reveal-curtain {
+  background: linear-gradient(
+    to top,
+    rgba(250, 249, 246, 0) 0%,
+    rgba(250, 249, 246, 0.90) 55%,
+    #FAF9F6 100%
+  ) !important;
+}
+:root.dark.v3-intro-playing,
+:root.dark.v3-intro-playing body {
+  background: #0B1320 !important;
+}
+
+/* 3. Light Mode Desktop: Right-Sky Editorial Typography & ZERO Tower Fog */
+:root:not(.dark) .cine-hero {
+  align-items: center !important;
+  justify-content: flex-end !important;
+}
+:root:not(.dark) .cine-scrim {
+  /* Completely clear over left/center Tokyo Tower; subtle airy lift ONLY on top-bar & far right sky */
+  background:
+    linear-gradient(180deg, rgba(250, 249, 246, 0.44) 0%, rgba(250, 249, 246, 0) 15%),
+    linear-gradient(to left, rgba(244, 247, 251, 0.34) 0%, rgba(244, 247, 251, 0.10) 28%, rgba(244, 247, 251, 0) 48%) !important;
+}
+:root:not(.dark) .cine-bottom-fade {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: -2px !important;
+  height: clamp(140px, 22vh, 240px) !important;
+  z-index: 3 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 249, 246, 0) 0%,
+    rgba(250, 249, 246, 0.08) 18%,
+    rgba(250, 249, 246, 0.24) 38%,
+    rgba(250, 249, 246, 0.50) 62%,
+    rgba(250, 249, 246, 0.78) 82%,
+    rgba(250, 249, 246, 0.94) 94%,
+    #FAF9F6 100%
+  ) !important;
+}
+:root:not(.dark) .cine-fg {
+  text-align: right !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 1320px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(28px, 6vw, 84px) clamp(120px, 18vh, 210px) !important;
+  transform: translate3d(0, calc(var(--hero-p, 0) * -8vh), 0) !important;
+}
+:root:not(.dark) .cine-fg .cine-eyebrow {
+  color: #1F538A !important;
+  font-weight: 600 !important;
+}
+:root:not(.dark) .cine-fg .cine-title {
+  color: #0E1726 !important;
+  text-shadow: 0 2px 22px rgba(255, 255, 255, 0.72) !important;
+}
+:root:not(.dark) .cine-fg .cine-sub {
+  color: #1D2B3E !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.80) !important;
+}
+:root:not(.dark) .cine-fg .cine-dates {
+  color: #1D2B3E !important;
+  border-top-color: rgba(14, 23, 38, 0.22) !important;
+  justify-content: flex-end;
+}
+:root:not(.dark) .cine-fg .cine-dday-pill {
+  color: #0E1726 !important;
+}
+:root:not(.dark) .cine-fg .cine-dday-pill strong {
+  color: #B9322B !important;
+}
+:root:not(.dark) .cine-daypart-chip {
+  color: rgba(14, 23, 38, 0.72) !important;
+  top: max(74px, env(safe-area-inset-top) + 64px) !important;
+  left: clamp(24px, 4vw, 48px) !important;
+  right: auto !important;
+}
+/* Crisp dark charcoal scroll cue over luminous ivory dissolve */
+:root:not(.dark) .cine-scroll-cue {
+  color: #1A2230 !important;
+  text-shadow: none !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: max(22px, env(safe-area-inset-bottom) + 18px) !important;
+  z-index: 5 !important;
+}
+:root:not(.dark) .topbar.is-over-hero {
+  background: linear-gradient(to bottom, rgba(250, 249, 246, 0.72) 0%, rgba(250, 249, 246, 0.16) 68%, rgba(250, 249, 246, 0) 100%) !important;
+}
+
+/* 4. Dark Mode: Pure Midnight Navy Dissolve & Unobstructed Glowing Center Tower */
+:root.dark .cine-hero {
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+:root.dark .cine-scrim {
+  background:
+    linear-gradient(96deg, rgba(11, 19, 32, 0.62) 0%, rgba(11, 19, 32, 0.20) 36%, rgba(11, 19, 32, 0) 58%),
+    linear-gradient(180deg, rgba(11, 19, 32, 0.42) 0%, rgba(11, 19, 32, 0) 22%) !important;
+}
+:root.dark .cine-bottom-fade {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: -2px !important;
+  height: clamp(140px, 22vh, 240px) !important;
+  z-index: 3 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 19, 32, 0) 0%,
+    rgba(11, 19, 32, 0.10) 18%,
+    rgba(11, 19, 32, 0.28) 38%,
+    rgba(11, 19, 32, 0.56) 62%,
+    rgba(11, 19, 32, 0.82) 82%,
+    rgba(11, 19, 32, 0.95) 94%,
+    #0B1320 100%
+  ) !important;
+}
+:root.dark .cine-scroll-cue {
+  color: rgba(247, 245, 240, 0.88) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: max(22px, env(safe-area-inset-bottom) + 18px) !important;
+  z-index: 5 !important;
+}
+
+/* 5. Mobile Portrait Framing (9:16 native crops — tower centered, ZERO fog over spire!) */
+@media (max-width: 760px) {
+  .cine-hero {
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+    max-height: none;
+  }
+  .cine-picture .cine-bg-img {
+    object-position: 50% 24% !important;
+  }
+  :root:not(.dark) .cine-scrim {
+    background:
+      linear-gradient(180deg, rgba(250, 249, 246, 0.42) 0%, rgba(250, 249, 246, 0) 16%) !important;
+  }
+  :root:not(.dark) .cine-bottom-fade {
+    height: clamp(240px, 38vh, 360px) !important;
+    background: linear-gradient(
+      to bottom,
+      rgba(250, 249, 246, 0) 0%,
+      rgba(250, 249, 246, 0.14) 16%,
+      rgba(250, 249, 246, 0.48) 38%,
+      rgba(250, 249, 246, 0.84) 62%,
+      rgba(250, 249, 246, 0.96) 80%,
+      #FAF9F6 100%
+    ) !important;
+  }
+  :root:not(.dark) .cine-fg {
+    text-align: left !important;
+    align-items: flex-start !important;
+    padding: 0 24px max(78px, env(safe-area-inset-bottom) + 70px) !important;
+    transform: none !important;
+  }
+  :root:not(.dark) .cine-fg .cine-eyebrow {
+    color: #1F538A !important;
+    text-shadow: none !important;
+  }
+  :root:not(.dark) .cine-fg .cine-title {
+    color: #0E1726 !important;
+    font-size: clamp(3.4rem, 16vw, 4.5rem) !important;
+    text-shadow: 0 2px 16px rgba(255, 255, 255, 0.85) !important;
+  }
+  :root:not(.dark) .cine-fg .cine-sub {
+    color: #1D2B3E !important;
+    text-shadow: none !important;
+  }
+  :root:not(.dark) .cine-fg .cine-dates {
+    color: #1D2B3E !important;
+    border-top-color: rgba(14, 23, 38, 0.22) !important;
+    justify-content: flex-start !important;
+    text-shadow: none !important;
+  }
+  :root:not(.dark) .cine-fg .cine-dday-pill {
+    color: #0E1726 !important;
+    text-shadow: none !important;
+  }
+  :root:not(.dark) .cine-fg .cine-dday-pill strong {
+    color: #B9322B !important;
+  }
+  :root:not(.dark) .cine-daypart-chip {
+    left: 16px !important;
+    right: auto !important;
+    top: max(62px, env(safe-area-inset-top) + 56px) !important;
+  }
+  :root.dark .cine-scrim {
+    background:
+      linear-gradient(180deg, rgba(11, 19, 32, 0.42) 0%, rgba(11, 19, 32, 0) 18%) !important;
+  }
+  :root.dark .cine-bottom-fade {
+    height: clamp(240px, 38vh, 360px) !important;
+    background: linear-gradient(
+      to bottom,
+      rgba(11, 19, 32, 0) 0%,
+      rgba(11, 19, 32, 0.18) 18%,
+      rgba(11, 19, 32, 0.54) 42%,
+      rgba(11, 19, 32, 0.86) 66%,
+      rgba(11, 19, 32, 0.96) 82%,
+      #0B1320 100%
+    ) !important;
+  }
+  :root.dark .cine-fg {
+    padding: 0 24px max(78px, env(safe-area-inset-bottom) + 70px) !important;
+  }
+  :root:not(.dark) .cine-scroll-cue,
+  :root.dark .cine-scroll-cue {
+    left: 24px !important;
+    right: auto !important;
+    transform: none !important;
+    bottom: max(20px, env(safe-area-inset-bottom) + 14px) !important;
+  }
+}
+
+/* 6. Clean Anchor Offset for Direct Itinerary Return (`#plan`) */
+#plan {
+  scroll-margin-top: 72px;
+}
+@media (max-width: 760px) {
+  #plan {
+    scroll-margin-top: 60px;
+  }
+}
+
+/* 7. Preserve seamless #FAF9F6 surface beneath hero */
+:root:not(.dark) body,
+:root:not(.dark) .shell,
+:root:not(.dark) .hero {
+  background-color: #FAF9F6;
+}

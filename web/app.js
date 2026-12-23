@@ -1025,7 +1025,8 @@ const applyHash=()=>{
   openAppByKey(h.slice(1));
   return;
  }
- closeAppView({fromPop:true});
+ const isSection=h==='#plan'||h==='#reservations'||h==='#home';
+ closeAppView({fromPop:true,restoreScroll:!isSection});
  if(h==='#plan'){setMobileNav(1);go('plan')}
  else if(h==='#reservations'){go('reservations')}
  else if(h==='#home'){setMobileNav(0);window.scrollTo({top:0,behavior:'smooth'})}

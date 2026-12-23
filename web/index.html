@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-5-20261223';
+      var expected='tokyo-v4-6-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="./v43.css">
   <link rel="stylesheet" href="./v44.css">
   <link rel="stylesheet" href="./v45.css">
+  <link rel="stylesheet" href="./v46.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
@@ -93,8 +94,14 @@
 
   <section class="cine-hero" id="cineHero" aria-label="도쿄 2027 시네마틱 메인">
     <div class="cine-bg-stage" aria-hidden="true">
-      <img id="coverImgDay" class="cine-bg-img cine-layer-day" src="./media/hero-day-qhd.webp" srcset="./media/hero-day.webp 1280w, ./media/hero-day-qhd.webp 2560w, ./media/hero-day-4k.webp 3840w" sizes="100vw" alt="맑은 하늘의 도쿄 주간 스카이라인과 도쿄타워" width="3840" height="2160" fetchpriority="high" decoding="async">
-      <img id="coverImgNight" class="cine-bg-img cine-layer-night" src="./media/hero-night-qhd.webp" srcset="./media/hero-night.webp 1280w, ./media/hero-night-qhd.webp 2560w, ./media/hero-night-4k.webp 3840w" sizes="100vw" alt="도쿄 야경 스카이라인과 조명 켜진 도쿄타워" width="3840" height="2160" decoding="async">
+      <picture class="cine-picture cine-layer-day">
+        <source media="(max-width: 760px) and (orientation: portrait)" srcset="./media/hero-day-v46-mob-1080.webp 1080w, ./media/hero-day-v46-mob-1440.webp 1440w" sizes="100vw">
+        <img id="coverImgDay" class="cine-bg-img cine-layer-day" src="./media/hero-day-v46-2560.webp" srcset="./media/hero-day-v46-1920.webp 1920w, ./media/hero-day-v46-2560.webp 2560w, ./media/hero-day-v46-3840.webp 3840w, ./media/hero-day-v46-5120.webp 5120w" sizes="100vw" alt="맑은 하늘의 도쿄 주간 스카이라인과 도쿄타워" width="3840" height="2160" fetchpriority="high" decoding="async">
+      </picture>
+      <picture class="cine-picture cine-layer-night">
+        <source media="(max-width: 760px) and (orientation: portrait)" srcset="./media/hero-night-v46-mob-1080.webp 1080w, ./media/hero-night-v46-mob-1440.webp 1440w" sizes="100vw">
+        <img id="coverImgNight" class="cine-bg-img cine-layer-night" src="./media/hero-night-v46-2560.webp" srcset="./media/hero-night-v46-1920.webp 1920w, ./media/hero-night-v46-2560.webp 2560w, ./media/hero-night-v46-3840.webp 3840w, ./media/hero-night-v46-5120.webp 5120w" sizes="100vw" alt="도쿄 야경 스카이라인과 조명 켜진 도쿄타워" width="3840" height="2160" decoding="async">
+      </picture>
       <div class="cine-reveal-curtain"></div>
     </div>
     <div class="cine-scrim" aria-hidden="true"></div>
@@ -301,7 +308,7 @@
   <section id="appView" class="v44-app-view" hidden aria-label="전용 앱 화면">
     <header class="v44-app-bar">
       <div class="v44-app-bar-inner">
-        <button type="button" id="appBackBtn" class="v44-back-btn" aria-label="여정으로 돌아가기">← 여정으로</button>
+        <button type="button" id="appBackBtn" class="v44-back-btn" aria-label="여행 일정으로 이동">← 일정으로</button>
         <h2 id="appViewTitle" class="v44-app-title"></h2>
         <nav class="v44-app-tabs" id="appViewTabs" aria-label="전용 화면 전환"></nav>
       </div>

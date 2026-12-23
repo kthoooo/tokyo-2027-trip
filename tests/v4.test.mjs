@@ -44,14 +44,25 @@ test('V4.2 hotel card uses real Randor suite photo and keeps station photo stric
   const sw=fs.readFileSync('web/sw.js','utf8');
   assert.ok(sw.includes("'./v42.css'"));
   assert.ok(sw.includes("'./v43.css'"));
-  assert.ok(sw.includes("'./media/hero-day.webp'"));
-  assert.ok(sw.includes("'./media/hero-night.webp'"));
+  assert.ok(sw.includes("'./v46.css'"));
+  assert.ok(sw.includes("'./media/hero-day-v46-1920.webp'"));
+  assert.ok(sw.includes("'./media/hero-night-v46-1920.webp'"));
+  assert.ok(sw.includes("'./media/hero-day-v46-mob-1080.webp'"));
+  assert.ok(sw.includes("'./media/hero-night-v46-mob-1080.webp'"));
   assert.ok(sw.includes("'./media/hotel-randor-w10.webp'"));
-  for(const f of ['hero-day.webp','hero-day-qhd.webp','hero-day-4k.webp','hero-night.webp','hero-night-qhd.webp','hero-night-4k.webp']){
-    assert.ok(fs.existsSync('web/media/'+f),'missing 4K/QHD hero tier: '+f);
+  for(const f of [
+    'hero-day-v46-1920.webp','hero-day-v46-2560.webp','hero-day-v46-3840.webp','hero-day-v46-5120.webp',
+    'hero-day-v46-mob-1080.webp','hero-day-v46-mob-1440.webp',
+    'hero-night-v46-1920.webp','hero-night-v46-2560.webp','hero-night-v46-3840.webp','hero-night-v46-5120.webp',
+    'hero-night-v46-mob-1080.webp','hero-night-v46-mob-1440.webp'
+  ]){
+    assert.ok(fs.existsSync('web/media/'+f),'missing V4.6 hero tier: '+f);
   }
   assert.ok(html.includes('id="coverImgDay"')&&html.includes('id="coverImgNight"'));
-  assert.ok(html.includes('hero-day-4k.webp 3840w')&&html.includes('hero-night-4k.webp 3840w'));
+  assert.ok(html.includes('<picture class="cine-picture cine-layer-day">'));
+  assert.ok(html.includes('(max-width: 760px) and (orientation: portrait)'));
+  assert.ok(html.includes('hero-day-v46-3840.webp 3840w')&&html.includes('hero-night-v46-3840.webp 3840w'));
+  assert.ok(html.includes('hero-day-v46-mob-1440.webp 1440w')&&html.includes('hero-night-v46-mob-1440.webp 1440w'));
 });
 
 test('V4.4 real official food photos (Aona, Ichiyoshi, Minokin) and distinct Mermaid Lagoon WebPs',()=>{
@@ -119,4 +130,26 @@ test('V4 restaurant phrase modes exclude AYCE from ramen and flat-price izakaya'
   const uotami=foodModesFor({id:'d1-13',title:'우오타미 닛포리 동쪽 출구역앞점',category:'food',status:'예약 권장'},BASE_DETAILS['d1-13']);
   assert.ok(uotami.has('ayce'));
   assert.ok(uotami.has('izakaya'));
+});
+
+test('V4.6 direct itinerary navigation, replaceState tab switch, class reset & light dissolve',()=>{
+  const html=fs.readFileSync('web/index.html','utf8');
+  const ui=fs.readFileSync('web/ui.js','utf8');
+  const app=fs.readFileSync('web/app.js','utf8');
+  const css=fs.readFileSync('web/v46.css','utf8');
+  const sw=fs.readFileSync('web/sw.js','utf8');
+
+  assert.ok(html.includes('id="appBackBtn" class="v44-back-btn" aria-label="여행 일정으로 이동">← 일정으로</button>'));
+  assert.ok(ui.includes('closeAppView({goToPlan:true})'));
+  assert.ok(ui.includes("if(goToPlan){"));
+  assert.ok(ui.includes("scrollIntoView({block:'start',behavior:'auto'})"));
+  assert.ok(ui.includes('if(wasInApp){'));
+  assert.ok(ui.includes('history.replaceState({v44App:viewKey}'));
+  assert.ok(ui.includes("body.className='v44-app-body';"));
+  assert.ok(app.includes('closeAppView({fromPop:true,restoreScroll:!isSection})'));
+  assert.ok(css.includes('#FAF9F6 100%'));
+  assert.ok(css.includes('#0B1320 100%'));
+  assert.ok(css.includes('will-change: auto !important;'));
+  assert.ok(sw.includes('oldHero'));
+  assert.ok(!sw.includes("mc.delete(req)") || sw.includes("oldHero.test(u.pathname)"));
 });

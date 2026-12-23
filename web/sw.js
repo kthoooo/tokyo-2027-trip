@@ -1,8 +1,8 @@
-const cacheKey='tokyo-v4-5-20261223';
+const cacheKey='tokyo-v4-6-20261223';
 const mediaCacheKey='tokyo-media-v1';
 const maxMediaEntries=120;
 const disneyImgs=['frozen','soaring','tower','indiana','center','gondola','toystory','electricrailway','raging','leagues','searider','peterpan','tinkerbell','steamer','jasmine','mermaidtheater','flounder','scuttle','fortress','bigcity','sindbad','rapunzel','caravan','turtletalk','jellyfish','blowfish','whirlpool'].map(x=>'./disney/'+x+'.webp');
-const files=['./','./index.html','./style.css','./v3.css','./v4.css','./v42.css','./v43.css','./v44.css','./v45.css','./itinerary.js','./details-data.js','./disney-data.js','./joypolis-data.js','./shopping-data.js','./shopping.js','./state.js','./v2.js','./v3.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./media/hero-day.webp','./media/hero-night.webp','./media/hotel-randor-w10.webp','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
+const files=['./','./index.html','./style.css','./v3.css','./v4.css','./v42.css','./v43.css','./v44.css','./v45.css','./v46.css','./itinerary.js','./details-data.js','./disney-data.js','./joypolis-data.js','./shopping-data.js','./shopping.js','./state.js','./v2.js','./v3.js','./ui.js','./gallery.js','./phrases.js','./vault.js','./features.js','./detail.js','./app.js','./maps.js','./extras.js','./sync.js','./tokyo-cover.jpg','./media/hero-day-v46-1920.webp','./media/hero-night-v46-1920.webp','./media/hero-day-v46-mob-1080.webp','./media/hero-night-v46-mob-1080.webp','./media/hotel-randor-w10.webp','./manifest.webmanifest','./icon.png','./small.png',...disneyImgs];
 const externalImageHosts=new Set(['thumb.wikimedia.org','upload.wikimedia.org']);
 
 async function trimCache(name,limit){
@@ -21,6 +21,14 @@ self.addEventListener('install',ev=>ev.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
  for(const k of await caches.keys())if((k.startsWith('tokyo-v2-')||k.startsWith('tokyo-v3-')||k.startsWith('tokyo-v4-'))&&k!==cacheKey)await caches.delete(k);
+ try{
+  const mc=await caches.open(mediaCacheKey);
+  const oldHero=/\/media\/hero-(day|night)(?:-(?:qhd|4k))?\.webp$/i;
+  for(const req of await mc.keys()){
+   const u=new URL(req.url);
+   if(u.origin===location.origin&&oldHero.test(u.pathname))await mc.delete(req);
+  }
+ }catch{}
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',ev=>{
