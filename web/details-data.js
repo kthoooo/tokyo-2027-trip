@@ -427,7 +427,7 @@ export const BASE_DETAILS = {
       { jp: '【単品】黒毛和牛 (100g)', ko: '쿠로게 와규 규카츠 고기 단품 추가 (100g)', price: '약 ¥1,540', rec: false }
     ],
     photos: [
-      cc('p-d2-06-1', 'food', './media/food-gyukatsu-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 일본 도쿄 규카츠 정식 예시', 'Raita Futo', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Gyukatsu_(46075415774).jpg', true)
+      cc('p-d2-06-1', 'food', './media/aona-1.webp', '규카츠 아오나 공식 대표 메뉴 — 미디엄 레어 와규 규카츠', '규카츠 아오나 공식 홈페이지', '공식', 'https://gyukatsu-aona.com/', true)
     ]
   },
   'd2-07': {
@@ -916,7 +916,7 @@ export const BASE_DETAILS = {
       { jp: '五目かきあげ（普通 / 半分）', ko: '5종 야채 모둠 카키아게 튀김 (기본 / 반쪽)', price: '¥180 / 반쪽 ¥100', rec: false }
     ],
     photos: [
-      cc('p-d4-03-1', 'food', './media/food-soba-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 타치구이(서서 먹는) 카케소바 예시', '毒島みるく', 'CC0', 'https://commons.wikimedia.org/wiki/File:Kakesoba_of_Tachiguisoba.jpg', true)
+      cc('p-d4-03-1', 'food', './media/ichiyoshi-real-1.webp', '이치요시 소바 실제 메뉴 — 명물 후토소바(굵은 면)와 점보 게소텐', 'おとなの週末Web', '기사 사진', 'http://ichiyoshisoba.com/', true)
     ]
   },
   'd4-04': {
@@ -961,7 +961,10 @@ export const BASE_DETAILS = {
       { jp: 'だし巻きたまご（ハーフ / 1本）', ko: '육수 가득 일본식 계란말이 (하프 / 1개)', price: '사이드 단품', rec: false }
     ],
     photos: [
-      cc('p-d4-05-food', 'food', './media/food-hitsumabushi-ref.webp', '[대표 요리 참고 사진 · 해당 지점 실제 촬영 아님] 비장탄 직화 히츠마부시 장어 덮밥 예시', 'Jun Seita', 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Hitsumabushi_(22669421028).jpg', true)
+      cc('p-d4-05-food', 'food', './media/minokin-1.webp', '미노킨 간다 본점 공식 — 비장탄 직화 숯불 장어구이', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/', true),
+      cc('p-d4-05-food2', 'food', './media/minokin-2.webp', '미노킨 간다 본점 공식 — 비장탄 미노 지야키(地焼き) 직화 조리', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/'),
+      cc('p-d4-05-food3', 'food', './media/minokin-3.webp', '미노킨 간다 본점 공식 — 비전 타레(秘伝のタレ) 무한 담금', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/'),
+      cc('p-d4-05-ext', 'exterior', './media/minokin-g2.webp', '미노킨 간다 본점 실제 매장 외관 (스에히로초역 4번 출구 도보 1분)', '美濃金 神田本店 공식 홈페이지', '공식', 'https://www.minokin.net/')
     ],
     accessPhotos: [
       cc('p-d4-05-1', 'station', './media/c1dfe17aa977.webp', '미노킨 간다 본점 도보 1분 거리의 긴자선 스에히로초역 4번 출입구 (매장 사진 아님)', 'Kansai-good', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Suehirocho-Station-Exit4.jpg', false)

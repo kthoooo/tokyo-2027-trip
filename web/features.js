@@ -1,5 +1,5 @@
 // Features #2 (Plan B), #4 (DisneySea Dashboard), #6 (Transit Pass Manager)
-import {$,element as el,btn,action,link,mapUrl,panel,p,say,thumbUrl,attachSkeleton} from './ui.js';
+import {$,element as el,btn,action,link,mapUrl,panel,appHost,p,say,thumbUrl,attachSkeleton} from './ui.js';
 import {CATEGORIES,TRIP} from './itinerary.js';
 import {BASE_DETAILS} from './details-data.js';
 import {
@@ -228,8 +228,7 @@ function readDisneyEntry(tracker,attr){
 }
 
 export function openDisneyDashboard(state,save,{viewer=false,sim=null}={}){
-  const body=panel('도쿄 디즈니씨 보드');
-  $('panel').classList.add('is-workspace-sheet');
+  const body=appHost('disney','도쿄 디즈니씨');
   const tracker=state.disney||{};
 
   const nowStr=local();
@@ -536,8 +535,7 @@ function readJoypolisEntry(tracker,attr){
 }
 
 export function openJoypolisDashboard(state,save,{viewer=false,sim=null}={}){
-  const body=panel('도쿄 조이폴리스 보드');
-  $('panel').classList.add('is-workspace-sheet');
+  const body=appHost('joypolis','도쿄 조이폴리스');
   const tracker=state.joypolis||{};
 
   const nowStr=local();

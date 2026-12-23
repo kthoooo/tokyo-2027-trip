@@ -1,5 +1,5 @@
 // Feature #3: Local-Only Reservation & Ticket Vault (IndexedDB — NEVER sent to server)
-import {$,element as el,btn,action,panel,copy,p,say} from './ui.js';
+import {$,element as el,btn,action,panel,appHost,copy,p,say} from './ui.js';
 import {TRIP} from './itinerary.js';
 import {openLightbox} from './gallery.js';
 
@@ -206,7 +206,7 @@ function previewAttachment(att,allImages){
 }
 
 export async function openVaultPanel(items,{filterItemId=null,filterCategory='all',onChanged=null}={}){
-  const body=panel('예약 · 티켓 보관함');
+  const body=appHost('vault','예약 · 티켓 보관함');
   const privacy=el('div','vault-privacy');
   privacy.append(el('strong','','이 기기 전용 보관'),el('span','','예약번호·QR코드·PDF는 서버나 동행 공유에 절대 전송되지 않으며 오프라인에서도 바로 열립니다.'));
   body.append(privacy);

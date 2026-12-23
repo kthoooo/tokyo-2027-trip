@@ -1,6 +1,6 @@
 import {TRIP,CATEGORIES,STATUSES,BASE} from './itinerary.js';
 import {KEY,empty,normalize,current,effectiveItems,update,remove,setDetail,startMinutes,range,clashes,booked,pending,locked,local,daysTo,live,classifyTransitPass,checkDelayConflicts,fmt} from './state.js';
-import {$,element as el,btn,action,link,paths,mapUrl,copy,panel,download,read,write,say,p,thumbUrl,attachSkeleton} from './ui.js';
+import {$,element as el,btn,action,link,paths,mapUrl,copy,panel,closeAppView,setAppSwitchHandler,download,read,write,say,p,thumbUrl,attachSkeleton} from './ui.js';
 import {viewer,cachedView,sharing} from './sync.js';
 import {mapPanel,stops} from './maps.js';
 import {money,adjust,saveOffline,forecast,showWeather} from './extras.js';
@@ -1011,13 +1011,27 @@ window.addEventListener('popstate',()=>{
 });
 
 // F03: Direct hash links (#home, #plan, #reservations)
+const openAppByKey=k=>{
+ if(k==='disney')openDisneyDashboard(state,save,{viewer,sim});
+ else if(k==='joypolis')openJoypolisDashboard(state,save,{viewer,sim});
+ else if(k==='expenses')money(state,save,viewer);
+ else if(k==='shopping')openShoppingPanel(()=>state,save,{viewer,onOpenExpenses:()=>money(state,save,viewer)});
+ else if(k==='vault')openVaultPanel(effectiveItems(state));
+};
+setAppSwitchHandler(openAppByKey);
 const applyHash=()=>{
  const h=location.hash;
+ if(h==='#disney'||h==='#joypolis'||h==='#expenses'||h==='#shopping'||h==='#vault'){
+  openAppByKey(h.slice(1));
+  return;
+ }
+ closeAppView({fromPop:true});
  if(h==='#plan'){setMobileNav(1);go('plan')}
  else if(h==='#reservations'){go('reservations')}
  else if(h==='#home'){setMobileNav(0);window.scrollTo({top:0,behavior:'smooth'})}
 };
 window.addEventListener('hashchange',applyHash);
+window.addEventListener('popstate',applyHash);
 
 // Update Home vs Plan active state & collapsing topbar on scroll when no modal is open
 let scrollTick=false;

@@ -1,4 +1,4 @@
-import {$,panel,p,element as el,action,btn,link,download,write,read,say} from './ui.js';
+import {$,panel,appHost,p,element as el,action,btn,link,download,write,read,say} from './ui.js';
 import {TRIP} from './itinerary.js';
 import {local,delay,locked,ledger,expense,current,parseYenEstimate} from './state.js';
 import {previewDelay,readPrefs,writePrefs} from './v2.js';
@@ -53,8 +53,7 @@ export function adjust(state,items,save){
 export function money(state,save,viewer){
  const yen=n=>'¥'+n.toLocaleString('ko-KR');
  const {expenses:xs,rate}=state,{total,days,paid,net}=ledger(xs);
- const b=panel('2인 여행 경비','<div class="total"><small>전체 지출</small><h2>'+yen(total)+'</h2><div id="krw"></div><p>'+(net===0?'정산 완료':(net>0?'B가 A에게 ':'A가 B에게 ')+yen(Math.abs(net))+' 보내기')+'</p></div>');
- document.getElementById('panel').classList.add('is-workspace-sheet');
+ const b=appHost('expenses','2인 여행 경비','<div class="total'+(net===0?' is-settled':'')+'"><small>전체 지출</small><h2>'+yen(total)+'</h2><div id="krw"></div><p>'+(net===0?'정산 완료 (추가 송금 없음)':(net>0?'B가 A에게 ':'A가 B에게 ')+yen(Math.abs(net))+' 보내기')+'</p></div>');
  const stat=el('div','moneyStats');stat.append(el('b','','A 결제 '+yen(paid)),el('b','','B 결제 '+yen(total-paid)));b.append(stat,p('공동 지출은 반씩 나누고 남는 1엔은 A가 부담합니다. 확정 결제액은 환율 변경 시 덮어쓰지 않습니다.'));
  // F09: Optional total budget + balance bar + daily breakdown chart
  const prefBudget=readPrefs().budgetYen||0;

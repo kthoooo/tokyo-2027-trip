@@ -54,21 +54,22 @@ test('V4.2 hotel card uses real Randor suite photo and keeps station photo stric
   assert.ok(html.includes('hero-day-4k.webp 3840w')&&html.includes('hero-night-4k.webp 3840w'));
 });
 
-test('V4.1 food image coverage 11/11 and distinct Mermaid Lagoon WebPs',()=>{
-  for(const [id,file] of [['d2-06','./media/food-gyukatsu-ref.webp'],['d4-03','./media/food-soba-ref.webp'],['d4-05','./media/food-hitsumabushi-ref.webp']]){
+test('V4.4 real official food photos (Aona, Ichiyoshi, Minokin) and distinct Mermaid Lagoon WebPs',()=>{
+  for(const [id,file] of [['d2-06','./media/aona-1.webp'],['d4-03','./media/ichiyoshi-real-1.webp'],['d4-05','./media/minokin-1.webp']]){
     const d=BASE_DETAILS[id];
     assert.ok(d?.photos?.length>0,'missing food photo for '+id);
     assert.equal(d.photos[0].url,file);
     assert.equal(d.photos[0].kind,'food');
-    assert.ok(d.photos[0].caption.includes('참고 사진'));
     assert.ok(fs.existsSync('web/'+file.slice(2)));
   }
+  assert.ok(BASE_DETAILS['d4-05'].photos.some(p=>p.url==='./media/minokin-g2.webp'));
   assert.ok(BASE_DETAILS['d4-05'].accessPhotos?.some(p=>p.id==='p-d4-05-1'));
   const mermaidIds=['jellyfish','blowfish','whirlpool'];
   const urls=mermaidIds.map(id=>DISNEY_ATTRACTIONS.find(a=>a.id===id)?.photoUrl);
   assert.deepEqual(urls,['./disney/jellyfish.webp','./disney/blowfish.webp','./disney/whirlpool.webp']);
   assert.equal(new Set(urls).size,3);
   const sw=fs.readFileSync('web/sw.js','utf8');
+  assert.ok(sw.includes("'./v44.css'"));
   for(const id of mermaidIds){
     assert.ok(fs.existsSync(`web/disney/${id}.webp`));
     assert.ok(sw.includes(`'${id}'`),'sw.js must precache '+id);
@@ -87,18 +88,20 @@ test('V4 chapter photography uses verified Odaiba sunset and Akihabara Electric 
   }
 });
 
-test('V4 clean day switch (no ViewTransition overlap) and full-workspace sheets',()=>{
+test('V4.4 clean day switch and dedicated full-page appHost views',()=>{
   const app=fs.readFileSync('web/app.js','utf8');
   const setDayBlock=app.slice(app.indexOf('function setDay('),app.indexOf('function clocks('));
   assert.ok(!setDayBlock.includes('withTransition('),'setDay must not use overlapping ViewTransition');
   const features=fs.readFileSync('web/features.js','utf8');
   const extras=fs.readFileSync('web/extras.js','utf8');
   const shopping=fs.readFileSync('web/shopping.js','utf8');
-  const ui=fs.readFileSync('web/ui.js','utf8');
-  assert.equal((features.match(/is-workspace-sheet/g)||[]).length,2);
-  assert.ok(extras.includes("classList.add('is-workspace-sheet')"));
-  assert.ok(shopping.includes("'is-workspace-sheet'"));
-  assert.ok(ui.includes("is-workspace-sheet"));
+  const vault=fs.readFileSync('web/vault.js','utf8');
+  assert.ok(features.includes("appHost('disney'"));
+  assert.ok(features.includes("appHost('joypolis'"));
+  assert.ok(extras.includes("appHost('expenses'"));
+  assert.ok(shopping.includes("appHost('shopping'"));
+  assert.ok(vault.includes("appHost('vault'"));
+  assert.ok(app.includes("setAppSwitchHandler("));
 });
 
 test('V4 restaurant phrase modes exclude AYCE from ramen and flat-price izakaya',()=>{

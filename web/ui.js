@@ -43,6 +43,56 @@ export function panel(t,html=''){
  if(!$('panel').open)$('panel').showModal();
  $('panel').scrollTop=0;return box;
 }
+const APP_VIEWS=[['disney','디즈니씨'],['joypolis','조이폴리스'],['expenses','경비'],['shopping','쇼핑'],['vault','티켓 보관함']];
+let activeApp=null,savedAppReturnY=0,appSwitchCb=null;
+export function setAppSwitchHandler(fn){appSwitchCb=fn;}
+export function currentAppView(){return activeApp;}
+export function closeAppView({fromPop=false,restoreScroll=true}={}){
+ const view=$('appView');
+ if(!view||view.hidden)return;
+ const toast=$('toast');if(toast&&view.contains(toast))document.body.append(toast);
+ view.hidden=true;
+ activeApp=null;
+ document.documentElement.classList.remove('v44-in-app');
+ if(!fromPop&&APP_VIEWS.some(([k])=>location.hash==='#'+k)){
+  history.replaceState(null,'','#plan');
+ }
+ if(restoreScroll){
+  requestAnimationFrame(()=>window.scrollTo({top:savedAppReturnY||0,behavior:'auto'}));
+ }
+}
+export function appHost(viewKey,title,html=''){
+ const view=$('appView'),body=$('appViewBody'),ttl=$('appViewTitle'),tabs=$('appViewTabs');
+ if(!view||!body)return panel(title,html);
+ const toast=$('toast');if(toast&&($('panel')?.contains(toast)||view.contains(toast)))document.body.append(toast);
+ if($('panel')?.open)$('panel').close();
+ if($('detailDialog')?.open)$('detailDialog').close();
+ if(!activeApp)savedAppReturnY=window.scrollY;
+ const changed=activeApp!==viewKey;
+ activeApp=viewKey;
+ view.dataset.app=viewKey;
+ if(ttl)ttl.textContent=title;
+ if(tabs){
+  tabs.replaceChildren(...APP_VIEWS.map(([k,lbl])=>{
+   const b=btn(lbl,'v44-app-tab'+(k===viewKey?' active':''),()=>{if(appSwitchCb&&k!==viewKey)appSwitchCb(k)});
+   b.setAttribute('aria-current',k===viewKey?'page':'false');
+   return b;
+  }));
+ }
+ const back=$('appBackBtn');
+ if(back)back.onclick=()=>{
+  if(APP_VIEWS.some(([k])=>location.hash==='#'+k)&&history.length>1)history.back();
+  else closeAppView();
+ };
+ body.innerHTML=html;
+ view.hidden=false;
+ document.documentElement.classList.add('v44-in-app');
+ if(location.hash!=='#'+viewKey){
+  history.pushState({v44App:viewKey},'','#'+viewKey);
+ }
+ if(changed)window.scrollTo({top:0,behavior:'auto'});
+ return body;
+}
 let timer;
 export function say(t){
  const toast=getToast();(document.querySelector('dialog[open]')||document.body).append(toast);toast.textContent=t;toast.hidden=false;

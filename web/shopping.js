@@ -1,4 +1,4 @@
-import {$,panel,element as el,btn,link,action,say,attachSkeleton} from './ui.js';
+import {$,panel,appHost,element as el,btn,link,action,say,attachSkeleton} from './ui.js';
 import {SHOPPING_CATEGORIES,SHOPPING_ITEMS} from './shopping-data.js';
 import {cleanShopping,expense} from './state.js';
 import {openLightbox} from './gallery.js';
@@ -210,8 +210,8 @@ export function openShoppingPanel(stateOrGetter,save,{viewer=false,onOpenExpense
     const t=shoppingTotals(allItems);
     const existingShopExp=(s.expenses||[]).find(x=>x.ref==='shopping');
 
-    const b=panel('쇼핑 리스트 · MEGA 돈키호테');
-    $('panel').classList.add('shopping-panel','is-workspace-sheet');
+    const b=appHost('shopping','쇼핑 리스트 · MEGA 돈키호테');
+    b.classList.add('shopping-panel');
 
     // Summary ledger
     const sum=el('div','shop-summary');

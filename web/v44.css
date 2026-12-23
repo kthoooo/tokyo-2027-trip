@@ -1,0 +1,232 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.4 DEDICATED APPLICATION EXPERIENCE
+   True full-page workspace views (#disney, #joypolis, #expenses, #shopping, #vault)
+   with sticky back/tab bar, multi-column desktop grids, mobile touch comfort,
+   calm neutral settlement state, and zero giant popup traps.
+   ========================================================================== */
+
+html.v44-in-app .topbar,
+html.v44-in-app #cineHero,
+html.v44-in-app main#home,
+html.v44-in-app .mobile-nav,
+html.v44-in-app #jumpNowBtn {
+  display: none !important;
+}
+html.v44-in-app,
+html.v44-in-app body {
+  background: var(--bg);
+}
+
+.v44-app-view {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.v44-app-view[hidden] {
+  display: none !important;
+}
+
+/* Sticky Full-Page Application Header */
+.v44-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--line-strong);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  padding-top: env(safe-area-inset-top);
+}
+.v44-app-bar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 4vw, 36px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.v44-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.v44-back-btn:hover {
+  background: var(--subtle);
+}
+.v44-app-title {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  flex: 1;
+  min-width: 140px;
+}
+.v44-app-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.v44-app-tabs::-webkit-scrollbar { display: none; }
+.v44-app-tab {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.v44-app-tab:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+.v44-app-tab.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Main Dedicated App Body */
+.v44-app-body {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 32px) clamp(16px, 4vw, 36px) calc(56px + env(safe-area-inset-bottom));
+  flex: 1;
+}
+
+/* 1. DisneySea & Joypolis Full-Page Attraction Grids */
+.v44-app-view[data-app="disney"] .v3-board-hero,
+.v44-app-view[data-app="joypolis"] .v3-board-hero {
+  border-radius: 22px !important;
+  min-height: 160px;
+  padding: clamp(24px, 3.5vw, 36px) clamp(20px, 3vw, 32px) !important;
+  margin-bottom: 18px;
+}
+.v44-app-view[data-app="disney"] .disney-list,
+.v44-app-view[data-app="joypolis"] .disney-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.v44-app-view[data-app="disney"] .disney-card,
+.v44-app-view[data-app="joypolis"] .disney-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.v44-app-view[data-app="disney"] .disney-card:hover,
+.v44-app-view[data-app="joypolis"] .disney-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+@media (max-width: 1120px) {
+  .v44-app-view[data-app="disney"] .disney-list,
+  .v44-app-view[data-app="joypolis"] .disney-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .v44-app-view[data-app="disney"] .disney-list,
+  .v44-app-view[data-app="joypolis"] .disney-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* 2. Expenses Full-Page Ledger */
+.v44-app-view[data-app="expenses"] .v44-app-body {
+  max-width: 980px;
+}
+.v44-app-view[data-app="expenses"] .total {
+  border-radius: 22px;
+  padding: clamp(24px, 4vw, 36px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.v44-app-view[data-app="expenses"] .total h2 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.v44-app-view[data-app="expenses"] .total.is-settled p {
+  color: var(--ok, #2D6A4F) !important;
+  font-weight: 500;
+}
+
+/* 3. Shopping Full-Page Store Grid (4-col desktop, 2-col mobile!) */
+.v44-app-view[data-app="shopping"] .shop-list.is-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.v44-app-view[data-app="shopping"] .shop-list:not(.is-grid) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1120px) {
+  .v44-app-view[data-app="shopping"] .shop-list.is-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .v44-app-view[data-app="shopping"] .shop-list.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .v44-app-view[data-app="shopping"] .shop-list:not(.is-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4. Ticket & Proof Vault Full-Page View */
+.v44-app-view[data-app="vault"] .v44-app-body {
+  max-width: 1020px;
+}
+.v44-app-view[data-app="vault"] .vault-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+/* Mobile Header Refinements */
+@media (max-width: 760px) {
+  .v44-app-bar-inner {
+    gap: 8px 12px;
+    padding: 10px 14px;
+  }
+  .v44-back-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .v44-app-tabs {
+    width: 100%;
+    order: 3;
+    padding-top: 4px;
+  }
+}
