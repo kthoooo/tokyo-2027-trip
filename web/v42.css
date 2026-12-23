@@ -1,0 +1,642 @@
+/* ==========================================================================
+   TOKYO 2027 — V4.2 CINEMATIC EXPERIENCE REDESIGN
+   Midnight Navy (#0B1320) · Deep Charcoal (#111418) · Warm Ivory (#F7F5F0) · Tokyo Vermilion (#D84C43)
+   Removes milky hero fog, delivers borderless luxury header, 1920px winter-evening
+   Tokyo Tower framing, photographic Randor hotel card, editorial summary dossier,
+   and 2-row asymmetric magazine chapter spread.
+   ========================================================================== */
+
+:root {
+  --bg: #F7F5F0;
+  --bg-elev: rgba(247, 245, 240, 0.96);
+  --paper: #FFFFFF;
+  --subtle: #EFECE5;
+  --subtle-hover: #E5E1D8;
+  --navy: #0B1320;
+  --charcoal: #111418;
+  --ink: #111418;
+  --ink-2: #35383E;
+  --muted: #5F636B;
+  --muted-2: #70747D;
+  --line: rgba(17, 20, 24, 0.085);
+  --line-strong: rgba(17, 20, 24, 0.16);
+  --accent: #D84C43;
+  --accent-text: #B4372F;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+:root.dark {
+  --bg: #0B1320;
+  --bg-elev: rgba(11, 19, 32, 0.96);
+  --paper: #121B2B;
+  --subtle: #182336;
+  --subtle-hover: #212F47;
+  --ink: #F7F5F0;
+  --ink-2: #D4D7DF;
+  --muted: #9EA6B6;
+  --muted-2: #8891A3;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #E8645B;
+  --accent-text: #F2827A;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   1. BORDERLESS PREMIUM HEADER (No repetitive button borders/pills!)
+   ========================================================================== */
+.topbar {
+  height: 60px;
+  background: var(--bg-elev) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  transition: background 240ms ease, border-color 240ms ease, color 240ms ease;
+}
+.topbar .top-inner {
+  max-width: 1320px;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+.topbar .brand-word {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.topbar .brand-word b {
+  font-weight: 400;
+  opacity: 0.72;
+}
+.topbar .desktop-nav {
+  gap: clamp(14px, 2vw, 28px);
+}
+.topbar .desktop-nav :is(a, button) {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 6px 2px !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  position: relative;
+}
+.topbar .desktop-nav :is(a, button)::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+.topbar .desktop-nav :is(a, button):hover::after,
+.topbar .desktop-nav :is(a, button).active::after {
+  transform: scaleX(1);
+}
+.topbar .top-meta-btn,
+.topbar .icon-btn {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+.topbar .top-meta-btn:hover,
+.topbar .icon-btn:hover {
+  background: rgba(17, 20, 24, 0.06) !important;
+}
+:root.dark .topbar .top-meta-btn:hover,
+:root.dark .topbar .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Transparent luxury overlay while over the winter-evening hero */
+.topbar.is-over-hero {
+  background: linear-gradient(to bottom, rgba(11, 19, 32, 0.72) 0%, rgba(11, 19, 32, 0.24) 68%, rgba(11, 19, 32, 0) 100%) !important;
+  border-bottom-color: transparent !important;
+}
+.topbar.is-over-hero .brand-word,
+.topbar.is-over-hero .desktop-nav :is(a, button),
+.topbar.is-over-hero .top-meta-btn,
+.topbar.is-over-hero .icon-btn {
+  color: rgba(247, 245, 240, 0.94) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.topbar.is-over-hero .top-meta-btn:hover,
+.topbar.is-over-hero .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.topbar.is-scrolled {
+  background: var(--bg-elev) !important;
+  border-bottom-color: var(--line-strong) !important;
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+.topbar.is-scrolled .brand-word,
+.topbar.is-scrolled .desktop-nav :is(a, button),
+.topbar.is-scrolled .top-meta-btn,
+.topbar.is-scrolled .icon-btn {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    height: 54px;
+  }
+  .topbar .top-inner {
+    padding-inline: 16px;
+  }
+  .topbar .top-meta-btn {
+    padding: 0 8px !important;
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   2. V4.2 WINTER-EVENING CINEMATIC HERO (ZERO milky white bottom fog!)
+   ========================================================================== */
+html.v3-intro-playing,
+html.v3-intro-playing body {
+  background: #0B1320;
+}
+.cine-hero {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100%;
+  min-height: 100svh;
+  height: 100svh;
+  max-height: 1080px;
+  overflow: hidden;
+  background: #0B1320 !important;
+}
+.cine-bg-stage {
+  position: absolute;
+  inset: 0;
+  background: #0B1320;
+}
+.cine-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.04) saturate(1.05) brightness(0.98);
+  will-change: transform, opacity;
+}
+/* Clean directional vignette ONLY for left text legibility — right tower stays crystal clear! */
+.cine-scrim {
+  background:
+    linear-gradient(96deg, rgba(11, 19, 32, 0.72) 0%, rgba(11, 19, 32, 0.34) 44%, rgba(11, 19, 32, 0.04) 76%),
+    linear-gradient(180deg, rgba(11, 19, 32, 0.34) 0%, rgba(11, 19, 32, 0.02) 34%, rgba(11, 19, 32, 0.14) 72%, rgba(11, 19, 32, 0.76) 100%) !important;
+}
+/* REMOVE the artificial milky white fog completely! Subtle filmic dark anchor instead */
+.cine-bottom-fade {
+  height: 12% !important;
+  bottom: 0 !important;
+  background: linear-gradient(to bottom, rgba(11, 19, 32, 0) 0%, rgba(11, 19, 32, 0.62) 100%) !important;
+  opacity: 1 !important;
+}
+.cine-daypart-chip {
+  top: max(76px, env(safe-area-inset-top) + 64px) !important;
+  right: clamp(20px, 4vw, 48px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(247, 245, 240, 0.74) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.14em !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Asymmetric editorial foreground: rests calmly in open midnight-navy left sky */
+.cine-fg {
+  position: relative;
+  z-index: 4;
+  text-align: left !important;
+  width: 100% !important;
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(24px, 5vw, 64px) clamp(24px, 4vh, 56px) !important;
+  transform: translateY(6%);
+}
+.cine-eyebrow {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.24em !important;
+  color: rgba(247, 245, 240, 0.78) !important;
+  margin-bottom: 14px !important;
+}
+.cine-title {
+  font-size: clamp(3.6rem, 9.6vw, 7.25rem) !important;
+  font-weight: 600 !important;
+  line-height: 0.96 !important;
+  letter-spacing: -0.045em !important;
+  color: #F7F5F0 !important;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.40) !important;
+}
+.cine-dot {
+  color: var(--accent) !important;
+}
+.cine-sub {
+  margin: 14px 0 0 !important;
+  font-size: clamp(1rem, 1.9vw, 1.32rem) !important;
+  font-weight: 300 !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(247, 245, 240, 0.88) !important;
+}
+.cine-dates {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px !important;
+  margin-top: 22px !important;
+  padding-top: 16px;
+  border-top: 1px solid rgba(247, 245, 240, 0.22);
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(247, 245, 240, 0.88) !important;
+}
+.cine-dday-pill {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 13.5px !important;
+  color: #F7F5F0 !important;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.cine-dday-pill strong {
+  color: #F2827A;
+  font-weight: 600;
+}
+.cine-scroll-cue {
+  left: clamp(24px, 5vw, 64px) !important;
+  right: auto !important;
+  bottom: max(28px, env(safe-area-inset-bottom) + 22px) !important;
+  transform: none !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(247, 245, 240, 0.84) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.12em !important;
+  padding: 8px 0 !important;
+  cursor: pointer;
+}
+.cine-scroll-cue svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  animation: v42Drift 2.2s ease-in-out infinite;
+}
+@keyframes v42Drift {
+  0%, 100% { transform: translateY(0); opacity: 0.72; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
+/* Mobile framing: text gently lower-left, Tokyo Tower glows cleanly on right-upper sky! */
+@media (max-width: 760px) {
+  .cine-hero {
+    align-items: flex-end !important;
+    min-height: 100svh;
+    height: 100svh;
+  }
+  .cine-scrim {
+    background:
+      linear-gradient(180deg, rgba(11, 19, 32, 0.42) 0%, rgba(11, 19, 32, 0.04) 36%, rgba(11, 19, 32, 0.56) 76%, rgba(11, 19, 32, 0.88) 100%) !important;
+  }
+  .cine-fg {
+    transform: none;
+    padding: 0 24px max(96px, env(safe-area-inset-bottom) + 84px) !important;
+  }
+  .cine-title {
+    font-size: clamp(3.5rem, 17vw, 4.75rem) !important;
+  }
+  .cine-dates {
+    margin-top: 16px !important;
+    padding-top: 12px;
+    gap: 10px !important;
+    font-size: 13px !important;
+  }
+  .cine-scroll-cue {
+    left: 24px !important;
+    bottom: max(22px, env(safe-area-inset-bottom) + 16px) !important;
+  }
+}
+
+/* 4-Stage Crisp 1.35s Intro Choreography (never blocks scroll!) */
+html.v3-intro-playing .cine-title {
+  animation: v42TitleIn 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important;
+}
+html.v3-intro-playing .cine-bg-img.is-visible {
+  animation: v42HeroReveal 920ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both !important;
+}
+html.v3-intro-playing .cine-reveal-curtain {
+  background: linear-gradient(to top, rgba(11, 19, 32, 0) 0%, rgba(11, 19, 32, 0.92) 55%, #0B1320 100%) !important;
+  animation: v42CurtainLift 880ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both !important;
+}
+html.v3-intro-playing .cine-eyebrow { animation: v42FadeUp 460ms ease 40ms both !important; }
+html.v3-intro-playing .cine-sub { animation: v42FadeUp 460ms ease 680ms both !important; }
+html.v3-intro-playing .cine-dates { animation: v42FadeUp 460ms ease 780ms both !important; }
+html.v3-intro-playing .topbar,
+html.v3-intro-playing .cine-scroll-cue,
+html.v3-intro-playing .cine-daypart-chip {
+  animation: v42FadeIn 420ms ease 920ms both !important;
+}
+@keyframes v42TitleIn {
+  from { opacity: 0; transform: translateY(14px); letter-spacing: 0.02em; }
+  to { opacity: 1; transform: translateY(0); letter-spacing: -0.045em; }
+}
+@keyframes v42HeroReveal {
+  from { opacity: 0.08; transform: scale(1.045); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes v42CurtainLift {
+  from { transform: translateY(0%); opacity: 1; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes v42FadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes v42FadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine-scroll-cue svg { animation: none !important; }
+  html.v3-intro-playing .cine-title,
+  html.v3-intro-playing .cine-bg-img,
+  html.v3-intro-playing .cine-reveal-curtain,
+  html.v3-intro-playing .cine-eyebrow,
+  html.v3-intro-playing .cine-sub,
+  html.v3-intro-playing .cine-dates,
+  html.v3-intro-playing .topbar,
+  html.v3-intro-playing .cine-scroll-cue {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .cine-reveal-curtain { display: none !important; }
+}
+
+/* ==========================================================================
+   3. EDITORIAL JOURNEY SUMMARY & CLICKABLE BOOKING METRIC
+   ========================================================================== */
+.hero {
+  background: var(--bg);
+  padding-top: 0 !important;
+}
+.v3-journey {
+  padding: clamp(48px, 7vw, 84px) 0 clamp(28px, 4vw, 44px) !important;
+  border-bottom: 1px solid var(--line);
+}
+.v3-journey-title {
+  font-size: clamp(1.85rem, 4.2vw, 3rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em !important;
+  white-space: pre-line;
+}
+.v3-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 28px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0 !important;
+  padding: 26px 0 6px !important;
+}
+.v3-metric,
+.v42-metric-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v42-metric-link:hover strong {
+  color: var(--accent-text);
+}
+.v42-metric-link small {
+  color: var(--accent-text) !important;
+}
+.v3-metric span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.v3-metric strong {
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+.v3-metric:first-child strong {
+  font-size: clamp(1.55rem, 3vw, 2.2rem) !important;
+}
+@media (max-width: 760px) {
+  .v3-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+}
+
+/* ==========================================================================
+   4. UNIFIED TRAVEL DOSSIER (Minimalist Passes + REAL Photographic Randor Card!)
+   ========================================================================== */
+.v3-travel-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(28px, 4vw, 40px) !important;
+}
+.v3-pass {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  padding: 22px 24px !important;
+  box-shadow: none !important;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.v3-pass:hover {
+  border-color: var(--line-strong) !important;
+  transform: translateY(-2px);
+}
+.v3-pass-iata {
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em;
+}
+.v3-hotel-card.has-real-photo {
+  position: relative;
+  border-radius: 18px !important;
+  overflow: hidden;
+  min-height: 218px;
+  border: 1px solid rgba(11, 19, 32, 0.14) !important;
+  background: #0B1320 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v3-hotel-card.has-real-photo:hover .v3-hotel-bg {
+  transform: scale(1.04);
+}
+.v3-hotel-card.has-real-photo .v3-hotel-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 19, 32, 0.12) 0%, rgba(11, 19, 32, 0.42) 48%, rgba(11, 19, 32, 0.88) 100%);
+}
+.v3-hotel-card.has-real-photo .v3-hotel-body {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 20px 22px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  color: #F7F5F0 !important;
+}
+.v42-hotel-eyebrow {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(247, 245, 240, 0.84) !important;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-body strong {
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+  letter-spacing: -0.02em;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-body small {
+  font-size: 12.5px;
+  color: rgba(247, 245, 240, 0.82) !important;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+.v3-hotel-card.has-real-photo .v3-hotel-btn {
+  background: rgba(247, 245, 240, 0.16) !important;
+  border: 1px solid rgba(247, 245, 240, 0.34) !important;
+  color: #FFFFFF !important;
+  font-size: 12.5px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.v3-hotel-card.has-real-photo .v3-hotel-btn:hover {
+  background: rgba(247, 245, 240, 0.28) !important;
+}
+@media (max-width: 1020px) {
+  .v3-travel-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .v3-hotel-card.has-real-photo {
+    grid-column: span 2;
+    min-height: 240px;
+  }
+}
+@media (max-width: 680px) {
+  .v3-travel-cards {
+    grid-template-columns: 1fr;
+  }
+  .v3-hotel-card.has-real-photo {
+    grid-column: auto;
+    min-height: 224px;
+  }
+}
+
+/* ==========================================================================
+   5. EDITORIAL 2-ROW ASYMMETRIC MAGAZINE CHAPTER SPREAD (Desktop!)
+   ========================================================================== */
+.v3-chapters-sec {
+  padding: clamp(32px, 5vw, 56px) 0 clamp(20px, 3vw, 36px) !important;
+}
+.v3-chapters-head h2 {
+  font-size: clamp(1.5rem, 3vw, 2.15rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 1024px) {
+  .chapter-strip#homeDays {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    overflow: visible !important;
+    padding: 4px 0 !important;
+  }
+  .chapter-strip#homeDays .v3-chapter {
+    aspect-ratio: auto !important;
+    height: 300px !important;
+    border-radius: 20px !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .chapter-strip#homeDays .v3-chapter:nth-child(1) { grid-column: span 7; }
+  .chapter-strip#homeDays .v3-chapter:nth-child(2) { grid-column: span 5; }
+  .chapter-strip#homeDays .v3-chapter:nth-child(3) { grid-column: span 5; }
+  .chapter-strip#homeDays .v3-chapter:nth-child(4) { grid-column: span 7; }
+}
+.v3-chapter img {
+  filter: contrast(1.03) saturate(0.95) brightness(0.94) !important;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.v3-chapter:hover img {
+  transform: scale(1.035) !important;
+}
+.v3-chapter::after {
+  background: linear-gradient(180deg, rgba(11, 19, 32, 0.04) 0%, rgba(11, 19, 32, 0.28) 52%, rgba(11, 19, 32, 0.86) 100%) !important;
+}
+.v3-chapter-num {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em !important;
+  color: rgba(247, 245, 240, 0.88) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.v3-chapter-tagline {
+  font-size: clamp(1.2rem, 2vw, 1.55rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+.v3-chapter.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Smooth reveal safety: never leave sections invisible during fast scroll */
+[data-reveal] {
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}

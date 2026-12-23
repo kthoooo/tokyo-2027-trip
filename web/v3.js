@@ -76,18 +76,18 @@ export const V3_COVERS = {
     creditUrl:'https://www.ana.co.jp/ja/ca/japan-travel-planner/recommendation/itinerary7/'
   },
   sunset:{
-    label:'석양의 도쿄',
-    src:'./media/cover-sunset.webp',
-    posDesktop:'58% 48%',
-    posMobile:'33% 46%',
+    label:'겨울 저녁의 도쿄',
+    src:'./media/cover-night-hd.webp',
+    posDesktop:'66% 48%',
+    posMobile:'66% 48%',
     credit:'David Kernan · Wikimedia Commons (CC BY 4.0)',
-    creditUrl:'https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg'
+    creditUrl:'https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan_(Night).jpg'
   },
   night:{
     label:'밤의 도쿄',
-    src:'./media/cover-night.webp',
-    posDesktop:'68% 52%',
-    posMobile:'62% 48%',
+    src:'./media/cover-night-hd.webp',
+    posDesktop:'66% 48%',
+    posMobile:'66% 48%',
     credit:'David Kernan · Wikimedia Commons (CC BY 4.0)',
     creditUrl:'https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan_(Night).jpg'
   }
@@ -129,8 +129,8 @@ export function playCinematicIntro({force=false,isTraveling=false}={}){
   void document.documentElement.offsetWidth;
   document.documentElement.classList.add('v3-intro-playing');
   if(force)window.scrollTo({top:0,behavior:'auto'});
-  // Auto-settle after 1.5s crisp choreography (never blocks scroll!)
-  introTimer=setTimeout(finishIntroNow,1500);
+  // Auto-settle after 1.35s crisp choreography (never blocks scroll!)
+  introTimer=setTimeout(finishIntroNow,1350);
 }
 
 // Smooth 1.4s dual-layer crossfade between time-band covers (never flashes black!)
@@ -216,7 +216,7 @@ export function initCinematicScroll(){
     const p=heroVisible?Math.max(0,Math.min(1,y/h)):1;
     document.documentElement.style.setProperty('--hero-p',p.toFixed(4));
 
-    const overHero=heroVisible&&p<0.62;
+    const overHero=heroVisible&&p<0.86;
     if(topbar){
       topbar.classList.toggle('is-over-hero',overHero);
       topbar.classList.toggle('is-scrolled',!overHero&&y>40);
@@ -239,7 +239,16 @@ export function initCinematicScroll(){
   window.addEventListener('scroll',()=>{
     if(!ticking){ticking=true;requestAnimationFrame(update);}
   },{passive:true});
-  window.addEventListener('resize',update,{passive:true});
+  const onResize=()=>{
+    const isMob=window.innerWidth<=760;
+    const meta=V3_COVERS[currentCoverKey]||V3_COVERS.night;
+    const pos=isMob?meta.posMobile:meta.posDesktop;
+    const a=$('coverImg'),b=$('coverImgNext');
+    if(a)a.style.objectPosition=pos;
+    if(b)b.style.objectPosition=pos;
+    update();
+  };
+  window.addEventListener('resize',onResize,{passive:true});
   update();
   return update;
 }

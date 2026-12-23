@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F8F7F4">
+  <meta name="theme-color" content="#0B1320">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="2027년 1월 25–28일 도쿄 여행 저널. 일정, 장소 가이드, 길찾기, 예약과 경비를 한 곳에서.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -24,7 +24,7 @@
         var dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark',dark);
         var tc=document.querySelector('meta[name=theme-color]');
-        if(tc)tc.content=dark?'#0A0D12':'#F8F7F4';
+        if(tc)tc.content=dark?'#0B1320':'#F7F5F0';
         // V3 first-paint deep black navy when fresh session cinematic intro will run
         var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var seen=false;try{seen=sessionStorage.getItem('tokyo-v3-intro-seen')==='1'}catch(e){}
@@ -34,7 +34,7 @@
           document.documentElement.classList.add('v3-intro-done');
         }
       }catch(e){}
-      var expected='tokyo-v4-1-20261223';
+      var expected='tokyo-v4-2-20261223';
       if(!('caches' in window))return;
       caches.keys().then(function(keys){
         var stale=keys.filter(function(k){return (k.indexOf('tokyo-v2-')===0||k.indexOf('tokyo-v3-')===0||k.indexOf('tokyo-v4-')===0)&&k!==expected});
@@ -54,6 +54,9 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./v3.css">
   <link rel="stylesheet" href="./v4.css">
+  <link rel="stylesheet" href="./v42.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 </head>
 <body>
   <header class="topbar">
@@ -87,8 +90,8 @@
 
   <section class="cine-hero" id="cineHero" aria-label="도쿄 2027 시네마틱 메인">
     <div class="cine-bg-stage" aria-hidden="true">
-      <img id="coverImg" class="cine-bg-img" src="./tokyo-cover.jpg" alt="도쿄 스카이라인" width="1280" height="720" fetchpriority="high" decoding="async">
-      <img id="coverImgNext" class="cine-bg-img" alt="" width="1280" height="720" decoding="async">
+      <img id="coverImg" class="cine-bg-img" src="./media/cover-night-hd.webp" srcset="./media/cover-night.webp 1280w, ./media/cover-night-hd.webp 1920w" sizes="100vw" alt="도쿄 저녁 스카이라인과 도쿄타워" width="1920" height="1080" fetchpriority="high" decoding="async">
+      <img id="coverImgNext" class="cine-bg-img" alt="" width="1920" height="1080" decoding="async">
       <div class="cine-reveal-curtain"></div>
     </div>
     <div class="cine-scrim" aria-hidden="true"></div>
@@ -135,11 +138,11 @@
             <strong id="journeyPlacesCount">—</strong>
             <small id="journeyDoneSub">완료 기록 집계</small>
           </div>
-          <div class="v3-metric">
+          <a href="#reservations" class="v3-metric v42-metric-link">
             <span>예약 확인</span>
             <strong id="heroProgress">0건</strong>
-            <small id="journeyBookedSub">확정 현황</small>
-          </div>
+            <small id="journeyBookedSub">확정 현황 →</small>
+          </a>
           <div class="v3-metric">
             <span>도쿄 현지 시각</span>
             <strong id="clock">--:--</strong>
@@ -193,14 +196,15 @@
           </div>
         </button>
 
-        <div class="v3-hotel-card hotel-strip is-imageless" data-reveal>
+        <div class="v3-hotel-card hotel-strip has-real-photo" data-reveal>
+          <img class="v3-hotel-bg" src="./media/hotel-randor-w10.webp" alt="란도르 레지던스 도쿄 그랜드 대표 객실 내부" width="1024" height="683" loading="lazy" decoding="async">
+          <div class="v3-hotel-scrim" aria-hidden="true"></div>
           <div class="v3-hotel-body">
-            <span>숙소 · 3박 · 체크인 15:00</span>
+            <span class="v42-hotel-eyebrow">숙소 · 3박 · 대표 객실 사진</span>
             <strong id="hotelName">란도르 레지던스 도쿄 그랜드</strong>
-            <small>히가시닛포리 · 주방·세탁기 완비 · 체크아웃 10:00</small>
-            <span class="v3-hotel-photo-note">실제 숙소 사진 미등록 · 공식/직접 촬영 사진 등록 가능</span>
+            <small>체크인 15:00 · 체크아웃 10:00 · 주방·세탁기 완비</small>
             <div class="v3-hotel-actions">
-              <button type="button" class="v3-hotel-btn" id="hotelOpenBtn">숙소 상세 가이드</button>
+              <button type="button" class="v3-hotel-btn" id="hotelOpenBtn">숙소 상세</button>
               <a id="hotelMapLink" class="v3-hotel-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Randor+Residence+Tokyo+Grand" target="_blank" rel="noopener noreferrer">지도 ↗</a>
             </div>
           </div>

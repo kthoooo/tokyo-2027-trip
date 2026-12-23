@@ -22,19 +22,29 @@ test('V4 design system wired into HTML, SW, and build auto-hash',()=>{
   }
 });
 
-test('V4 hotel card is honestly imageless and Uguisudani station is demoted from cover',()=>{
+test('V4.2 hotel card uses real Randor suite photo and keeps station photo strictly in accessPhotos',()=>{
   const html=fs.readFileSync('web/index.html','utf8');
-  assert.ok(html.includes('v3-hotel-card hotel-strip is-imageless'));
-  assert.ok(html.includes('실제 숙소 사진 미등록'));
+  assert.ok(html.includes('href="./v42.css"'));
+  assert.ok(html.includes('v3-hotel-card hotel-strip has-real-photo'));
+  assert.ok(html.includes('./media/hotel-randor-w10.webp'));
   assert.ok(!html.includes('afed07619797.webp'));
   const hotel=BASE_DETAILS['d1-12'];
-  assert.ok(hotel&&Array.isArray(hotel.photos));
-  assert.equal(hotel.photos.length,0,'hotel room/cover gallery must not contain train station');
+  assert.ok(hotel&&Array.isArray(hotel.photos)&&hotel.photos.length>=10);
+  assert.equal(hotel.photos[0].url,'./media/hotel-randor-w10.webp');
+  assert.equal(hotel.photos[0].cover,true);
+  assert.ok(!hotel.photos.some(p=>p.url.includes('afed07619797')));
   assert.ok(Array.isArray(hotel.accessPhotos)&&hotel.accessPhotos.length===1);
   const stPhoto=hotel.accessPhotos.find(p=>p.id==='p-d1-12-1');
   assert.ok(stPhoto);
   assert.equal(stPhoto.cover,false);
   assert.ok(stPhoto.caption.includes('숙소 사진 아님'));
+  for(const ph of hotel.photos){
+    assert.ok(fs.existsSync('web/'+ph.url.slice(2)),'missing Randor photo: '+ph.url);
+  }
+  const sw=fs.readFileSync('web/sw.js','utf8');
+  assert.ok(sw.includes("'./v42.css'"));
+  assert.ok(sw.includes("'./media/cover-night-hd.webp'"));
+  assert.ok(sw.includes("'./media/hotel-randor-w10.webp'"));
 });
 
 test('V4.1 food image coverage 11/11 and distinct Mermaid Lagoon WebPs',()=>{

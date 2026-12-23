@@ -207,10 +207,21 @@ export const BASE_DETAILS = {
     checkOut: '10:00까지',
     facilities: '객실 전용 주방(인덕션·조리도구·냉장고), 세탁기, 무료 Wi-Fi, 욕실/욕조, 냉난방 완비 (객실에 따라 다다미 거실 구성)',
     caution: '22:10 토리키조쿠 2차 종료 후 닛포리역 코인로커(북쪽 개찰구 서쪽 출구 쪽)에서 짐을 회수한 뒤 숙소로 이동해 체크인합니다. 최단 접근역: JR 우구이스다니역 북쪽 출구 도보 약 7~8분 / 히비야선 이리야역 3·4번 출구 도보 약 10~12분 / 닛포리역 동쪽 출구 도보 약 12~15분.',
-    sourceLabel: '란도르 레지던스 도쿄 그랜드 공식 페이지',
+    sourceLabel: '란도르 레지던스 도쿄 그랜드 공식 페이지 · 라쿠텐 트래블',
     sourceUrl: 'https://www.randor.asia/tokyo-grand',
     verifiedAt: VERIFIED,
-    photos: [],
+    photos: [
+      { id: 'p-d1-12-h1', kind: 'room', cover: true, url: './media/hotel-randor-w10.webp', caption: '대표 객실 내부 — 스위트룸 침실·거실·다이닝 (특정 예약 객실 지정 아님 · 권리자 허가 반영)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h2', kind: 'exterior', url: './media/hotel-randor-01.webp', caption: '란도르 레지던스 도쿄 그랜드 실제 건물 외관 및 입구 명판', source: '라쿠텐 트래블 공식 숙소 등록 사진 (173228)', sourceUrl: 'https://travel.rakuten.co.jp/HOTEL/173228/CUSTOM/GW173228211120181900.html' },
+      { id: 'p-d1-12-h3', kind: 'room', url: './media/hotel-randor-w11.webp', caption: '대표 스위트룸 침실 구성 (반대편 앵글 · 특정 예약 객실 지정 아님)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h4', kind: 'facility', url: './media/hotel-randor-w12.webp', caption: '대표 객실 전용 주방 — 가스레인지·오븐·싱크대·수납장', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h5', kind: 'room', url: './media/hotel-randor-w1.webp', caption: '2베드룸 타입 거실·다이닝·침실 연결 공간 (대표 객실 참고)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h6', kind: 'room', url: './media/hotel-randor-w2.webp', caption: '2베드룸 타입 침실·소파·TV (대표 객실 참고)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h7', kind: 'facility', url: './media/hotel-randor-w3.webp', caption: '2베드룸 타입 주방·전자레인지·냉장고·전기포트', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h8', kind: 'room', url: './media/hotel-randor-w4.webp', caption: '패밀리 타입 거실·원목 식탁 (대표 객실 참고)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h9', kind: 'facility', url: './media/hotel-randor-w5.webp', caption: '패밀리 타입 다이닝·주방 가전 구역', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' },
+      { id: 'p-d1-12-h10', kind: 'room', url: './media/hotel-randor-w6.webp', caption: '패밀리 타입 침실·소파·TV (대표 객실 참고)', source: 'RANDOR Residence Tokyo Grand 공식 홈페이지', sourceUrl: 'https://www.randor.asia/tokyo-grand' }
+    ],
     accessPhotos: [
       cc('p-d1-12-1', 'station', './media/afed07619797.webp', '숙소 최단 JR 우구이스다니역 북쪽 개찰구 (도보 약 7~8분 · 숙소 사진 아님)', 'MaedaAkihiko', 'CC0', 'https://commons.wikimedia.org/wiki/File:JRE_Uguisudani-STA_North-Gate.jpg', false)
     ]
